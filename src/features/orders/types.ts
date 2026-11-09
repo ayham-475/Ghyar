@@ -2,24 +2,17 @@ export type OrderStatus = 'جديد' | 'قيد التجهيز' | 'جاهز لل�
 export type DeliveryType = 'توصيل للعميل' | 'استلام من المتجر' | 'توصيل للورشة';
 
 export interface Order {
-  id: string; // مثل #1026
-  reference: string; // مثل Quote #Q-884
-  referenceColor?: string; // اختياري لتلوين المراجع الملغية
+  id: string;
+  reference: string;
+  referenceColor?: 'blue' | 'slate' | 'red';
   customerName: string;
   customerAddress: string;
   productsCount: string;
   deliveryType: DeliveryType;
-  paymentStatus: string; // مثل "مدفوع (جوالي ✓)"
-  paymentColor?: string; // لتلوين "الدفع عند الاستلام"
-  totalAmount: number; // رقم للحساب وليس نص
-  date: string; // YYYY-MM-DD
+  paymentStatus: string;
+  paymentType?: 'paid' | 'cod' | 'settled';
+  totalAmount: number;
+  date: string;
   time: string;
-}
-
-export interface OrderStats {
-  total: number;
-  new: number;
-  processing: number;
-  ready: number;
-  completed: number;
+  status: OrderStatus;
 }

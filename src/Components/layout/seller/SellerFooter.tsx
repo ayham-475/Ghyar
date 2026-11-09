@@ -1,39 +1,90 @@
 import React from 'react';
-import { HelpCircle, ShieldCheck, Zap } from 'lucide-react';
+import { HeadphonesIcon, ShieldCheck, Zap, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 
 export const SellerFooter = () => {
   return (
-    <footer className="bg-gradient-to-r from-[#0A192F] to-[#112240] shrink-0 p-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-white relative overflow-hidden mt-6 mx-6 md:mx-8 mb-6 rounded-2xl shadow-xl shadow-[#0A192F]/10">
+    <footer className="w-full h-[80px] rounded-xl flex overflow-hidden shadow-lg border border-slate-200 mt-6 shrink-0 relative" dir="rtl">
       
-      {/* خلفية تجميلية للفوتر */}
-      <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 pointer-events-none">
-        {/* تخيل وجود نمط SVG هنا مطابق للصورة */}
-        <div className="w-full h-full bg-[url('/pattern.svg')] bg-cover bg-no-repeat"></div>
+      {/* القسم الأيمن الفاتح (المميزات) */}
+      <div className="w-[55%] bg-[#F0F7FF] flex items-center justify-around px-6 relative">
+        {/* فاصل مائل بين القسمين */}
+        <div className="absolute left-[-20px] top-0 bottom-0 w-[40px] bg-[#0A1128] -skew-x-[20deg] z-10"></div>
+        
+        <div className="flex items-center gap-3 z-0">
+          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+            <HeadphonesIcon className="w-5 h-5 text-[#0A1128]" />
+          </div>
+          <p className="text-[12px] font-black text-[#0A1128] leading-tight">
+            دعم فني متميز<br/>على مدار الساعة
+          </p>
+        </div>
+
+        {/* خط فاصل */}
+        <div className="w-px h-10 bg-blue-200/50 z-0"></div>
+
+        <div className="flex items-center gap-3 z-0">
+          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5 text-[#0A1128]" />
+          </div>
+          <p className="text-[12px] font-black text-[#0A1128] leading-tight">
+            أمان عالي<br/>في جميع المعاملات
+          </p>
+        </div>
+
+        {/* خط فاصل */}
+        <div className="w-px h-10 bg-blue-200/50 z-0"></div>
+
+        <div className="flex items-center gap-3 z-0">
+          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+            <Zap className="w-5 h-5 text-[#0A1128]" />
+          </div>
+          <p className="text-[12px] font-black text-[#0A1128] leading-tight">
+            سرعة في التنفيذ<br/>وتجهيز الطلبات
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 relative z-10">
-        <div className="flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-blue-300"/> 
-          <span className="text-[11px] font-bold text-slate-200">دعم فني متميز على مدار الساعة</span>
+      {/* القسم الأيسر الداكن (الإعلان) */}
+      <div className="w-[45%] bg-[#0A1128] flex items-center justify-between pl-6 pr-10 relative overflow-hidden">
+        
+        {/* نصوص وزر التطوير */}
+        <div className="relative z-10 flex flex-col items-start mr-4">
+          <p className="text-[14px] font-black text-white mb-2">
+            نصل بك إلى المزيد من العملاء .. AutoParts Pro
+          </p>
+          <button className="bg-[#FDE047] hover:bg-yellow-400 text-[#0A1128] px-4 py-1.5 rounded-full text-[12px] font-black transition-colors flex items-center gap-1.5">
+            تطوير متجرك الآن
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={3} />
+          </button>
         </div>
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400"/> 
-          <span className="text-[11px] font-bold text-slate-200">أمان عالي في جميع المعاملات</span>
+
+        {/* الأشكال التجميلية في الخلفية اليمنى (الدوائر والخطوط) */}
+        <div className="absolute left-0 top-0 bottom-0 w-[180px] flex items-center justify-end gap-2 opacity-80 pointer-events-none">
+           {/* دائرة الفرامل / الديسك */}
+           <div className="w-16 h-16 rounded-full bg-slate-700/50 flex items-center justify-center border-4 border-slate-600/30 shadow-inner">
+             <div className="w-6 h-6 rounded-full bg-[#0A1128] border-2 border-slate-500/50"></div>
+             {/* نقاط حول الديسك */}
+             <div className="absolute top-2 w-1.5 h-1.5 bg-white/20 rounded-full"></div>
+             <div className="absolute bottom-2 w-1.5 h-1.5 bg-white/20 rounded-full"></div>
+             <div className="absolute left-2 w-1.5 h-1.5 bg-white/20 rounded-full"></div>
+             <div className="absolute right-2 w-1.5 h-1.5 bg-white/20 rounded-full"></div>
+           </div>
+           
+           {/* شكل المبرد (الراديتر) البرتقالي */}
+           <div className="w-10 h-12 bg-orange-600 rounded-sm border-2 border-orange-700 flex flex-col justify-evenly p-0.5">
+             <div className="w-full h-[2px] bg-orange-900/40"></div>
+             <div className="w-full h-[2px] bg-orange-900/40"></div>
+             <div className="w-full h-[2px] bg-orange-900/40"></div>
+             <div className="w-full h-[2px] bg-orange-900/40"></div>
+             <div className="w-full h-[2px] bg-orange-900/40"></div>
+           </div>
+
+           {/* الخط المموج */}
+           <svg width="40" height="30" viewBox="0 0 40 30" fill="none" xmlns="http://www.w3.org/2000/svg" className="opacity-50">
+             <path d="M2 15 C 8 5, 12 25, 20 15 C 28 5, 32 25, 38 15" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+           </svg>
         </div>
-        <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-yellow-400"/> 
-          <span className="text-[11px] font-bold text-slate-200">سرعة في التنفيذ وتجهيز الطلبات</span>
-        </div>
-      </div>
-      
-      <div className="flex items-center gap-4 relative z-10">
-        <span className="text-[12px] font-black text-white hidden sm:block">
-          نصل بك إلى المزيد من العملاء .. AutoParts Pro
-        </span>
-        <button className="bg-yellow-400 hover:bg-yellow-500 text-[#0A192F] px-4 py-2 rounded-xl text-[11px] font-black transition-colors shadow-md">
-          تطوير متجرك الآن
-        </button>
       </div>
 
     </footer>
