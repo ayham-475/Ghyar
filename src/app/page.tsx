@@ -6,11 +6,12 @@ import GuestHeader from "../Components/layout/GuestHeader";
 import TopRequestedProducts from "../features/products/TopRequestedProducts";
 import ProductSections from "../features/products/ProductSections";
 import Footer from "../Components/layout/Footer";
+// import { ThemContextProvider } from "../Hooks/UseContext/ThemContext";
 export default function Home() {
  
   return (
-    
-    <div>
+    // <ThemContextProvider>
+    <div dir="rtl">
          <GuestHeader />
          <HeroSearchSection />
          <MainCategoriesSection />
@@ -20,5 +21,6 @@ export default function Home() {
          <TopRequestedProducts />
          <Footer />
     </div>
+    // </ThemContextProvider>
   );
 }

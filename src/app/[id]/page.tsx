@@ -1,6 +1,6 @@
-import ProductGallery from '../../../../features/products/Components/ProductGallery';
-import ProductInfoCard from '../../../../features/products/Components/ProductInfoCard';
-import ProductTabs from '../../../../features/products/Components/ProductTabs';
+import ProductGallery from '../../features/products/Components/ProductGallery';
+import ProductInfoCard from '../../features/products/Components/ProductInfoCard';
+import ProductTabs from '../../features/products/Components/ProductTabs';
 import { ProductDetails } from './types';
 // بيانات تجريبية مطابقة للصورة المطلوبة
 const MOCK_PRODUCT: ProductDetails = {

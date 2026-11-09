@@ -1,8 +1,9 @@
 import ProductGallery from '../../../../features/products/Components/ProductGallery'
 import ProductInfoCard from '../../../../features/products/Components/ProductInfoCard'
 import ProductTabs from '../../../../features/products/Components/ProductTabs'
-
+// import { ThemContext } from '../../../../Hooks/UseContext/ThemContext'
 import { ProductDetails } from '../../../../features/products/types'
+import { useContext } from 'react'
 
 // بيانات تجريبية مطابقة للصورة المطلوبة
 const MOCK_PRODUCT: ProductDetails = {
@@ -25,6 +26,7 @@ const MOCK_PRODUCT: ProductDetails = {
     { id: 'img4', url: '/يسار.png', alt: 'تفاصيل مسامير الديسك' },
   ],
 };
+// const them=useContext(ThemContext)
 
 export default function ProductDetailsPage() {
   return (
