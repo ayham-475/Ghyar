@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "mock:api": "json-server --watch db.json --routes routes.json --port 3001"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
@@ -23,6 +24,7 @@
     "@types/react": "19.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
+    "json-server": "^0.17.4",
     "tailwindcss": "^4",
     "typescript": "7.0.2"
   }

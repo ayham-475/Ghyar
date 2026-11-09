@@ -1,0 +1,37 @@
+{
+    "users": [
+    {
+      "id": 1,
+      "phone": "+967711000001",
+      "phone_verified_at": "2026-11-01T09:00:00+03:00",
+      "password_hash": "MOCK_ONLY_customer_password_hash",
+      "full_name": "أحمد محمد العريقي",
+      "user_Role": "customer",
+      "status": "active",
+      "created_at": "2026-10-20T10:00:00+03:00",
+      "updated_at": "2026-11-01T09:00:00+03:00"
+    },
+    {
+      "id": 2,
+      "phone": "+967711000002",
+      "phone_verified_at": "2026-10-28T11:30:00+03:00",
+      "password_hash": "MOCK_ONLY_seller_password_hash",
+      "full_name": "محمد علي القباطي",
+      "user_Role": "seller",
+      "status": "active",
+      "created_at": "2026-10-18T08:30:00+03:00",
+      "updated_at": "2026-10-28T11:30:00+03:00"
+    },
+    {
+      "id": 3,
+      "phone": "+967711000003",
+      "phone_verified_at": "2026-10-25T14:15:00+03:00",
+      "password_hash": "MOCK_ONLY_workshop_owner_password_hash",
+      "full_name": "خالد عبدالرحمن الصبري",
+      "user_Role": "workshop_owner",
+      "status": "active",
+      "created_at": "2026-10-15T12:00:00+03:00",
+      "updated_at": "2026-10-25T14:15:00+03:00"
+    }
+  ]
+}
