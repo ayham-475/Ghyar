@@ -1,10 +1,10 @@
 {
-    "users": [
+  "users": [
     {
       "id": 1,
-      "phone": "+967711000001",
+      "phone": "779549785",
       "phone_verified_at": "2026-11-01T09:00:00+03:00",
-      "password_hash": "MOCK_ONLY_customer_password_hash",
+      "password_hash": "1234",
       "full_name": "أحمد محمد العريقي",
       "user_Role": "customer",
       "status": "active",
@@ -13,7 +13,7 @@
     },
     {
       "id": 2,
-      "phone": "+967711000002",
+      "phone": "711000002",
       "phone_verified_at": "2026-10-28T11:30:00+03:00",
       "password_hash": "MOCK_ONLY_seller_password_hash",
       "full_name": "محمد علي القباطي",
@@ -32,6 +32,27 @@
       "status": "active",
       "created_at": "2026-10-15T12:00:00+03:00",
       "updated_at": "2026-10-25T14:15:00+03:00"
+    },
+    {
+      "full_name": "بيسشب",
+      "phone": "2323232",
+      "user_Role": "customer",
+      "city": "صنعاء (أمانة العاصمة)",
+      "status": "active",
+      "created_at": "2026-11-10T17:57:11.188Z",
+      "id": 4
+    },
+    {
+      "full_name": "عواد اليعري",
+      "phone": "779295828",
+      "password": "12345678",
+      "phone_verified_at": null,
+      "user_Role": "customer",
+      "city": "صنعاء (أمانة العاصمة)",
+      "status": "active",
+      "created_at": "2026-11-10T18:02:01.063Z",
+      "updated_at": "2026-11-10T18:02:01.063Z",
+      "id": 5
     }
   ]
 }

@@ -39,9 +39,8 @@ export const OrdersTable = ({ orders, totalOrdersCount = 245 }: OrdersTableProps
       dir="rtl"
     >
       {/* حاوية الجدول المزودة بسكرول عمودي وأفقي مع تثبيت الترويسة */}
-      <div className="overflow-x-auto overflow-y-auto max-h-[500px] custom-scrollbar">
-        <table className="w-full text-right border-collapse min-w-[950px]">
-          
+<div className="overflow-x-auto overflow-y-auto max-h-[480px] no-scrollbar">
+  <table className="w-full text-right border-collapse min-w-[1000px]">
           {/* ترويسة الجدول الثابتة (Sticky Header) */}
           <thead className="bg-[#F8FAFC] sticky top-0 z-10 border-b border-slate-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
             <tr>

@@ -14,9 +14,9 @@ const SIDEBAR_LINKS = [
   { id: 'dashboard', label: 'الرئيسية', icon: Home, href: '/dashboard' },
   { id: 'orders', label: 'الطلبات', icon: ShoppingCart, href: '/orders' },
   { id: 'customer-requests', label: 'طلبات العملاء', icon: Search, href: '/#' },
-  { id: 'products', label: 'المنتجات', icon: Package, href: '/#' },
-  { id: 'inventory', label: 'المخزون', icon: Warehouse, href: '/seller/inventory' },
-  { id: 'sales', label: 'المبيعات', icon: TrendingUp, href: '/seller/sales' },
+  // { id: 'products', label: 'المنتجات', icon: Package, href: '/#' },
+  { id: 'inventory', label: 'المخزون', icon: Warehouse, href: '/inventory' },
+  { id: 'sales', label: 'المبيعات', icon: TrendingUp, href: '/sales' },
   { id: 'dues', label: 'المستحقات', icon: Wallet, href: '/seller/dues' },
   { id: 'reports', label: 'التقارير والتحليلات', icon: BarChart2, href: '/seller/reports' },
   { id: 'store', label: 'المتجر', icon: Store, href: '/seller/store' },
@@ -29,7 +29,7 @@ export const SellerSidebar = () => {
   const pathname = usePathname();
 
   return (
-    <aside className="w-[260px] bg-[#0A1128] flex flex-col h-full shrink-0 shadow-2xl z-20 overflow-y-auto custom-scrollbar border-l border-white/5" dir="rtl">
+    <aside className="w-[260px] bg-[#0A1128] flex flex-col h-full shrink-0 shadow-2xl z-20 overflow-y-auto no-scrollbar border-l border-white/5" dir="rtl">
       
       {/* قسم الشعار */}
       <div className="h-24 flex flex-col items-center justify-center sticky top-0 bg-[#0A1128] z-10 pt-4 pb-2">

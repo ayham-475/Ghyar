@@ -17,8 +17,7 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
         <SellerHeader />
 
         {/* منطقة المحتوى المتغير (صفحة الطلبات، لوحة التحكم، إلخ) */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
-          
+<div className="flex-1 overflow-y-auto no-scrollbar flex flex-col">          
           <div className="flex-1 p-6 md:p-8">
             {children}
           </div>
