@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Check, Circle, Loader2 } from 'lucide-react';
 // استدعاء المنطق (تأكد من تعديل المسار حسب هيكلة مجلداتك)
-import { useRegister } from '../../../features/auth/hooks/useRegister'; 
+import { useRegister } from '../../../../features/auth/hooks/useRegister'; 
 
 export default function RegisterPage() {
   // جلب كل البيانات والدوال من الـ Hook

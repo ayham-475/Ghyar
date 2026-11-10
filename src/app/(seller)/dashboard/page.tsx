@@ -5,34 +5,61 @@ import { RecentNotifications } from '../../../features/seller/dashboard/componen
 import { TopSellingProducts } from '../../../features/seller/dashboard/components/TopSellingProducts';
 import { RecentOrders } from '../../../features/seller/dashboard/components/RecentOrders';
 import { SalesLineChart, OrderStatusPieChart } from '../../../features/seller/DashboardCharts';
-import { ShoppingBag, Package, Wallet, ChevronDown } from 'lucide-react';
+import { ShoppingBag, Package, Wallet, ChevronDown ,ShoppingCart} from 'lucide-react';
 
 export default function SellerDashboardPage() {
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-6" dir="rtl">
       
-      {/* الصف العلوي: 5 أعمدة (بطاقة الإعلان + 4 إحصائيات) */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2" >
-        {/* بطاقة الإعلان تأخذ عموداً واحداً */}
-        
-       
-        {/* الإحصائيات تأخذ 4 أعمدة */}
-        <StatCard title="الرصيد المتاح" value="785,500" unit="ريال يمني" bg="bg-[#FFF4E5]" iconBg="bg-orange-100" icon={
-          // أيقونة العملات المكدسة
-          <div className="relative w-8 h-8 flex flex-col justify-end items-center">
-             <div className="w-6 h-1.5 bg-yellow-400 rounded-full mb-0.5 border border-yellow-500"></div>
-             <div className="w-7 h-1.5 bg-yellow-400 rounded-full mb-0.5 border border-yellow-500"></div>
-             <div className="w-8 h-1.5 bg-yellow-400 rounded-full border border-yellow-500"></div>
-          </div>
-        } />
-                <StatCard title="المنتجات النشطة" value="368" unit="منتج" trend="5.7%" bg="bg-[#F3E8FF]" iconBg="bg-purple-100" trendColor="bg-purple-100 text-purple-600" icon={<Package className="w-8 h-8 text-purple-500 fill-purple-500/20" />} />
+      <div dir="rtl" className="flex flex-col lg:flex-row gap-4 w-full p-4 font-sans bg-white">
+      
+      {/* 1. الرصيد المتاح */}
+      <StatCard 
+        title="الرصيد المتاح" 
+        value="785,500" 
+        unit="ريال يمني" 
+        bg="bg-[#FFF4E5]" 
+        icon={<Wallet className="w-8 h-8 text-[#F97316]" fill="currentColor" />} 
+        hasCoins={true}
+      />
 
-                <StatCard title="عدد الطلبات" value="245" unit="طلب" trend="18.2%" bg="bg-[#E6F9EC]" iconBg="bg-green-100" trendColor="bg-green-100 text-green-600" icon={<ShoppingBag className="w-8 h-8 text-emerald-500 fill-emerald-500/20" />} />
+      {/* 2. المنتجات النشطة */}
+      <StatCard 
+        title="المنتجات النشطة" 
+        value="368" 
+        unit="منتج" 
+        trend="5.7%" 
+        bg="bg-[#F5F3FF]" 
+        trendColor="bg-[#E9D5FF] text-[#7E22CE]" 
+        icon={<Package className="w-8 h-8 text-[#A855F7]" fill="currentColor" />} 
+      />
 
-                <StatCard title="إجمالي المبيعات" value="1,250,000" unit="ريال يمني" trend="12.5%" bg="bg-[#E6F4FB]" iconBg="bg-blue-100" trendColor="bg-blue-100 text-blue-600" icon={<Wallet className="w-8 h-8 text-blue-500 fill-blue-500/20" />} />
+      {/* 3. عدد الطلبات */}
+      <StatCard 
+        title="عدد الطلبات" 
+        value="245" 
+        unit="طلب" 
+        trend="18.2%" 
+        bg="bg-[#ECFDF5]" 
+        trendColor="bg-[#BBF7D0] text-[#15803D]" 
+        icon={<ShoppingCart className="w-8 h-8 text-[#22C55E]" fill="currentColor" />} 
+      />
 
-         <PromoCard />
-      </div>
+      {/* 4. إجمالي المبيعات */}
+      <StatCard 
+        title="إجمالي المبيعات" 
+        value="1,250,000" 
+        unit="ريال يمني" 
+        trend="12.5%" 
+        bg="bg-[#EFF6FF]" 
+        trendColor="bg-[#BAE6FD] text-[#0369A1]" 
+        icon={<ShoppingBag className="w-8 h-8 text-[#3B82F6]" fill="currentColor" />} 
+      />
+
+      {/* 5. بطاقة الإعلان الترويجية */}
+      <PromoCard />
+
+    </div>
 
       {/* الصف الأوسط: الإشعارات + الرسم الخطي + الرسم الدائري */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
