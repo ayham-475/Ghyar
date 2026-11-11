@@ -5,8 +5,18 @@ import { WalletFilterBar } from '../../../features/finance/components/WalletFilt
 import { WalletTransactionsTable } from '../../../features/finance/components/WalletTransactionsTable';
 
 import React, { useState, useMemo } from 'react';
+
+
+
+import { PayoutsListPanel } from '../../../features/finance/components/PayoutsListPanel';
+import { PayoutDetailsPanel } from '../../../features/finance/components/PayoutDetailsPanel';
+import { CreatePayoutModal } from '../../../features/finance/components/CreatePayoutModal';
+
+
 import {
+  CustomerPaymentReceipt,
   FinanceTabType,
+  LedgerEntryItem,
   PayoutFilterType,
   PayoutRequest,
 } from '../../../features/finance/types';
@@ -15,19 +25,38 @@ import {
   WALLET_TRANSACTIONS_MOCK,
   PAYOUT_REQUESTS_MOCK,
   PAYOUT_GATEWAYS_MOCK,
-}  from '../../../features/finance/data/finance.mock';
-
-import { PayoutsListPanel } from '../../../features/finance/components/PayoutsListPanel';
-import { PayoutDetailsPanel } from '../../../features/finance/components/PayoutDetailsPanel';
-import { CreatePayoutModal } from '../../../features/finance/components/CreatePayoutModal';
+  LEDGER_STATS_MOCK,
+  LEDGER_ENTRIES_MOCK,
+  CUSTOMER_RECEIPTS_MOCK,
+} from '../../../features/finance/data/finance.mock';
+import { LedgerStatsGrid } from '../../../features/finance/components/LedgerStatsGrid';
+import { LedgerFilterBar } from '../../../features/finance/components/LedgerFilterBar';
+import { LedgerEntriesTable } from '../../../features/finance/components/LedgerEntriesTable';
+import { AccountingVoucherPanel } from '../../../features/finance/components/AccountingVoucherPanel';
+import { CustomerReceiptsTab } from '../../../features/finance/components/CustomerReceiptsTab';
+import { ReceiptPreviewModal } from '../../../features/finance/components/ReceiptPreviewModal';
 
 export default function SellerFinancePage() {
-  const [activeTab, setActiveTab] = useState<FinanceTabType>('payouts');
+  // التبويب الافتراضي يفتح على الواجهة الثالثة (سجل المعاملات المالية والقيود المحاسبية)
+  const [activeTab, setActiveTab] = useState<FinanceTabType>('ledger');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isNewPayoutModalOpen, setIsNewPayoutModalOpen] =
     useState<boolean>(false);
 
-  // حالة قائمة طلبات السحب والطلب المحدد (الواجهة 2 و 3)
+  // حالة الواجهة الثالثة (سجل المعاملات والقيود المحاسبية)
+  const [selectedLedgerId, setSelectedLedgerId] =
+    useState<string>('#TRX-9084');
+  const [ledgerCategory, setLedgerCategory] = useState<string>('ALL');
+  const [ledgerDirection, setLedgerDirection] = useState<string>('ALL');
+  const [ledgerGateway, setLedgerGateway] = useState<string>('ALL');
+  const [ledgerDateRange, setLedgerDateRange] = useState<string>(
+    '01/05/2024 - 15/05/2024'
+  );
+  const [ledgerRefQuery, setLedgerRefQuery] = useState<string>('');
+  const [previewModalEntry, setPreviewModalEntry] =
+    useState<LedgerEntryItem | null>(null);
+
+  // حالة طلبات السحب والحوالات
   const [payoutsList, setPayoutsList] =
     useState<PayoutRequest[]>(PAYOUT_REQUESTS_MOCK);
   const [selectedPayoutId, setSelectedPayoutId] = useState<string>('#PAY-402');
@@ -36,30 +65,62 @@ export default function SellerFinancePage() {
     WALLET_STATS_MOCK.availableBalanceYer
   );
 
-  // حالات الفلترة التفاعلية لتبويب المحفظة (الواجهة 1)
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-  const [selectedDirection, setSelectedDirection] = useState<string>('ALL');
-  const [selectedGateway, setSelectedGateway] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  // حالة فلترة المحفظة السريعة
+  const [walletCategory, setWalletCategory] = useState<string>('ALL');
+  const [walletDirection, setWalletDirection] = useState<string>('ALL');
+  const [walletGateway, setWalletGateway] = useState<string>('ALL');
+  const [walletSearch, setWalletSearch] = useState<string>('');
 
-  // فلترة معاملات المحفظة (الواجهة 1)
-  const filteredTransactions = useMemo(() => {
+  // فلترة القيود المحاسبية (الواجهة الثالثة)
+  const filteredLedgerEntries = useMemo(() => {
+    return LEDGER_ENTRIES_MOCK.filter((entry) => {
+      const matchesCategory =
+        ledgerCategory === 'ALL' || entry.category === ledgerCategory;
+      const matchesDirection =
+        ledgerDirection === 'ALL' || entry.direction === ledgerDirection;
+      const matchesGateway =
+        ledgerGateway === 'ALL' || entry.gatewayShortName === ledgerGateway;
+
+      const q = ledgerRefQuery.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        entry.id.toLowerCase().includes(q) ||
+        entry.gatewayCode.toLowerCase().includes(q) ||
+        entry.title.toLowerCase().includes(q) ||
+        entry.timestampText.toLowerCase().includes(q);
+
+      return (
+        matchesCategory &&
+        matchesDirection &&
+        matchesGateway &&
+        matchesQuery
+      );
+    });
+  }, [ledgerCategory, ledgerDirection, ledgerGateway, ledgerRefQuery]);
+
+  // القيد المحدد حالياً لعرضه في بطاقة السند على اليسار
+  const selectedLedgerEntry = useMemo(() => {
+    return (
+      LEDGER_ENTRIES_MOCK.find((e) => e.id === selectedLedgerId) ||
+      LEDGER_ENTRIES_MOCK[0]
+    );
+  }, [selectedLedgerId]);
+
+  // فلترة معاملات المحفظة
+  const filteredWalletTransactions = useMemo(() => {
     return WALLET_TRANSACTIONS_MOCK.filter((trx) => {
       const matchesCategory =
-        selectedCategory === 'ALL' || trx.category === selectedCategory;
+        walletCategory === 'ALL' || trx.category === walletCategory;
       const matchesDirection =
-        selectedDirection === 'ALL' || trx.direction === selectedDirection;
+        walletDirection === 'ALL' || trx.direction === walletDirection;
       const matchesGateway =
-        selectedGateway === 'ALL' || trx.gatewayName === selectedGateway;
-
-      const query = searchQuery.trim().toLowerCase();
+        walletGateway === 'ALL' || trx.gatewayName === walletGateway;
+      const q = walletSearch.trim().toLowerCase();
       const matchesSearch =
-        !query ||
-        trx.relatedRefLabel.toLowerCase().includes(query) ||
-        trx.gatewayRef.toLowerCase().includes(query) ||
-        trx.title.toLowerCase().includes(query) ||
-        trx.subtitle.toLowerCase().includes(query);
-
+        !q ||
+        trx.relatedRefLabel.toLowerCase().includes(q) ||
+        trx.gatewayRef.toLowerCase().includes(q) ||
+        trx.title.toLowerCase().includes(q);
       return (
         matchesCategory &&
         matchesDirection &&
@@ -67,9 +128,9 @@ export default function SellerFinancePage() {
         matchesSearch
       );
     });
-  }, [selectedCategory, selectedDirection, selectedGateway, searchQuery]);
+  }, [walletCategory, walletDirection, walletGateway, walletSearch]);
 
-  // فلترة سجل طلبات السحب (الواجهة 2)
+  // فلترة طلبات السحب
   const filteredPayouts = useMemo(() => {
     if (payoutFilter === 'ALL') return payoutsList;
     return payoutsList.filter((item) => item.status === payoutFilter);
@@ -81,15 +142,6 @@ export default function SellerFinancePage() {
     );
   }, [payoutsList, selectedPayoutId]);
 
-  const handleResetWalletFilters = () => {
-    setSelectedCategory('ALL');
-    setSelectedDirection('ALL');
-    setSelectedGateway('ALL');
-    setSearchQuery('');
-    setCurrentPage(1);
-  };
-
-  // إضافة طلب سحب جديد من المودال (الواجهة 3)
   const handleAddNewPayout = (newPayout: PayoutRequest) => {
     setPayoutsList((prev) => [newPayout, ...prev]);
     setSelectedPayoutId(newPayout.id);
@@ -99,53 +151,86 @@ export default function SellerFinancePage() {
     setActiveTab('payouts');
   };
 
+  // فتح معاينة الإشعار من تبويب إيصالات سداد العملاء
+  const handlePreviewCustomerReceipt = (rcp: CustomerPaymentReceipt) => {
+    const matchedEntry =
+      LEDGER_ENTRIES_MOCK.find((e) => e.id === rcp.trxId) ||
+      LEDGER_ENTRIES_MOCK[0];
+    setPreviewModalEntry(matchedEntry);
+  };
+
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-6" dir="rtl">
       
-      {/* 1. شريط التبويبات الكبسولية وأزرار الإجراءات المالية */}
+      {/* 1. شريط التبويبات الموحد وأزرار الإجراءات */}
       <FinanceSubHeader
         activeTab={activeTab}
         onTabChange={setActiveTab}
         payoutsCount={payoutsList.length}
+        receiptsCount={18}
         availableBalanceYer={availableBalance}
         onOpenNewPayoutModal={() => setIsNewPayoutModalOpen(true)}
       />
 
-      {/* 2. محتوى الواجهة الأولى: المحفظة وسجل المعاملات المالية */}
-      {activeTab === 'wallet' && (
+      {/* 2. الواجهة الثالثة: سجل المعاملات المالية والقيود المحاسبية */}
+      {activeTab === 'ledger' && (
         <div className="space-y-4 animate-in fade-in duration-300">
-          <WalletStatsGrid
+          {/* البطاقات الأربع (Credit+, Debit-, Balance, Held) */}
+          <LedgerStatsGrid
             stats={{
-              ...WALLET_STATS_MOCK,
-              availableBalanceYer: availableBalance,
+              ...LEDGER_STATS_MOCK,
+              stableBalanceYer: availableBalance,
             }}
           />
 
-          <WalletFilterBar
-            selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
-            selectedDirection={selectedDirection}
-            onDirectionChange={setSelectedDirection}
-            selectedGateway={selectedGateway}
-            onGatewayChange={setSelectedGateway}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onResetFilters={handleResetWalletFilters}
+          {/* شريط الفلترة المحاسبي */}
+          <LedgerFilterBar
+            selectedCategory={ledgerCategory}
+            onCategoryChange={setLedgerCategory}
+            selectedDirection={ledgerDirection}
+            onDirectionChange={setLedgerDirection}
+            selectedGateway={ledgerGateway}
+            onGatewayChange={setLedgerGateway}
+            dateRange={ledgerDateRange}
+            onDateRangeChange={setLedgerDateRange}
+            referenceQuery={ledgerRefQuery}
+            onReferenceQueryChange={setLedgerRefQuery}
           />
 
-          <WalletTransactionsTable
-            transactions={filteredTransactions}
-            totalCount={148}
-            currentPage={currentPage}
-            onPageChange={setCurrentPage}
-          />
+          {/* العرض المقسوم: جدول القيود (يمين 8 أعمدة) + بطاقة سند القيد (يسار 4 أعمدة) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div className="lg:col-span-8">
+              <LedgerEntriesTable
+                entries={filteredLedgerEntries}
+                selectedEntryId={selectedLedgerEntry.id}
+                onSelectEntry={setSelectedLedgerId}
+                currentPage={currentPage}
+                onPageChange={setCurrentPage}
+                totalCount={148}
+              />
+            </div>
+
+            <div className="lg:col-span-4">
+              <AccountingVoucherPanel
+                entry={selectedLedgerEntry}
+                onOpenReceiptModal={(entry) => setPreviewModalEntry(entry)}
+              />
+            </div>
+          </div>
         </div>
       )}
 
-      {/* 3. محتوى الواجهة الثانية: إدارة طلبات سحب الأرباح والحوالات */}
+      {/* 3. الواجهة المضافة: تبويب إيصالات سداد العملاء (18) */}
+      {activeTab === 'receipts' && (
+        <CustomerReceiptsTab
+          receipts={CUSTOMER_RECEIPTS_MOCK}
+          onPreviewReceipt={handlePreviewCustomerReceipt}
+        />
+      )}
+
+      {/* 4. الواجهة الثانية: إدارة طلبات سحب الأرباح والحوالات */}
       {activeTab === 'payouts' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-in fade-in duration-300">
-          {/* النصف الأيمن (7 أعمدة): سجل طلبات السحب وتفاصيل المرفوض */}
           <div className="lg:col-span-7">
             <PayoutsListPanel
               payouts={filteredPayouts}
@@ -158,14 +243,49 @@ export default function SellerFinancePage() {
             />
           </div>
 
-          {/* النصف الأيسر (5 أعمدة): تفاصيل الحوالة المحددة وإشعار التحويل */}
           <div className="lg:col-span-5">
             <PayoutDetailsPanel payout={selectedPayout} />
           </div>
         </div>
       )}
 
-      {/* 4. الواجهة الثالثة: النافذة المنبثقة لإنشاء طلب سحب أرباح جديد */}
+      {/* 5. الواجهة الأولى: المحفظة السريعة */}
+      {activeTab === 'wallet' && (
+        <div className="space-y-4 animate-in fade-in duration-300">
+          <WalletStatsGrid
+            stats={{
+              ...WALLET_STATS_MOCK,
+              availableBalanceYer: availableBalance,
+            }}
+          />
+
+          <WalletFilterBar
+            selectedCategory={walletCategory}
+            onCategoryChange={setWalletCategory}
+            selectedDirection={walletDirection}
+            onDirectionChange={setWalletDirection}
+            selectedGateway={walletGateway}
+            onGatewayChange={setWalletGateway}
+            searchQuery={walletSearch}
+            onSearchChange={setWalletSearch}
+            onResetFilters={() => {
+              setWalletCategory('ALL');
+              setWalletDirection('ALL');
+              setWalletGateway('ALL');
+              setWalletSearch('');
+            }}
+          />
+
+          <WalletTransactionsTable
+            transactions={filteredWalletTransactions}
+            totalCount={148}
+            currentPage={currentPage}
+            onPageChange={setCurrentPage}
+          />
+        </div>
+      )}
+
+      {/* 6. النافذة المنبثقة لإنشاء طلب سحب أرباح جديد */}
       <CreatePayoutModal
         isOpen={isNewPayoutModalOpen}
         onClose={() => setIsNewPayoutModalOpen(false)}
@@ -173,6 +293,12 @@ export default function SellerFinancePage() {
         heldBalanceYer={WALLET_STATS_MOCK.heldBalanceYer}
         gateways={PAYOUT_GATEWAYS_MOCK}
         onSubmitPayout={handleAddNewPayout}
+      />
+
+      {/* 7. النافذة المنبثقة لمعاينة وتكبير إشعار السداد وسند القيد */}
+      <ReceiptPreviewModal
+        entry={previewModalEntry}
+        onClose={() => setPreviewModalEntry(null)}
       />
 
     </div>
