@@ -3,7 +3,7 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { InventoryTabType } from '../types';
-
+import Link from 'next/link';
 interface InventorySubHeaderProps {
   activeTab: InventoryTabType;
   onTabChange: (tab: InventoryTabType) => void;
@@ -72,6 +72,7 @@ export const InventorySubHeader = ({
             >
               جرد وتسوية سريعة
             </button>
+            <Link href="/inventory/add_products">
             <button
               type="button"
               className="flex items-center gap-2 px-5 py-2.5 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[13px] font-black transition-colors shadow-sm shadow-blue-500/20 cursor-pointer"
@@ -79,6 +80,7 @@ export const InventorySubHeader = ({
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>إضافة صنف جديد</span>
             </button>
+            </Link>
           </>
         )}
 

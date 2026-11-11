@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { InventoryTabType } from '@/features/inventory/types';
+import { InventoryTabType } from '../../../features/inventory/types';
 import {
   INVENTORY_ITEMS_MOCK,
   INVENTORY_STATS_MOCK,

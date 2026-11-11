@@ -69,10 +69,17 @@ export const useRegister = () => {
       setSuccess(true);
       
       // التوجيه لصفحة التحقق (OTP) بناءً على نص الزر في تصميمك
-      setTimeout(() => {
-        router.push('/verify'); 
+      if(formData.user_type=="customer"){
+          setTimeout(() => {
+        router.push('/'); 
       }, 1500);
-
+      }
+      if(formData.user_type=="seller"){
+          setTimeout(() => {
+        router.push('/register/seller'); 
+      }, 1500);
+      }
+      
     } catch (err: any) {
       console.error("🔥 تفاصيل خطأ إنشاء الحساب:", err.message);
       setError(err.message || "فشل الاتصال بالخادم. يرجى التأكد من تشغيل json-server.");
