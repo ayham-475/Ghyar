@@ -5,13 +5,14 @@ import MainCategoriesSection from "../features/categories/MainCategoriesSection"
 import GuestHeader from "../Components/layout/GuestHeader";
 import TopRequestedProducts from "../features/products/TopRequestedProducts";
 import ProductSections from "../features/products/ProductSections";
-import Footer from "../Components/layout/Footer";
+import CarBrandsSection from "../features/products/CarBrandsSection";
+import {Footer} from "../Components/layout/Footer";
 // import { ThemContextProvider } from "../Hooks/UseContext/ThemContext";
 export default function Home() {
  
   return (
     // <ThemContextProvider>
-    <div dir="rtl">
+    <div dir="rtl" className=" ">  
          <GuestHeader />
          <HeroSearchSection />
          <MainCategoriesSection />
@@ -19,6 +20,7 @@ export default function Home() {
         
          <ProductSections />
          <TopRequestedProducts />
+         <CarBrandsSection />
          <Footer />
     </div>
     // </ThemContextProvider>
