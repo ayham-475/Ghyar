@@ -56,6 +56,7 @@ export const MAIN_CATEGORIES: PartCategoryItem[] = [
   { id: 'batteries', title: 'البطاريات', countText: '+320 قطعة' },
   { id: 'tires', title: 'الإطارات', countText: '+490 قطعة' },
   { id: 'accessories', title: 'الملحقات', countText: '+830 قطعة' },
+  { id: 'batteries', title: 'البطاريات', countText: '+320 قطعة' },
 ];
 // types/landing.ts
 
