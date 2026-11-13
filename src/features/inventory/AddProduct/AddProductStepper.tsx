@@ -8,8 +8,8 @@ interface AddProductStepperProps {
 }
 
 const STEPS = [
-  { id: 1, label: 'بيانات الصنف والتسعير والمخزون' },
-  { id: 2, label: 'اختيار الصورة القياسية، المعاينة النهائية، وطباعة الملصق المخزني' },
+  { id: 1, label: 'اختيار من الكتالوج والتسعير' },
+  { id: 2, label: 'المعاينة النهائية وطباعة الباركود المخزني' },
 ];
 
 export const AddProductStepper = ({ currentStep }: AddProductStepperProps) => {
@@ -24,9 +24,9 @@ export const AddProductStepper = ({ currentStep }: AddProductStepperProps) => {
             <div
               className={`flex items-center gap-3 px-4 py-3 rounded-lg flex-1 justify-center transition-all ${
                 isActive
-                  ? 'bg-blue-50/80 text-[#0057FF] border border-blue-200'
+                  ? 'bg-blue-50/80 text-[#0057FF] border border-blue-200 shadow-sm'
                   : isCompleted
-                  ? 'text-[#059669]' // اللون الأخضر للخطوة المكتملة
+                  ? 'text-[#059669]' // اللون الأخضر للمكتمل
                   : 'text-slate-400'
               }`}
             >
@@ -35,7 +35,7 @@ export const AddProductStepper = ({ currentStep }: AddProductStepperProps) => {
                   isActive
                     ? 'bg-[#0057FF] text-white'
                     : isCompleted
-                    ? 'bg-[#059669] text-white' // خلفية خضراء مع صح
+                    ? 'bg-[#059669] text-white'
                     : 'bg-slate-100 text-slate-400'
                 }`}
               >

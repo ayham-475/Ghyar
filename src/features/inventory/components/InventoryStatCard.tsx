@@ -1,3 +1,4 @@
+// src/features/inventory/components/InventoryStatsGrid.tsx
 import React from 'react';
 import { InventorySummaryStats } from '../types';
 
@@ -35,7 +36,6 @@ export const InventoryStatCard = ({
           </span>
         </div>
       </div>
-      {/* العمود الملون الجانبي */}
       <div className={`w-1.5 h-12 rounded-full ${indicatorColor} shrink-0`} />
     </div>
   );

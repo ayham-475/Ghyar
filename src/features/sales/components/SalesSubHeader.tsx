@@ -18,7 +18,7 @@ export const SalesSubHeader = ({
   onTimeRangeChange,
 }: SalesSubHeaderProps) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4" dir="rtl">
+    <div className="flex items-center justify-between gap-4" dir="rtl">
       
       {/* التبويبات الكبسولية (يمين) */}
       <div className="bg-[#EAEFF5] p-1.5 rounded-xl flex items-center gap-1 border border-slate-200/60">
@@ -47,7 +47,7 @@ export const SalesSubHeader = ({
         </button>
 
         <button
-          type="button"
+          type="button"     
           onClick={() => onTabChange('quotes-conversion')}
           className={`px-4 py-2 rounded-lg text-[13px] font-black transition-all flex items-center gap-2 cursor-pointer ${
             activeTab === 'quotes-conversion'
@@ -60,10 +60,10 @@ export const SalesSubHeader = ({
             68.5%
           </span>
         </button>
+        
       </div>
-
       {/* الفلاتر الزمنية وأزرار الإجراءات (يسار) */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center ">
         
         {/* محدد النطاق الزمني السريع */}
         <div className="bg-white border border-slate-200 rounded-xl p-1 flex items-center gap-1 shadow-2xs">
@@ -104,6 +104,7 @@ export const SalesSubHeader = ({
           <span>فاتورة مبيعات مباشرة (POS)</span>
         </button>
       </div>
+
 
     </div>
   );
