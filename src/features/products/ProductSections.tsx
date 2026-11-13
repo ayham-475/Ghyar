@@ -1,10 +1,11 @@
 import React from 'react';
 import { ChevronDown, Heart, ShoppingCart, Eye } from 'lucide-react';
-
+import Link from 'next/link';
 // ==========================================
 // 1. مكون بطاقة المنتج (ProductCard)
 // ==========================================
 const ProductCard = ({ 
+  id,
   brand, 
   productName, 
   mpn, 
@@ -66,9 +67,12 @@ const ProductCard = ({
 
         {/* الأزرار (أضف للسلة على اليمين + معاينة على اليسار) */}
         <div className="flex gap-2">
+          <Link href={`/product/${id}`}>
            <button className="w-[40px] h-[40px] rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-400 hover:text-slate-800 hover:bg-gray-50 transition-colors shrink-0">
             <Eye size={18} />
+
           </button>
+          </Link>
           {inStock ? (
             <button className="flex-1 bg-[#00D084] hover:bg-[#00B875] text-white rounded-lg flex items-center justify-center gap-2 py-2 transition-colors">
               <span className="text-[13px] font-bold">أضف للسلة</span>

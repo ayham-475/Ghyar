@@ -4,16 +4,22 @@ import React from 'react';
 import { ChevronDown, Filter } from 'lucide-react';
 
 export const OrderFilters = () => {
+  const OrderData=[
+    {lable:"حالة الطلب:", options:['الكل', 'جديد', 'قيد التجهيز', 'مكتمل']},
+   { label:"التاريخ:",options:['هذا الشهر', 'الشهر الماضي']},
+   {label:"الاستلام:",options:['توصيل واستلام', 'استلام من المتجر'] },
+   {label:"الدفع:",options:['جميع الحالات', 'مدفوع', 'عند الاستلام']},
+  ]
   // سيتم ربط هذه الفلاتر بـ URL Search Params لاحقاً باستخدام useRouter
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-4 flex-1">
-        
-        {/* مكون فلتر مصغر داخلي لتنظيف الكود */}
-        <FilterSelect label="حالة الطلب:" options={['الكل', 'جديد', 'قيد التجهيز', 'مكتمل']} />
-        <FilterSelect label="التاريخ:" options={['هذا الشهر', 'الشهر الماضي']} />
-        <FilterSelect label="الاستلام:" options={['توصيل واستلام', 'استلام من المتجر']} />
-        <FilterSelect label="الدفع:" options={['جميع الحالات', 'مدفوع', 'عند الاستلام']} />
+       {OrderData.map((order)=>(
+        <FilterSelect label={order.label} options={order.options} />
+
+       ))} 
+
+
         
       </div>
 

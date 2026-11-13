@@ -4,7 +4,7 @@ import Image from 'next/image';
 export const PromoCard = () => {
   // تم إضافة "group" لتفعيل تأثيرات الماوس على العناصر الداخلية
   return (
-    <div className="rounded-[24px] bg-[#0B1527] relative overflow-hidden shadow-lg w-full lg:w-[475px] shrink-0 h-[220px] flex items-center group">
+    <div className="rounded-[24px] bg-[#0B1527] relative overflow-hidden shadow-lg w-full lg:w-[385px] shrink-0 h-[220px] flex items-center group">
       
       {/* 1. الصورة في كامل السيكشن */}
       <div className="absolute inset-0 w-full h-full z-0">

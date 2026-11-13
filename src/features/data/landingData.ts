@@ -5,13 +5,13 @@ import {
   PartCategoryItem,
 } from '@/types/landing';
 
-export const GUEST_NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'الرئيسية', href: '/', isActive: true },
-  { id: 'parts', label: 'قطع الغيار', href: '/parts' },
-  { id: 'stores', label: 'المتاجر', href: '/stores' },
-  { id: 'offers', label: 'العروض', href: '/offers' },
-  { id: 'about', label: 'من نحن', href: '/about' },
-  { id: 'contact', label: 'التواصل', href: '/contact' },
+export const GUEST_NAV_ITEMS = [
+  { id: 1, label: 'الرئيسية', href: '#hero', isActive: true },
+  { id: 2, label: 'الأقسام', href: '#categories', isActive: false },
+  { id: 3, label: 'أفضل المتاجر', href: '#stores', isActive: false },
+  { id: 4, label: 'العروض', href: '#offers', isActive: false },
+  { id: 5, label: 'من نحن', href: '#about', isActive: false },
+  { id: 6, label: 'تواصل معنا', href: '#contact', isActive: false },
 ];
 
 export const VEHICLE_FILTERS: VehicleFilterOption[] = [

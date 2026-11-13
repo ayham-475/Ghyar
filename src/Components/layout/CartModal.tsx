@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, Trash2, Plus, Minus, Image as ImageIcon } from 'lucide-react';
-
+import Link from 'next/link';
 // ==========================================
 // 1. مكون نافذة السلة (Cart Modal) الديناميكية
 // ==========================================
@@ -30,10 +30,10 @@ const CartModal = ({ isOpen, onClose }: CartModalProps) => {
     );
   };
 
-  // حذف منتج
+// حذف منتج
   const removeProduct = (id: number) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
-  };
+};
 
   // حساب الإجماليات
   const subTotal = products.reduce((sum, p) => sum + p.price * p.quantity, 0);
@@ -42,7 +42,7 @@ const CartModal = ({ isOpen, onClose }: CartModalProps) => {
 
   if (!isOpen) return null;
 
-  return (
+  return (  
     <div className="fixed inset-0 z-[100] flex items-center justify-center lg:justify-end lg:items-start lg:pt-24 lg:pl-20 bg-black/40 backdrop-blur-[2px] transition-all duration-300" dir="rtl">
       
       {/* صندوق السلة الرئيسي */}
@@ -157,12 +157,16 @@ const CartModal = ({ isOpen, onClose }: CartModalProps) => {
 
             {/* الأزرار */}
             <div className="flex gap-2.5">
+              <Link href="/cart">
               <button className="flex-1 bg-white border-[1.5px] border-gray-200 text-slate-700 hover:bg-gray-50 hover:text-slate-900 py-2.5 rounded-xl font-bold text-[13px] transition-all shadow-sm">
                 عرض السلة
               </button>
+              </Link>
+              <Link href="/#">
               <button className="flex-1 bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white py-2.5 rounded-xl font-bold text-[13px] shadow-lg shadow-orange-500/25 transition-all">
                 الدفع
               </button>
+              </Link>
             </div>
           </div>
         )}
