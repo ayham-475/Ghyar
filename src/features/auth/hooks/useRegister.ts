@@ -10,6 +10,8 @@ export const useRegister = () => {
   const [formData, setFormData] = useState<RegisterRequest>({
     user_type: 'customer', // الافتراضي: أنا مشتري
     full_name: '',
+    user_Role: 'customer',
+    email: '',
     phone: '',
     password: '',
     password_confirmation: '',
@@ -29,6 +31,7 @@ export const useRegister = () => {
 
   // 3. دالة تنفيذ التسجيل
   const executeRegister = async (e: React.FormEvent) => {
+    alert(formData.email)
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -74,9 +77,9 @@ export const useRegister = () => {
         router.push('/'); 
       }, 1500);
       }
-      if(formData.user_type=="seller"){
+      if(formData.user_type=="workshop"){
           setTimeout(() => {
-        router.push('/register/seller'); 
+        router.push('/'); 
       }, 1500);
       }
       

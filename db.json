@@ -2,9 +2,9 @@
   "users": [
     {
       "id": 1,
-      "phone": "+967711000001",
+      "phone": "779549785",
       "phone_verified_at": "2026-11-01T09:00:00+03:00",
-      "password_hash": "MOCK_ONLY_customer_password_hash",
+      "password_hash": "1234",
       "full_name": "أحمد محمد العريقي",
       "user_Role": "customer",
       "status": "active",

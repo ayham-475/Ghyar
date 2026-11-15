@@ -27,7 +27,7 @@ async register(data: RegisterRequest): Promise<AuthResponse> {
     // 1. إعادة ترتيب البيانات لتطابق شكل جدول المستخدمين بالكامل
     const newUserPayload = {
       full_name: data.full_name,
-      phone: data.phone,
+        phone: data.phone,
       password: data.password,             // ✅ تمت إضافة كلمة المرور (غير مشفرة لغرض التطوير)
       phone_verified_at: null,             // ✅ تمت الإضافة (null تعني أن الحساب جديد ولم يتم تفعيل الـ OTP بعد)
       user_Role: data.user_type, 

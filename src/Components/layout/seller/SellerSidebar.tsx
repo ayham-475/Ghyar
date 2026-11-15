@@ -17,12 +17,12 @@ const SIDEBAR_LINKS = [
   // { id: 'products', label: 'المنتجات', icon: Package, href: '/#' },
   { id: 'inventory', label: 'المخزون', icon: Warehouse, href: '/inventory' },
   { id: 'sales', label: 'المبيعات', icon: TrendingUp, href: '/sales' },
-  { id: 'dues', label: 'المستحقات', icon: Wallet, href: '/seller/dues' },
+  { id: 'dues', label: 'المستحقات', icon: Wallet, href: '/dues' },
   { id: 'reports', label: 'الاداره المالية', icon: BarChart2, href: '/finance' },
   { id: 'store', label: 'المتجر', icon: Store, href: '/seller/store' },
-  { id: 'notifications', label: 'الإشعارات', icon: Bell, href: '/seller/notifications', badge: 5 },
-  { id: 'settings', label: 'الإعدادات', icon: Settings, href: '/seller/settings' },
-  { id: 'security', label: 'الأمان والحساب', icon: ShieldCheck, href: '/seller/security' },
+  { id: 'notifications', label: 'الإشعارات', icon: Bell, href: '/notifications', badge: 5 },
+  { id: 'settings', label: 'الإعدادات', icon: Settings, href: '/settings' },
+  { id: 'security', label: 'الأمان والحساب', icon: ShieldCheck, href: '/security' },
 ];
 
 export const SellerSidebar = () => {

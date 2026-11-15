@@ -3,7 +3,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { useLogin } from '../../../features/auth/hooks/useLogin.ts' 
+import { useLogin } from '../../../features/auth/hooks/useLogin' 
 
 export default function LoginPage() {
   const { formData, handleChange, executeLogin, loading, error, success } = useLogin();
