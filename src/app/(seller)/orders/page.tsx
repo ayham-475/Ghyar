@@ -2,97 +2,18 @@ import React from 'react';
 import { Download } from 'lucide-react';
 import { Order, OrderStats } from '../../../features/orders/types'; // تأكد من صحة مسارك
 import { OrderStatCard } from '../../../features/orders/components/OrderStatCard';
-
 // 1. استدعاء المكون الأب الجديد بدلاً من الفلاتر والجدول المنفصلين
 import { OrdersDashboard} from '../../../features/orders/components/OrderFilters'; // تأكد من صحة مسارك
+import { orderService } from '../../../features/orders/services/order.service';
+import { calculateOrderStats } from '../../../features/orders/services/order.service';
+// // محاكاة جلب البيانات وفق معمارية التجزئة والشفافية المالية
 
-// محاكاة جلب البيانات وفق معمارية التجزئة والشفافية المالية
-async function fetchOrdersData() {
-  const stats: OrderStats = { total: 245, new: 45, processing: 62, ready: 48, completed: 90 };
-  const orders: Order[] = [
-    {
-      subOrderId: 'SUB-1026-A',
-      parentOrderId: 'ORD-1026',
-      reference: 'Quote #Q-884',
-      referenceColor: 'blue',
-      customerName: 'محمد علي',
-      customerAddress: 'صنعاء - الدائري، جولة الجامعة',
-      productsCount: '3 منتجات',
-      deliveryType: 'توصيل للعميل',
-      paymentStatus: 'مدفوع (جوالي ✓)',
-      paymentType: 'paid',
-      subTotalAmount: 275000, 
-      platformCommission: 13750,
-      netPayout: 261250,
-      isFitmentVerified: true,
-      date: '2024-05-15',
-      time: '10:45 ص',
-      status: 'جديد',
-    },
-    {
-      subOrderId: 'SUB-1025-B',
-      parentOrderId: 'ORD-1025',
-      reference: 'طلب مباشر',
-      referenceColor: 'slate',
-      customerName: 'أحمد صالح',
-      customerAddress: 'صنعاء - شارع الستين',
-      productsCount: 'منتج واحد',
-      deliveryType: 'توصيل للعميل',
-      paymentStatus: 'الدفع عند الاستلام',
-      paymentType: 'cod',
-      subTotalAmount: 320000,
-      platformCommission: 16000,
-      netPayout: 304000,
-      isFitmentVerified: false,
-      date: '2024-05-14',
-      time: '09:30 ص',
-      status: 'قيد التجهيز',
-    },
-    {
-      subOrderId: 'SUB-1024-A',
-      parentOrderId: 'ORD-1024',
-      reference: 'Quote #Q-879',
-      referenceColor: 'blue',
-      customerName: 'خالد محمد',
-      customerAddress: 'صنعاء - حي الأصبحي',
-      productsCount: '2 منتجات',
-      deliveryType: 'استلام من المتجر',
-      paymentStatus: 'مدفوع (كاش ✓)',
-      paymentType: 'paid',
-      subTotalAmount: 180000,
-      platformCommission: 9000,
-      netPayout: 171000,
-      isFitmentVerified: true,
-      date: '2024-05-13',
-      time: '08:20 ص',
-      status: 'جاهز للتسليم',
-    },
-    {
-      subOrderId: 'SUB-1021-C',
-      parentOrderId: 'ORD-1021',
-      reference: 'ألغي أثناء التجهيز',
-      referenceColor: 'red',
-      customerName: 'ياسر القاضي',
-      customerAddress: 'صنعاء - حدة',
-      productsCount: 'منتج واحد',
-      deliveryType: 'توصيل للعميل',
-      paymentStatus: 'تمت تسوية الإلغاء',
-      paymentType: 'settled',
-      subTotalAmount: 145000,
-      platformCommission: 0,
-      netPayout: 145000,
-      isFitmentVerified: false,
-      date: '2024-05-10',
-      time: '01:10 م',
-      status: 'ملغي',
-    }
-  ];
-  return { stats, orders };
-}
+    const orders: Order[] = await orderService.getOrders();
+        const stats = calculateOrderStats({ orders });
 
+
+        
 export default async function SellerOrdersPage() {
-  const { stats, orders } = await fetchOrdersData();
-
   return (
     <div className="space-y-6">
       

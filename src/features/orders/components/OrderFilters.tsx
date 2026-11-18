@@ -2,57 +2,53 @@
 
 import React, { useState, useMemo } from 'react';
 import { ChevronDown, Filter, X } from 'lucide-react';
-import { OrdersTable } from './OrdersTable'; // تأكد من مسار الاستيراد الصحيح للجدول
-import { Order } from '../types'; // تأكد من مسار الأنواع
+import { OrdersTable } from './OrdersTable';
+import { Order } from '../types';
 
-// المكون الأب الذي يجمع الفلاتر والجدول لتتم الفلترة فورياً في المتصفح
+
 export const OrdersDashboard = ({ initialOrders }: { initialOrders: Order[] }) => {
-  // 1. حالة الفلاتر المحلية
+  // 1. حالة الفلاتر المحلية (يتم حفظ القيمة الفعلية للـ API هنا)
   const [filters, setFilters] = useState({
-    status: 'الكل',
-    date: 'الكل',
-    delivery: 'الكل',
-    payment: 'الكل',
+    status: 'all',
+    date: 'all',
+    delivery: 'all',
+    paymentMethod: 'all', // طريقة الدفع
   });
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
-  // 2. محرك الفلترة الذكي (يحدث البيانات فوراً عند تغيير أي فلتر)
+  // 2. محرك الفلترة الذكي
   const filteredOrders = useMemo(() => {
     let result = [...initialOrders];
 
     // فلترة حالة الطلب
-    if (filters.status !== 'الكل') {
-      result = result.filter((o) => o.status === filters.status);
+    if (filters.status !== 'all') {
+      result = result.filter((o) => o.order_status === filters.status);
     }
 
+    
     // فلترة الاستلام
-    if (filters.delivery !== 'الكل') {
-      if (filters.delivery === 'توصيل واستلام') {
-        result = result.filter((o) => o.deliveryType.includes('توصيل'));
-      } else if (filters.delivery === 'استلام من المتجر') {
-        result = result.filter((o) => o.deliveryType === 'استلام من المتجر');
-      }
+    if (filters.delivery !== 'all') {
+      result = result.filter((o) => o.fulfillment_type === filters.delivery);
     }
 
     // فلترة الدفع
-    if (filters.payment !== 'الكل') {
-      if (filters.payment === 'مدفوع') result = result.filter((o) => o.paymentType === 'paid');
-      if (filters.payment === 'عند الاستلام') result = result.filter((o) => o.paymentType === 'cod');
+    if (filters.paymentMethod !== 'all') {
+      result = result.filter((o) => o.payment_method === filters.paymentMethod);
     }
 
-    // الترتيب (حسب رقم الطلب كمثال تقريبي للأحدث/الأقدم)
+    // الترتيب (حسب المعرف id كمؤشر زمني)
     result.sort((a, b) => {
-      if (sortOrder === 'desc') return a.subOrderId < b.subOrderId ? 1 : -1;
-      return a.subOrderId > b.subOrderId ? 1 : -1;
+      if (sortOrder === 'desc') return a.id < b.id ? 1 : -1;
+      return a.id > b.id ? 1 : -1;
     });
 
     return result;
   }, [initialOrders, filters, sortOrder]);
 
-  const hasActiveFilters = Object.values(filters).some(val => val !== 'الكل');
+  const hasActiveFilters = Object.values(filters).some(val => val !== 'all');
 
   const clearFilters = () => {
-    setFilters({ status: 'الكل', date: 'الكل', delivery: 'الكل', payment: 'الكل' });
+    setFilters({ status: 'all', date: 'all', delivery: 'all', paymentMethod: 'all' });
   };
 
   return (
@@ -60,29 +56,41 @@ export const OrdersDashboard = ({ initialOrders }: { initialOrders: Order[] }) =
       {/* 3. شريط الفلاتر */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-4 flex-1">
+          
           <FilterSelect
             label="حالة الطلب:"
-            options={['الكل', 'جديد', 'قيد التجهيز', 'جاهز للتسليم', 'مكتمل', 'ملغي']}
+            options={[
+              { label: 'الكل', value: 'all' },
+              { label: 'جديد', value: 'pending' },
+              { label: 'قيد التجهيز', value: 'confirmed' },
+              { label: 'جاهز للتسليم', value: 'shipped' },
+              { label: 'مكتمل', value: 'delivered' },
+              { label: 'ملغي', value: 'cancelled' },
+            ]}
             value={filters.status}
             onChange={(val) => setFilters({ ...filters, status: val })}
           />
-          <FilterSelect
-            label="التاريخ:"
-            options={['الكل', 'هذا الشهر', 'الشهر الماضي']}
-            value={filters.date}
-            onChange={(val) => setFilters({ ...filters, date: val })}
-          />
+
           <FilterSelect
             label="الاستلام:"
-            options={['الكل', 'توصيل واستلام', 'استلام من المتجر']}
+            options={[
+              { label: 'الكل', value: 'all' },
+              { label: 'توصيل', value: 'delivery' },
+              { label: 'استلام من الفرع', value: 'pickup' },
+            ]}
             value={filters.delivery}
             onChange={(val) => setFilters({ ...filters, delivery: val })}
           />
+
           <FilterSelect
             label="الدفع:"
-            options={['الكل', 'مدفوع', 'عند الاستلام']}
-            value={filters.payment}
-            onChange={(val) => setFilters({ ...filters, payment: val })}
+            options={[
+              { label: 'الكل', value: 'all' },
+              { label: 'حوالة بنكية', value: 'bank_transfer' },
+              { label: 'عند الاستلام', value: 'cod' },
+            ]}
+            value={filters.paymentMethod}
+            onChange={(val) => setFilters({ ...filters, paymentMethod: val })}
           />
 
           {hasActiveFilters && (
@@ -118,10 +126,15 @@ export const OrdersDashboard = ({ initialOrders }: { initialOrders: Order[] }) =
   );
 };
 
-// المكون المساعد الخاص بالقوائم المنسدلة
+// المكون المساعد الخاص بالقوائم المنسدلة (تم تحديثه ليدعم كائنات تحتوي على label و value)
+interface FilterOption {
+  label: string;
+  value: string;
+}
+
 interface FilterSelectProps {
   label: string;
-  options: string[];
+  options: FilterOption[];
   value: string;
   onChange: (val: string) => void;
 }
@@ -136,7 +149,9 @@ const FilterSelect = ({ label, options, value, onChange }: FilterSelectProps) =>
         className="appearance-none bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs font-bold text-[#0F172A] outline-none focus:border-[#0057FF] min-w-[100px] cursor-pointer transition-colors"
       >
         {options.map((opt, i) => (
-          <option key={i} value={opt}>{opt}</option>
+          <option key={i} value={opt.value}>
+            {opt.label}
+          </option>
         ))}
       </select>
       <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />

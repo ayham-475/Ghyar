@@ -1,54 +1,130 @@
 import { apiRequest } from "../../../lib/api/client";
 import { API_ENDPOINTS } from "../../../lib/api/endpoints";
-import type { LoginRequest, RegisterRequest, AuthResponse } from "../types/auth";
+import type {
+  LoginRequest,
+  RegisterRequest,
+  AuthResponse,
+  RegisterResponseStore,
+  AuthResponsestore,
+} from "../types/auth";
 import type { User } from "../types/user";
 
 export const authService = {
+  // ==========================================
+  // 1. تسجيل الدخول (Login)
+  // ==========================================
   async login(data: LoginRequest): Promise<AuthResponse> {
-    
-    // 1. بما أن json-server لا يملك نظام تسجيل دخول، سنسأله عن كل المستخدمين
-    const users = await apiRequest<User[]>(API_ENDPOINTS.users);
+    try {
+      // 1. جلب المستخدمين من خادم المحاكاة أو الباك إند مطابقة لرقم الهاتف
+      // ملاحظة: في JSON Server يمكنك استخدام query params هكذا: users?phone=...
+      const users = await apiRequest<User[]>(`${API_ENDPOINTS.users}?phone=${encodeURIComponent(data.phone)}`);
 
-    // 2. نبحث عن المستخدم الذي يتطابق رقم هاتفه مع ما أدخله في الواجهة
-    const user = users.find((u) => u.phone === data.phone);
+      // 2. التحقق من وجود المستخدم ومطابقة كلمة المرور
+      const user = users.find((u) => u.phone === data.phone);
 
-    // 3. إذا وجدناه (وللتبسيط سنعتبر كلمة المرور صحيحة لأن json-server لا يملك كلمات مرور)
-    if (user) {
+      if (!user) {
+        throw new Error("رقم الهاتف غير مسجل في النظام.");
+      }
+
+      if (user.password && user.password !== data.password) {
+        throw new Error("كلمة المرور غير صحيحة.");
+      }
+
       return {
-        user: user,
-        token: "json-server-fake-token-123", // نعطي توكن وهمي لكي يرضى كود الواجهة
+        user,
+        token: "ghyar-secure-jwt-token-mock-123",
       };
-    } else {
-      // 4. إذا لم نجد الرقم، نرمي خطأ
-      throw new Error("رقم الهاتف أو كلمة المرور غير صحيحة");
+    } catch (error: any) {
+      throw new Error(error.message || "فشل تسجيل الدخول. تحقق من بياناتك.");
     }
   },
-async register(data: RegisterRequest): Promise<AuthResponse> {
-    // 1. إعادة ترتيب البيانات لتطابق شكل جدول المستخدمين بالكامل
+
+  // ==========================================
+  // 2. إنشاء حساب مستخدم جديد (Register)
+  // ==========================================
+  async register(data: RegisterRequest): Promise<AuthResponse> {
+    // 1. تجهيز حمولة البيانات المطابقة تماماً لجدول users في الـ Schema
     const newUserPayload = {
+      phone: data.phone,
+      password: data.password, // ملاحظة: في الإنتاج يشفر الباك إند كلمة المرور
       full_name: data.full_name,
-        phone: data.phone,
-      password: data.password,             // ✅ تمت إضافة كلمة المرور (غير مشفرة لغرض التطوير)
-      phone_verified_at: null,             // ✅ تمت الإضافة (null تعني أن الحساب جديد ولم يتم تفعيل الـ OTP بعد)
-      user_Role: data.user_type, 
-      city: data.city,
+      user_role: data.user_type, // مطابقة لعمود user_role في القاعدة
       status: "active",
+      email: data.email || null,
+      phone_verified_at: new Date().toISOString(), // توثيق افتراضي مرحلة التطوير
       created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString() // ✅ إضافة تاريخ التحديث لاكتمال الهيكلة
+      updated_at: new Date().toISOString(),
     };
 
-    // 2. إرسال الطلب إلى مسار /users ليقوم json-server بحفظ كل الحقول
+    // 2. إرسال طلب POST إلى جدول users
     const newUser = await apiRequest<User>(API_ENDPOINTS.users, {
       method: "POST",
       body: JSON.stringify(newUserPayload),
     });
 
-    // 3. إرجاع استجابة تحاكي الرد الحقيقي
+    // 3. إرجاع الاستجابة الموحدة مع رمز المصادقة الوهمي
     return {
       user: newUser,
-      token: "json-server-fake-register-token-12345"
+      token: "ghyar-secure-jwt-token-register-456",
     };
-  }
+  },
 
+  // ==========================================
+  // 3. تسجيل متجر جديد للبائعين (Store Onboarding)
+  // ==========================================
+  async registerStore(data: RegisterResponseStore): Promise<AuthResponsestore> {
+    const now = new Date().toISOString();
 
-};  
+    // توليد رابط الـ slug ذكياً إذا لم يتم تمريره
+    const generatedSlug =
+      data.slug ||
+      (data.store_name
+        ? data.store_name
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, "-")
+            .replace(/[^\w\u0600-\u06FF-]/g, "") +
+          "-" +
+          Math.floor(1000 + Math.random() * 9000)
+        : "store-" + Date.now());
+
+    // تجهيز بيانات المتجر مطابقة لجدول stores (3NF) الذي صممناه
+    const newStorePayload = {
+      user_id: data.user_id, // ربط المتجر بـ id المستخدم في جدول users
+      store_name: data.store_name,
+      slug: generatedSlug,
+      logo_url: data.logo_url || "",
+      city_id: data.city_id || 1,
+      address_text: data.address_text || "",
+      latitude: data.latitude ?? null,
+      longitude: data.longitude ?? null,
+      whatsapp_number: data.whatsapp_number || "",
+      is_whatsapp_verified: false,
+      is_business_verified: false, // يبقي معلقاً حتى مراجعة الإدارة
+      is_store_verified: false,
+      tax_number: data.tax_number || "",
+      cr_expiry_date: data.cr_expiry_date || null,
+      trust_score: 5.0,
+      working_hours_json: data.working_hours_json || {},
+      delivery_offered: data.delivery_offered ?? false,
+      avg_response_time: 15,
+      commission_rate: 5.00, // العمولة الافتراضية للمنصة
+      bank_iban: data.bank_iban || "",
+      return_policy_days: data.return_policy_days ?? 3,
+      supported_brands: data.supported_brands || [],
+      created_at: now,
+      updated_at: now,
+    };
+
+    // إرسال الطلب إلى مسار المتاجر /stores
+    const createdStore = await apiRequest<any>(API_ENDPOINTS.stores, {
+      method: "POST",
+      body: JSON.stringify(newStorePayload),
+    });
+
+    return {
+      store: createdStore,
+      token: "ghyar-secure-jwt-store-token-789",
+    } as unknown as AuthResponsestore;
+  },
+};

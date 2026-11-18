@@ -1,181 +1,270 @@
 {
+  "auth/login": [],
   "users": [
     {
-      "id": 1,
+      "id": "1",
+      "phone": "+967712345678",
+      "phone_verified_at": "2026-11-10T08:30:00Z",
+      "password": "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+      "full_name": "أحمد محمد عبدالله",
+      "user_role": "customer",
+      "status": "active",
+      "email": "ahmed.m@example.com",
+      "fcm_token": "fcm_token_xyz_123",
+      "created_at": "2026-10-01T10:00:00Z",
+      "updated_at": "2026-11-10T08:30:00Z"
+    },
+    {
+      "id": "2",
+      "phone": "+967734567890",
+      "phone_verified_at": "2026-11-12T14:15:00Z",
+      "password": "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+      "full_name": "سعيد صالح الخولاني",
+      "user_role": "vendor",
+      "status": "active",
+      "email": "saeed.parts@example.com",
+      "fcm_token": "fcm_token_abc_456",
+      "created_at": "2026-10-05T12:00:00Z",
+      "updated_at": "2026-11-12T14:15:00Z"
+    },
+    {
+      "id": "3",
+      "phone": "+967771122334",
+      "phone_verified_at": "2026-11-15T09:45:00Z",
+      "password": "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+      "full_name": "ورشة الإبداع لصيانة السيارات",
+      "user_role": "workshop",
+      "status": "active",
+      "email": "ebdaa.auto@example.com",
+      "fcm_token": "fcm_token_def_789",
+      "created_at": "2026-10-10T16:30:00Z",
+      "updated_at": "2026-11-15T09:45:00Z"
+    },
+    {
+      "id": "0c15",
       "phone": "779549785",
-      "phone_verified_at": "2026-11-01T09:00:00+03:00",
-      "password_hash": "1234",
-      "full_name": "أحمد محمد العريقي",
-      "user_Role": "customer",
+      "password": "12345678",
+      "full_name": "عبد اللة الشاوش",
+      "user_role": "customer",
       "status": "active",
-      "created_at": "2026-10-20T10:00:00+03:00",
-      "updated_at": "2026-11-01T09:00:00+03:00"
+      "email": "Awad@gmail.com",
+      "phone_verified_at": "2026-11-18T21:33:46.145Z",
+      "created_at": "2026-11-18T21:33:46.145Z",
+      "updated_at": "2026-11-18T21:33:46.145Z"
     },
     {
-      "id": 2,
-      "phone": "+967711000002",
-      "phone_verified_at": "2026-10-28T11:30:00+03:00",
-      "password_hash": "MOCK_ONLY_seller_password_hash",
-      "full_name": "محمد علي القباطي",
-      "user_Role": "seller",
+      "id": "14ef",
+      "phone": "779549785",
+      "password": "12345678",
+      "full_name": "عبد اللة الشاوش",
+      "user_role": "customer",
       "status": "active",
-      "created_at": "2026-10-18T08:30:00+03:00",
-      "updated_at": "2026-10-28T11:30:00+03:00"
+      "email": "Ayham@gmail.com",
+      "phone_verified_at": "2026-11-18T21:51:12.788Z",
+      "created_at": "2026-11-18T21:51:12.788Z",
+      "updated_at": "2026-11-18T21:51:12.788Z"
     },
     {
-      "id": 3,
-      "phone": "+967711000003",
-      "phone_verified_at": "2026-10-25T14:15:00+03:00",
-      "password_hash": "MOCK_ONLY_workshop_owner_password_hash",
-      "full_name": "خالد عبدالرحمن الصبري",
-      "user_Role": "workshop_owner",
+      "id": "dec6",
+      "phone": "779549718",
+      "password": "12345678",
+      "full_name": "عبد اللة الشاوش",
+      "user_role": "customer",
       "status": "active",
-      "created_at": "2026-10-15T12:00:00+03:00",
-      "updated_at": "2026-10-25T14:15:00+03:00"
+      "email": "Awad@gmail.com",
+      "phone_verified_at": "2026-11-18T21:51:36.408Z",
+      "created_at": "2026-11-18T21:51:36.408Z",
+      "updated_at": "2026-11-18T21:51:36.408Z"
     }
   ],
   "stores": [
     {
-      "id": 1,
+      "id": "101",
       "user_id": 2,
-      "store_name": "متجر النخبة لقطع الغيار",
-      "slug": "al-nokhba-parts",
-      "logo_url": "https://placehold.co/300x300/png?text=Store+1",
-      "address_text": "شارع الستين، صنعاء",
-      "district": "حدة",
-      "latitude": 15.3201,
-      "longitude": 44.2065,
-      "whatsapp_number": "+967711000102",
-      "is_phone_verified": true,
-      "is_store_verified": true,
-      "is_business_verified": false,
-      "trust_level": "silver",
-      "trust_score": 86.5,
-      "working_hours_json": {
-        "saturday": "09:00-18:00",
-        "sunday": "09:00-18:00",
-        "monday": "09:00-18:00",
-        "tuesday": "09:00-18:00",
-        "wednesday": "09:00-18:00",
-        "thursday": "09:00-18:00",
-        "friday": "closed"
-      },
-      "delivery_offered": true,
-      "avg_response_time_min": 18,
-      "created_at": "2026-10-18T09:00:00+03:00",
-      "updated_at": "2026-11-05T10:00:00+03:00"
-    },
-    {
-      "id": 2,
-      "user_id": 2,
-      "store_name": "مركز الأمانة لقطع السيارات",
-      "slug": "al-amanah-auto-parts",
-      "logo_url": "https://placehold.co/300x300/png?text=Store+2",
-      "address_text": "شارع الزبيري، صنعاء",
-      "district": "التحرير",
-      "latitude": 15.3502,
-      "longitude": 44.2078,
-      "whatsapp_number": "+967711000103",
-      "is_phone_verified": true,
-      "is_store_verified": true,
+      "store_name": "مؤسسة سعيد لقطع غيار تويوتا",
+      "slug": "saeed-toyota-parts",
+      "logo_url": "https://example.com/logos/saeed.png",
+      "city_id": 1,
+      "address_text": "صنعاء، شارع خولان، جوار جولة العمري",
+      "latitude": 15.345678,
+      "longitude": 44.213456,
+      "whatsapp_number": "+967734567890",
+      "is_whatsapp_verified": true,
       "is_business_verified": true,
-      "trust_level": "gold",
-      "trust_score": 93.0,
+      "is_store_verified": true,
+      "tax_number": "TX-987654321",
+      "cr_expiry_date": "2027-12-31",
+      "trust_score": 4.8,
       "working_hours_json": {
-        "saturday": "08:30-19:00",
-        "sunday": "08:30-19:00",
-        "monday": "08:30-19:00",
-        "tuesday": "08:30-19:00",
-        "wednesday": "08:30-19:00",
-        "thursday": "08:30-19:00",
-        "friday": "closed"
+        "sat_thu": "08:00-20:00",
+        "fri": "closed"
       },
       "delivery_offered": true,
-      "avg_response_time_min": 12,
-      "created_at": "2026-10-19T09:00:00+03:00",
-      "updated_at": "2026-11-06T12:00:00+03:00"
+      "avg_response_time": 15,
+      "commission_rate": 5,
+      "bank_iban": "YE1234567890123456789012",
+      "return_policy_days": 5,
+      "supported_brands": [
+        "Toyota",
+        "Lexus"
+      ]
     },
     {
-      "id": 3,
-      "user_id": 2,
-      "store_name": "محلات الثقة لقطع الغيار",
-      "slug": "al-thiqa-parts",
-      "logo_url": "https://placehold.co/300x300/png?text=Store+3",
-      "address_text": "شارع تعز، صنعاء",
-      "district": "شعوب",
-      "latitude": 15.3698,
-      "longitude": 44.2231,
-      "whatsapp_number": "+967711000104",
-      "is_phone_verified": true,
+      "id": "102",
+      "user_id": 4,
+      "store_name": "المركز الشامل لقطع الغيار الكورية",
+      "slug": "korean-parts-center",
+      "logo_url": "https://example.com/logos/korean.png",
+      "city_id": 2,
+      "address_text": "عدن، المنصورة، خط التسعين",
+      "latitude": 12.834567,
+      "longitude": 44.987654,
+      "whatsapp_number": "+967711222333",
+      "is_whatsapp_verified": true,
+      "is_business_verified": true,
       "is_store_verified": false,
-      "is_business_verified": false,
-      "trust_level": "bronze",
-      "trust_score": 72.0,
+      "tax_number": "TX-123456789",
+      "cr_expiry_date": "2028-06-30",
+      "trust_score": 4.5,
       "working_hours_json": {
-        "saturday": "09:00-17:00",
-        "sunday": "09:00-17:00",
-        "monday": "09:00-17:00",
-        "tuesday": "09:00-17:00",
-        "wednesday": "09:00-17:00",
-        "thursday": "09:00-17:00",
-        "friday": "closed"
+        "sat_thu": "09:00-21:00",
+        "fri": "16:00-21:00"
       },
       "delivery_offered": false,
-      "avg_response_time_min": 35,
-      "created_at": "2026-10-20T09:00:00+03:00",
-      "updated_at": "2026-11-04T15:00:00+03:00"
+      "avg_response_time": 30,
+      "commission_rate": 4.5,
+      "bank_iban": "YE9876543210987654321098",
+      "return_policy_days": 3,
+      "supported_brands": [
+        "Hyundai",
+        "Kia"
+      ]
+    },
+    {
+      "id": "103",
+      "user_id": 5,
+      "store_name": "وكالة النجم لقطع نيسان",
+      "slug": "al-najm-nissan",
+      "logo_url": "https://example.com/logos/najm.png",
+      "city_id": 1,
+      "address_text": "صنعاء، شارع الستين الجنوبي",
+      "latitude": 15.321098,
+      "longitude": 44.198765,
+      "whatsapp_number": "+967777888999",
+      "is_whatsapp_verified": false,
+      "is_business_verified": false,
+      "is_store_verified": false,
+      "tax_number": null,
+      "cr_expiry_date": null,
+      "trust_score": 5,
+      "working_hours_json": {
+        "sat_thu": "08:30-19:30",
+        "fri": "closed"
+      },
+      "delivery_offered": true,
+      "avg_response_time": 45,
+      "commission_rate": 6,
+      "bank_iban": null,
+      "return_policy_days": 3,
+      "supported_brands": [
+        "Nissan",
+        "Infiniti"
+      ]
+    },
+    {
+      "id": "e24e",
+      "user_id": 1,
+      "store_name": "الشاوش",
+      "slug": "الشاوش",
+      "logo_url": "",
+      "city_id": 2,
+      "address_text": "شارع الستين",
+      "latitude": 15.3694,
+      "longitude": 44.191,
+      "whatsapp_number": "780932238",
+      "is_whatsapp_verified": false,
+      "is_business_verified": false,
+      "is_store_verified": false,
+      "tax_number": "3008927833",
+      "cr_expiry_date": "2030-02-21",
+      "trust_score": 5,
+      "working_hours_json": "{\"mode\":\"single_shift\",\"days\":\"السبت - الخميس\",\"from\":\"01:03\",\"to\":\"13:00\"}",
+      "delivery_offered": false,
+      "avg_response_time": 15,
+      "commission_rate": 5,
+      "bank_iban": "778323238",
+      "return_policy_days": 3,
+      "supported_brands": [
+        "لكزس Lexus",
+        "تويوتا Toyota",
+        "كيا Kia"
+      ],
+      "created_at": "2026-11-18T21:55:18.189Z",
+      "updated_at": "2026-11-18T21:55:18.189Z"
     }
   ],
   "workshops": [
     {
-      "id": 1,
+      "id": "201",
       "user_id": 3,
-      "workshop_name": "ورشة الصبري لصيانة السيارات",
-      "commercial_register": "DEMO-WS-1001",
-      "address_text": "شارع حدة، صنعاء",
-      "latitude": 15.3185,
-      "longitude": 44.2071,
-      "created_at": "2026-10-15T13:00:00+03:00",
-      "updated_at": "2026-11-02T13:00:00+03:00"
+      "workshop_name": "ورشة الإبداع لصيانة السيارات",
+      "commercial_register": "CR-55443322",
+      "tax_number": "TX-11223344",
+      "cr_expiry_date": "2027-10-15",
+      "city_id": 1,
+      "address_text": "صنعاء، نقم، جوار فندق موفنبيك",
+      "latitude": 15.356789,
+      "longitude": 44.223456,
+      "status": "approved",
+      "workshop_specialty": "ميكانيك وكهرباء سيارات ألمانية",
+      "has_mobile_service": true
     },
     {
-      "id": 2,
-      "user_id": 3,
-      "workshop_name": "مركز الصبري لخدمات المحركات",
-      "commercial_register": "DEMO-WS-1002",
-      "address_text": "شارع الجزائر، صنعاء",
-      "latitude": 15.3372,
-      "longitude": 44.2114,
-      "created_at": "2026-10-16T13:00:00+03:00",
-      "updated_at": "2026-11-02T13:00:00+03:00"
+      "id": "202",
+      "user_id": 6,
+      "workshop_name": "المهندس المحترف للسمكرة والدهان",
+      "commercial_register": "CR-99887766",
+      "tax_number": "TX-55667788",
+      "cr_expiry_date": "2026-12-01",
+      "city_id": 1,
+      "address_text": "صنعاء، شارع تعز، شميلة",
+      "latitude": 15.312345,
+      "longitude": 44.209876,
+      "status": "pending",
+      "workshop_specialty": "سمكرة ودهان",
+      "has_mobile_service": false
     },
     {
-      "id": 3,
-      "user_id": 3,
-      "workshop_name": "ورشة الصبري الميكانيكية",
-      "commercial_register": "DEMO-WS-1003",
-      "address_text": "شارع الستين الشمالي، صنعاء",
-      "latitude": 15.3652,
-      "longitude": 44.2158,
-      "created_at": "2026-10-17T13:00:00+03:00",
-      "updated_at": "2026-11-03T13:00:00+03:00"
+      "id": "203",
+      "user_id": 7,
+      "workshop_name": "مركز الفحص الآلي المتقدم",
+      "commercial_register": "CR-11221122",
+      "tax_number": null,
+      "cr_expiry_date": "2028-03-20",
+      "city_id": 2,
+      "address_text": "عدن، خور مكسر",
+      "latitude": 12.812345,
+      "longitude": 45.012345,
+      "status": "approved",
+      "workshop_specialty": "فحص كمبيوتر وبرمجة",
+      "has_mobile_service": true
     }
   ],
   "workshop_favorite_suppliers": [
     {
-      "id": 1,
+      "id": "1",
       "workshop_id": 1,
       "store_id": 1,
       "created_at": "2026-10-21T10:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "workshop_id": 2,
       "store_id": 2,
       "created_at": "2026-10-22T10:00:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "workshop_id": 3,
       "store_id": 3,
       "created_at": "2026-10-23T10:00:00+03:00"
@@ -183,21 +272,21 @@
   ],
   "vehicle_brands": [
     {
-      "id": 1,
+      "id": "1",
       "name_ar": "تويوتا",
       "name_en": "Toyota",
       "logo_url": "https://placehold.co/160x160/png?text=Toyota",
       "created_at": "2026-10-01T08:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "name_ar": "هيونداي",
       "name_en": "Hyundai",
       "logo_url": "https://placehold.co/160x160/png?text=Hyundai",
       "created_at": "2026-10-01T08:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "name_ar": "نيسان",
       "name_en": "Nissan",
       "logo_url": "https://placehold.co/160x160/png?text=Nissan",
@@ -206,21 +295,21 @@
   ],
   "vehicle_models": [
     {
-      "id": 1,
+      "id": "1",
       "brand_id": 1,
       "name_ar": "كورولا",
       "name_en": "Corolla",
       "created_at": "2026-10-02T08:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "brand_id": 2,
       "name_ar": "إلنترا",
       "name_en": "Elantra",
       "created_at": "2026-10-02T08:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "brand_id": 3,
       "name_ar": "صني",
       "name_en": "Sunny",
@@ -229,7 +318,7 @@
   ],
   "vehicle_engines": [
     {
-      "id": 1,
+      "id": "1",
       "model_id": 1,
       "engine_code": "1ZR-FE",
       "displacement": "1.6L",
@@ -237,7 +326,7 @@
       "created_at": "2026-10-03T08:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "model_id": 2,
       "engine_code": "G4FG",
       "displacement": "1.6L",
@@ -245,7 +334,7 @@
       "created_at": "2026-10-03T08:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "model_id": 3,
       "engine_code": "HR16DE",
       "displacement": "1.6L",
@@ -255,7 +344,7 @@
   ],
   "user_saved_vehicles": [
     {
-      "id": 1,
+      "id": "1",
       "user_id": 1,
       "brand_id": 1,
       "model_id": 1,
@@ -266,7 +355,7 @@
       "created_at": "2026-10-21T10:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "user_id": 3,
       "brand_id": 1,
       "model_id": 1,
@@ -277,7 +366,7 @@
       "created_at": "2026-10-22T10:00:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "user_id": 3,
       "brand_id": 3,
       "model_id": 3,
@@ -290,7 +379,7 @@
   ],
   "part_categories": [
     {
-      "id": 1,
+      "id": "1",
       "parent_id": null,
       "name_ar": "قطع ميكانيكية",
       "name_en": "Mechanical Parts",
@@ -298,7 +387,7 @@
       "created_at": "2026-10-04T08:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "parent_id": 1,
       "name_ar": "نظام التبريد",
       "name_en": "Cooling System",
@@ -306,7 +395,7 @@
       "created_at": "2026-10-04T08:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "parent_id": 1,
       "name_ar": "النظام الكهربائي",
       "name_en": "Electrical System",
@@ -316,7 +405,7 @@
   ],
   "master_parts": [
     {
-      "id": 1,
+      "id": "1",
       "category_id": 2,
       "primary_part_number": "DEMO-PUMP-001",
       "name_ar": "مضخة ماء المحرك",
@@ -325,7 +414,7 @@
       "created_at": "2026-10-05T08:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "category_id": 3,
       "primary_part_number": "DEMO-ALT-002",
       "name_ar": "مولد كهرباء السيارة",
@@ -334,7 +423,7 @@
       "created_at": "2026-10-05T08:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "category_id": 1,
       "primary_part_number": "DEMO-BRK-003",
       "name_ar": "فحمات الفرامل الأمامية",
@@ -345,21 +434,21 @@
   ],
   "part_cross_references": [
     {
-      "id": 1,
+      "id": "1",
       "master_part_id": 1,
       "alternate_part_number": "DEMO-CROSS-001",
       "manufacturer_name": "Demo Manufacturer",
       "created_at": "2026-10-06T08:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "master_part_id": 2,
       "alternate_part_number": "DEMO-CROSS-002",
       "manufacturer_name": "Demo Manufacturer",
       "created_at": "2026-10-06T08:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "master_part_id": 3,
       "alternate_part_number": "DEMO-CROSS-003",
       "manufacturer_name": "Demo Manufacturer",
@@ -368,7 +457,7 @@
   ],
   "part_compatibilities": [
     {
-      "id": 1,
+      "id": "1",
       "master_part_id": 1,
       "brand_id": 1,
       "model_id": 1,
@@ -378,7 +467,7 @@
       "created_at": "2026-10-07T08:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "master_part_id": 2,
       "brand_id": 2,
       "model_id": 2,
@@ -388,7 +477,7 @@
       "created_at": "2026-10-07T08:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "master_part_id": 3,
       "brand_id": 3,
       "model_id": 3,
@@ -398,76 +487,154 @@
       "created_at": "2026-10-07T08:10:00+03:00"
     }
   ],
+  "store_locations": [
+    {
+      "id": "301",
+      "store_id": 101,
+      "warehouse_name": "المستودع الرئيسي - شارع خولان",
+      "zone_or_aisle": "A",
+      "shelf_code": "A-01-05",
+      "is_active": true
+    },
+    {
+      "id": "302",
+      "store_id": 101,
+      "warehouse_name": "مستودع فرعي - نقم",
+      "zone_or_aisle": "B",
+      "shelf_code": "B-03-12",
+      "is_active": true
+    },
+    {
+      "id": "303",
+      "store_id": 102,
+      "warehouse_name": "مخزن المنصورة",
+      "zone_or_aisle": "C",
+      "shelf_code": "C-10-01",
+      "is_active": true
+    }
+  ],
   "seller_inventory": [
     {
-      "id": 1,
-      "store_id": 1,
-      "master_part_id": 1,
-      "part_number": "DEMO-PUMP-001",
-      "title_ar": "مضخة ماء تويوتا كورولا 1.6",
-      "part_condition": "new_original",
-      "price_yer": 28500.0,
-      "stock_status": "in_stock",
-      "preparation_time_hours": 2,
-      "warranty_days": 30,
-      "warranty_policy": "سياسة ضمان تجريبية لمحاكاة الواجهة فقط؛ يجب استبدالها بشروط التاجر الفعلية.",
-      "is_active": true,
-      "views_count": 128,
-      "created_at": "2026-10-10T10:00:00+03:00",
-      "updated_at": "2026-11-08T10:00:00+03:00"
+      "id": "401",
+      "store_id": 101,
+      "master_part_id": 5001,
+      "location_id": 301,
+      "merchant_sku": "TY-BRK-001",
+      "available_qty": 25,
+      "reserved_qty": 5,
+      "low_stock_alert": 10,
+      "cost_price_yer": 12000,
+      "selling_price_yer": 15000,
+      "is_active": true
     },
     {
-      "id": 2,
-      "store_id": 2,
-      "master_part_id": 1,
-      "part_number": "DEMO-PUMP-001",
-      "title_ar": "مضخة ماء تويوتا كورولا 1.6 - عرض المتجر الثاني",
-      "part_condition": "new_original",
-      "price_yer": 32000.0,
-      "stock_status": "in_stock",
-      "preparation_time_hours": 1,
-      "warranty_days": 60,
-      "warranty_policy": "سياسة ضمان تجريبية لمحاكاة الواجهة فقط؛ يجب استبدالها بشروط التاجر الفعلية.",
-      "is_active": true,
-      "views_count": 96,
-      "created_at": "2026-10-11T10:00:00+03:00",
-      "updated_at": "2026-11-08T11:00:00+03:00"
+      "id": "402",
+      "store_id": 101,
+      "master_part_id": 5002,
+      "location_id": 301,
+      "merchant_sku": "TY-OIL-002",
+      "available_qty": 100,
+      "reserved_qty": 10,
+      "low_stock_alert": 20,
+      "cost_price_yer": 3500,
+      "selling_price_yer": 4500,
+      "is_active": true
     },
     {
-      "id": 3,
-      "store_id": 3,
-      "master_part_id": 3,
-      "part_number": "DEMO-BRK-003",
-      "title_ar": "فحمات فرامل نيسان صني أمامية",
-      "part_condition": "new_aftermarket",
-      "price_yer": 19500.0,
-      "stock_status": "in_stock",
-      "preparation_time_hours": 3,
-      "warranty_days": 14,
-      "warranty_policy": "سياسة ضمان تجريبية لمحاكاة الواجهة فقط؛ يجب استبدالها بشروط التاجر الفعلية.",
-      "is_active": true,
-      "views_count": 74,
-      "created_at": "2026-10-12T10:00:00+03:00",
-      "updated_at": "2026-11-08T12:00:00+03:00"
+      "id": "403",
+      "store_id": 102,
+      "master_part_id": 6001,
+      "location_id": 303,
+      "merchant_sku": "HY-FLT-003",
+      "available_qty": 8,
+      "reserved_qty": 0,
+      "low_stock_alert": 5,
+      "cost_price_yer": 4000,
+      "selling_price_yer": 5500,
+      "is_active": true
+    }
+  ],
+  "store_staff": [
+    {
+      "id": "501",
+      "store_id": 101,
+      "user_id": 2,
+      "role": "owner",
+      "is_active": true
+    },
+    {
+      "id": "502",
+      "store_id": 101,
+      "user_id": 8,
+      "role": "sales",
+      "is_active": true
+    },
+    {
+      "id": "503",
+      "store_id": 102,
+      "user_id": 4,
+      "role": "owner",
+      "is_active": true
+    }
+  ],
+  "inventory_transactions": [
+    {
+      "id": "601",
+      "inventory_id": 401,
+      "store_id": 101,
+      "staff_user_id": 2,
+      "transaction_type": "in",
+      "qty_changed": 30,
+      "balance_after": 30,
+      "reference_type": "purchase_order",
+      "reference_id": 901,
+      "notes": "استلام دفعة جديدة من المورد",
+      "created_at": "2026-11-01T10:00:00Z"
+    },
+    {
+      "id": "602",
+      "inventory_id": 401,
+      "store_id": 101,
+      "staff_user_id": 8,
+      "transaction_type": "out",
+      "qty_changed": -5,
+      "balance_after": 25,
+      "reference_type": "sale_order",
+      "reference_id": 1001,
+      "notes": "بيع لعميل تجزئة",
+      "created_at": "2026-11-10T11:30:00Z"
+    },
+    {
+      "id": "603",
+      "inventory_id": 403,
+      "store_id": 102,
+      "staff_user_id": 4,
+      "transaction_type": "adjustment",
+      "qty_changed": -2,
+      "balance_after": 8,
+      "reference_type": "inventory_check",
+      "reference_id": null,
+      "notes": "تسوية جرد دوري (تالف)",
+      "created_at": "2026-11-15T09:00:00Z"
     }
   ],
   "seller_inventory_images": [
     {
-      "id": 1,
+      "id": "1",
       "inventory_id": 1,
       "image_url": "https://placehold.co/800x600/png?text=Water+Pump",
       "sort_order": 1,
       "created_at": "2026-10-10T10:05:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "inventory_id": 2,
       "image_url": "https://placehold.co/800x600/png?text=Water+Pump+Offer+2",
       "sort_order": 1,
       "created_at": "2026-10-11T10:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "inventory_id": 3,
       "image_url": "https://placehold.co/800x600/png?text=Brake+Pads",
       "sort_order": 1,
@@ -476,7 +643,7 @@
   ],
   "part_requests": [
     {
-      "id": 1,
+      "id": "1",
       "user_id": 1,
       "vehicle_brand_id": 1,
       "vehicle_model_id": 1,
@@ -494,7 +661,7 @@
       "updated_at": "2026-11-09T11:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "user_id": 3,
       "vehicle_brand_id": 1,
       "vehicle_model_id": 1,
@@ -512,7 +679,7 @@
       "updated_at": "2026-11-09T12:00:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "user_id": 1,
       "vehicle_brand_id": 3,
       "vehicle_model_id": 3,
@@ -532,19 +699,19 @@
   ],
   "part_request_images": [
     {
-      "id": 1,
+      "id": "1",
       "request_id": 1,
       "image_url": "https://placehold.co/800x600/png?text=Requested+Water+Pump",
       "created_at": "2026-11-09T09:05:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "request_id": 2,
       "image_url": "https://placehold.co/800x600/png?text=Requested+Water+Pump+2",
       "created_at": "2026-11-09T10:05:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "request_id": 3,
       "image_url": "https://placehold.co/800x600/png?text=Requested+Brake+Pads",
       "created_at": "2026-11-09T13:05:00+03:00"
@@ -552,7 +719,7 @@
   ],
   "part_request_items": [
     {
-      "id": 1,
+      "id": "1",
       "request_id": 1,
       "part_name": "مضخة ماء المحرك",
       "part_number": "DEMO-PUMP-001",
@@ -560,7 +727,7 @@
       "created_at": "2026-11-09T09:02:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "request_id": 2,
       "part_name": "مضخة ماء المحرك",
       "part_number": "DEMO-PUMP-001",
@@ -568,7 +735,7 @@
       "created_at": "2026-11-09T10:02:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "request_id": 3,
       "part_name": "فحمات الفرامل الأمامية",
       "part_number": "DEMO-BRK-003",
@@ -578,51 +745,51 @@
   ],
   "seller_quotes": [
     {
-      "id": 1,
+      "id": "1",
       "request_id": 1,
       "store_id": 1,
       "inventory_id": 1,
-      "offered_price_yer": 28500.0,
+      "offered_price_yer": 28500,
       "part_condition": "new_original",
       "warranty_days": 30,
       "availability_status": "in_stock",
       "prep_time_hours": 2,
       "delivery_offered": true,
-      "delivery_fee_yer": 1500.0,
+      "delivery_fee_yer": 1500,
       "notes": "القطعة متوفرة ويمكن تجهيزها خلال ساعتين.",
       "status": "accepted",
       "created_at": "2026-11-09T10:30:00+03:00",
       "updated_at": "2026-11-09T11:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "request_id": 2,
       "store_id": 2,
       "inventory_id": 2,
-      "offered_price_yer": 32000.0,
+      "offered_price_yer": 32000,
       "part_condition": "new_original",
       "warranty_days": 60,
       "availability_status": "in_stock",
       "prep_time_hours": 1,
       "delivery_offered": true,
-      "delivery_fee_yer": 2000.0,
+      "delivery_fee_yer": 2000,
       "notes": "مضخة ماء أصلية متوفرة، بضمان 60 يومًا.",
       "status": "accepted",
       "created_at": "2026-11-09T11:30:00+03:00",
       "updated_at": "2026-11-09T12:00:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "request_id": 3,
       "store_id": 3,
       "inventory_id": 3,
-      "offered_price_yer": 19500.0,
+      "offered_price_yer": 19500,
       "part_condition": "new_aftermarket",
       "warranty_days": 14,
       "availability_status": "in_stock",
       "prep_time_hours": 3,
       "delivery_offered": false,
-      "delivery_fee_yer": 0.0,
+      "delivery_fee_yer": 0,
       "notes": "فحمات أمامية متوفرة، والاستلام من المتجر.",
       "status": "accepted",
       "created_at": "2026-11-09T14:00:00+03:00",
@@ -631,19 +798,19 @@
   ],
   "carts": [
     {
-      "id": 1,
+      "id": "1",
       "user_id": 1,
       "created_at": "2026-11-08T10:00:00+03:00",
       "updated_at": "2026-11-09T09:00:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "user_id": 2,
       "created_at": "2026-11-08T10:05:00+03:00",
       "updated_at": "2026-11-09T10:00:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "user_id": 3,
       "created_at": "2026-11-08T10:10:00+03:00",
       "updated_at": "2026-11-09T13:00:00+03:00"
@@ -651,47 +818,47 @@
   ],
   "cart_items": [
     {
-      "id": 1,
+      "id": "1",
       "cart_id": 1,
       "inventory_id": 1,
       "store_id": 1,
       "quantity": 1,
-      "unit_price_yer_at_add": 28500.0,
+      "unit_price_yer_at_add": 28500,
       "created_at": "2026-11-09T09:01:00+03:00",
       "updated_at": "2026-11-09T09:01:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "cart_id": 2,
       "inventory_id": 2,
       "store_id": 2,
       "quantity": 1,
-      "unit_price_yer_at_add": 32000.0,
+      "unit_price_yer_at_add": 32000,
       "created_at": "2026-11-09T10:01:00+03:00",
       "updated_at": "2026-11-09T10:01:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "cart_id": 3,
       "inventory_id": 3,
       "store_id": 3,
       "quantity": 1,
-      "unit_price_yer_at_add": 19500.0,
+      "unit_price_yer_at_add": 19500,
       "created_at": "2026-11-09T13:01:00+03:00",
       "updated_at": "2026-11-09T13:01:00+03:00"
     }
   ],
   "orders": [
     {
-      "id": 1,
+      "id": "1",
       "order_code": "ORD-2026-0001",
       "user_id": 1,
       "store_id": 1,
       "quote_id": 1,
-      "total_amount_yer": 28500.0,
-      "delivery_fee_yer": 1500.0,
-      "net_amount_yer": 30000.0,
-      "commission_amount": 1425.0,
+      "total_amount_yer": 28500,
+      "delivery_fee_yer": 1500,
+      "net_amount_yer": 30000,
+      "commission_amount": 1425,
       "fulfillment_type": "delivery",
       "delivery_address": "حدة، شارع فرعي من شارع الستين، صنعاء",
       "delivery_latitude": 15.3198,
@@ -704,17 +871,38 @@
       "updated_at": "2026-11-09T11:20:00+03:00"
     },
     {
-      "id": 2,
+      "id": "1",
+      "order_code": "ORD-2026-0001",
+      "user_id": 1,
+      "store_id": 1,
+      "quote_id": 1,
+      "total_amount_yer": 28500,
+      "delivery_fee_yer": 1500,
+      "net_amount_yer": 30000,
+      "commission_amount": 1425,
+      "fulfillment_type": "delivery",
+      "delivery_address": "حدة، شارع فرعي من شارع الستين، صنعاء",
+      "delivery_latitude": 15.3198,
+      "delivery_longitude": 44.207,
+      "payment_method": "bank_transfer",
+      "payment_status": "paid",
+      "order_status": "confirmed",
+      "cancellation_reason": null,
+      "created_at": "2026-11-09T11:10:00+03:00",
+      "updated_at": "2026-11-09T11:20:00+03:00"
+    },
+    {
+      "id": "2",
       "order_code": "ORD-2026-0002",
       "user_id": 3,
       "store_id": 2,
       "quote_id": 2,
-      "total_amount_yer": 32000.0,
-      "delivery_fee_yer": 2000.0,
-      "net_amount_yer": 34000.0,
-      "commission_amount": 1600.0,
+      "total_amount_yer": 32000,
+      "delivery_fee_yer": 2000,
+      "net_amount_yer": 34000,
+      "commission_amount": 1600,
       "fulfillment_type": "delivery",
-      "delivery_address": "التحرير، قرب شارع الجزائر، صنعاء",
+      "delivery_address": "التحرير، قرب شارع  صنعاء",
       "delivery_latitude": 15.3375,
       "delivery_longitude": 44.212,
       "payment_method": "bank_transfer",
@@ -725,15 +913,36 @@
       "updated_at": "2026-11-09T12:45:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "order_code": "ORD-2026-0003",
       "user_id": 1,
       "store_id": 3,
       "quote_id": 3,
-      "total_amount_yer": 19500.0,
-      "delivery_fee_yer": 0.0,
-      "net_amount_yer": 19500.0,
-      "commission_amount": 975.0,
+      "total_amount_yer": 19500,
+      "delivery_fee_yer": 0,
+      "net_amount_yer": 19500,
+      "commission_amount": 975,
+      "fulfillment_type": "pickup",
+      "delivery_address": "استلام من متجر الثقة، شارع تعز، صنعاء",
+      "delivery_latitude": null,
+      "delivery_longitude": null,
+      "payment_method": "bank_transfer",
+      "payment_status": "paid",
+      "order_status": "delivered",
+      "cancellation_reason": null,
+      "created_at": "2026-11-09T15:00:00+03:00",
+      "updated_at": "2026-11-09T17:00:00+03:00"
+    },
+    {
+      "id": "3",
+      "order_code": "ORD-2026-0003",
+      "user_id": 1,
+      "store_id": 3,
+      "quote_id": 3,
+      "total_amount_yer": 19500,
+      "delivery_fee_yer": 0,
+      "net_amount_yer": 19500,
+      "commission_amount": 975,
       "fulfillment_type": "pickup",
       "delivery_address": "استلام من متجر الثقة، شارع تعز، صنعاء",
       "delivery_latitude": null,
@@ -748,40 +957,40 @@
   ],
   "order_items": [
     {
-      "id": 1,
+      "id": "1",
       "order_id": 1,
       "inventory_id": 1,
       "part_name": "مضخة ماء المحرك",
       "part_number": "DEMO-PUMP-001",
       "quantity": 1,
-      "unit_price_yer": 28500.0,
-      "total_price_yer": 28500.0,
+      "unit_price_yer": 28500,
+      "total_price_yer": 28500,
       "part_condition": "new_original",
       "warranty_days": 30,
       "created_at": "2026-11-09T11:10:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "order_id": 2,
       "inventory_id": 2,
       "part_name": "مضخة ماء المحرك",
       "part_number": "DEMO-ALT-002",
       "quantity": 1,
-      "unit_price_yer": 32000.0,
-      "total_price_yer": 32000.0,
+      "unit_price_yer": 32000,
+      "total_price_yer": 32000,
       "part_condition": "new_original",
       "warranty_days": 60,
       "created_at": "2026-11-09T12:10:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "order_id": 3,
       "inventory_id": 3,
       "part_name": "فحمات الفرامل الأمامية",
       "part_number": "DEMO-BRK-003",
       "quantity": 1,
-      "unit_price_yer": 19500.0,
-      "total_price_yer": 19500.0,
+      "unit_price_yer": 19500,
+      "total_price_yer": 19500,
       "part_condition": "new_aftermarket",
       "warranty_days": 14,
       "created_at": "2026-11-09T15:00:00+03:00"
@@ -789,7 +998,7 @@
   ],
   "order_status_logs": [
     {
-      "id": 1,
+      "id": "1",
       "order_id": 1,
       "previous_status": "pending",
       "new_status": "confirmed",
@@ -798,7 +1007,7 @@
       "created_at": "2026-11-09T11:20:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "order_id": 2,
       "previous_status": "pending",
       "new_status": "confirmed",
@@ -807,7 +1016,7 @@
       "created_at": "2026-11-09T12:45:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "order_id": 3,
       "previous_status": "out_for_delivery",
       "new_status": "delivered",
@@ -818,10 +1027,10 @@
   ],
   "payment_receipts": [
     {
-      "id": 1,
+      "id": "1",
       "order_id": 1,
       "user_id": 1,
-      "amount_yer": 30000.0,
+      "amount_yer": 30000,
       "payment_method": "bank_transfer",
       "reference_number": "DEMO-TRX-10001",
       "receipt_image_url": "https://placehold.co/600x400/png?text=Receipt+1",
@@ -831,10 +1040,10 @@
       "created_at": "2026-11-09T11:15:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "order_id": 2,
       "user_id": 3,
-      "amount_yer": 34000.0,
+      "amount_yer": 34000,
       "payment_method": "bank_transfer",
       "reference_number": "DEMO-TRX-10002",
       "receipt_image_url": "https://placehold.co/600x400/png?text=Receipt+2",
@@ -844,10 +1053,10 @@
       "created_at": "2026-11-09T12:12:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "order_id": 3,
       "user_id": 1,
-      "amount_yer": 19500.0,
+      "amount_yer": 19500,
       "payment_method": "bank_transfer",
       "reference_number": "DEMO-TRX-10003",
       "receipt_image_url": "https://placehold.co/600x400/png?text=Receipt+3",

@@ -1,19 +1,662 @@
-[
-  {
-    "id": 1790801274836,
-    "fullName": "الايهم اليعري",
-    "email": "alayhamsalehalyaari@gmail.com",
-    "password": "123456",
-    "role": "student",
-    "createdAt": "2026-09-30T20:47:54.836Z",
-    "grade": "21"
-  },
-  {
-    "id": 1790801330737,
-    "fullName": "عواد اليعري",
-    "email": "Awad@gmail.com",
-    "password": "12345678",
-    "role": "teacher",
-    "createdAt": "2026-09-30T20:48:50.737Z"
-  }
-]
+{
+  "users": [
+    {
+      "id": 1,
+      "phone": "+967712345678",
+      "phone_verified_at": "2026-11-10T08:30:00Z",
+      "password": "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+      "full_name": "أحمد محمد عبدالله",
+      "user_role": "customer",
+      "status": "active",
+      "email": "ahmed.m@example.com",
+      "fcm_token": "fcm_token_xyz_123",
+      "created_at": "2026-10-01T10:00:00Z",
+      "updated_at": "2026-11-10T08:30:00Z"
+    },
+    {
+      "id": 2,
+      "phone": "+967734567890",
+      "phone_verified_at": "2026-11-12T14:15:00Z",
+      "password": "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+      "full_name": "سعيد صالح الخولاني",
+      "user_role": "vendor",
+      "status": "active",
+      "email": "saeed.parts@example.com",
+      "fcm_token": "fcm_token_abc_456",
+      "created_at": "2026-10-05T12:00:00Z",
+      "updated_at": "2026-11-12T14:15:00Z"
+    },
+    {
+      "id": 3,
+      "phone": "+967771122334",
+      "phone_verified_at": "2026-11-15T09:45:00Z",
+      "password": "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+      "full_name": "ورشة الإبداع لصيانة السيارات",
+      "user_role": "workshop",
+      "status": "active",
+      "email": "ebdaa.auto@example.com",
+      "fcm_token": "fcm_token_def_789",
+      "created_at": "2026-10-10T16:30:00Z",
+      "updated_at": "2026-11-15T09:45:00Z"
+    }
+  ],
+  "stores": [
+    {
+      "id": 101,
+      "user_id": 2,
+      "store_name": "مؤسسة سعيد لقطع غيار تويوتا",
+      "slug": "saeed-toyota-parts",
+      "logo_url": "https://example.com/logos/saeed.png",
+      "city_id": 1,
+      "address_text": "صنعاء، شارع خولان، جوار جولة العمري",
+      "latitude": 15.345678,
+      "longitude": 44.213456,
+      "whatsapp_number": "+967734567890",
+      "is_whatsapp_verified": true,
+      "is_business_verified": true,
+      "is_store_verified": true,
+      "tax_number": "TX-987654321",
+      "cr_expiry_date": "2027-12-31",
+      "trust_score": 4.8,
+      "working_hours_json": { "sat_thu": "08:00-20:00", "fri": "closed" },
+      "delivery_offered": true,
+      "avg_response_time": 15,
+      "commission_rate": 5.00,
+      "bank_iban": "YE1234567890123456789012",
+      "return_policy_days": 5,
+      "supported_brands": ["Toyota", "Lexus"]
+    },
+    {
+      "id": 102,
+      "user_id": 4,
+      "store_name": "المركز الشامل لقطع الغيار الكورية",
+      "slug": "korean-parts-center",
+      "logo_url": "https://example.com/logos/korean.png",
+      "city_id": 2,
+      "address_text": "عدن، المنصورة، خط التسعين",
+      "latitude": 12.834567,
+      "longitude": 44.987654,
+      "whatsapp_number": "+967711222333",
+      "is_whatsapp_verified": true,
+      "is_business_verified": true,
+      "is_store_verified": false,
+      "tax_number": "TX-123456789",
+      "cr_expiry_date": "2028-06-30",
+      "trust_score": 4.5,
+      "working_hours_json": { "sat_thu": "09:00-21:00", "fri": "16:00-21:00" },
+      "delivery_offered": false,
+      "avg_response_time": 30,
+      "commission_rate": 4.50,
+      "bank_iban": "YE9876543210987654321098",
+      "return_policy_days": 3,
+      "supported_brands": ["Hyundai", "Kia"]
+    },
+    {
+      "id": 103,
+      "user_id": 5,
+      "store_name": "وكالة النجم لقطع نيسان",
+      "slug": "al-najm-nissan",
+      "logo_url": "https://example.com/logos/najm.png",
+      "city_id": 1,
+      "address_text": "صنعاء، شارع الستين الجنوبي",
+      "latitude": 15.321098,
+      "longitude": 44.198765,
+      "whatsapp_number": "+967777888999",
+      "is_whatsapp_verified": false,
+      "is_business_verified": false,
+      "is_store_verified": false,
+      "tax_number": null,
+      "cr_expiry_date": null,
+      "trust_score": 5.0,
+      "working_hours_json": { "sat_thu": "08:30-19:30", "fri": "closed" },
+      "delivery_offered": true,
+      "avg_response_time": 45,
+      "commission_rate": 6.00,
+      "bank_iban": null,
+      "return_policy_days": 3,
+      "supported_brands": ["Nissan", "Infiniti"]
+    }
+  ],
+  "workshops": [
+    {
+      "id": 201,
+      "user_id": 3,
+      "workshop_name": "ورشة الإبداع لصيانة السيارات",
+      "commercial_register": "CR-55443322",
+      "tax_number": "TX-11223344",
+      "cr_expiry_date": "2027-10-15",
+      "city_id": 1,
+      "address_text": "صنعاء، نقم، جوار فندق موفنبيك",
+      "latitude": 15.356789,
+      "longitude": 44.223456,
+      "status": "approved",
+      "workshop_specialty": "ميكانيك وكهرباء سيارات ألمانية",
+      "has_mobile_service": true
+    },
+    {
+      "id": 202,
+      "user_id": 6,
+      "workshop_name": "المهندس المحترف للسمكرة والدهان",
+      "commercial_register": "CR-99887766",
+      "tax_number": "TX-55667788",
+      "cr_expiry_date": "2026-12-01",
+      "city_id": 1,
+      "address_text": "صنعاء، شارع تعز، شميلة",
+      "latitude": 15.312345,
+      "longitude": 44.209876,
+      "status": "pending",
+      "workshop_specialty": "سمكرة ودهان",
+      "has_mobile_service": false
+    },
+    {
+      "id": 203,
+      "user_id": 7,
+      "workshop_name": "مركز الفحص الآلي المتقدم",
+      "commercial_register": "CR-11221122",
+      "tax_number": null,
+      "cr_expiry_date": "2028-03-20",
+      "city_id": 2,
+      "address_text": "عدن، خور مكسر",
+      "latitude": 12.812345,
+      "longitude": 45.012345,
+      "status": "approved",
+      "workshop_specialty": "فحص كمبيوتر وبرمجة",
+      "has_mobile_service": true
+    }
+  ],
+  "store_locations": [
+    {
+      "id": 301,
+      "store_id": 101,
+      "warehouse_name": "المستودع الرئيسي - شارع خولان",
+      "zone_or_aisle": "A",
+      "shelf_code": "A-01-05",
+      "is_active": true
+    },
+    {
+      "id": 302,
+      "store_id": 101,
+      "warehouse_name": "مستودع فرعي - نقم",
+      "zone_or_aisle": "B",
+      "shelf_code": "B-03-12",
+      "is_active": true
+    },
+    {
+      "id": 303,
+      "store_id": 102,
+      "warehouse_name": "مخزن المنصورة",
+      "zone_or_aisle": "C",
+      "shelf_code": "C-10-01",
+      "is_active": true
+    }
+  ],
+  "seller_inventory": [
+    {
+      "id": 401,
+      "store_id": 101,
+      "master_part_id": 5001,
+      "location_id": 301,
+      "merchant_sku": "TY-BRK-001",
+      "available_qty": 25,
+      "reserved_qty": 5,
+      "low_stock_alert": 10,
+      "cost_price_yer": 12000.00,
+      "selling_price_yer": 15000.00,
+      "is_active": true
+    },
+    {
+      "id": 402,
+      "store_id": 101,
+      "master_part_id": 5002,
+      "location_id": 301,
+      "merchant_sku": "TY-OIL-002",
+      "available_qty": 100,
+      "reserved_qty": 10,
+      "low_stock_alert": 20,
+      "cost_price_yer": 3500.00,
+      "selling_price_yer": 4500.00,
+      "is_active": true
+    },
+    {
+      "id": 403,
+      "store_id": 102,
+      "master_part_id": 6001,
+      "location_id": 303,
+      "merchant_sku": "HY-FLT-003",
+      "available_qty": 8,
+      "reserved_qty": 0,
+      "low_stock_alert": 5,
+      "cost_price_yer": 4000.00,
+      "selling_price_yer": 5500.00,
+      "is_active": true
+    }
+  ],
+  "store_staff": [
+    {
+      "id": 501,
+      "store_id": 101,
+      "user_id": 2,
+      "role": "owner",
+      "is_active": true
+    },
+    {
+      "id": 502,
+      "store_id": 101,
+      "user_id": 8,
+      "role": "sales",
+      "is_active": true
+    },
+    {
+      "id": 503,
+      "store_id": 102,
+      "user_id": 4,
+      "role": "owner",
+      "is_active": true
+    }
+  ],
+  "inventory_transactions": [
+    {
+      "id": 601,
+      "inventory_id": 401,
+      "store_id": 101,
+      "staff_user_id": 2,
+      "transaction_type": "in",
+      "qty_changed": 30,
+      "balance_after": 30,
+      "reference_type": "purchase_order",
+      "reference_id": 901,
+      "notes": "استلام دفعة جديدة من المورد",
+      "created_at": "2026-11-01T10:00:00Z"
+    },
+    {
+      "id": 602,
+      "inventory_id": 401,
+      "store_id": 101,
+      "staff_user_id": 8,
+      "transaction_type": "out",
+      "qty_changed": -5,
+      "balance_after": 25,
+      "reference_type": "sale_order",
+      "reference_id": 1001,
+      "notes": "بيع لعميل تجزئة",
+      "created_at": "2026-11-10T11:30:00Z"
+    },
+    {
+      "id": 603,
+      "inventory_id": 403,
+      "store_id": 102,
+      "staff_user_id": 4,
+      "transaction_type": "adjustment",
+      "qty_changed": -2,
+      "balance_after": 8,
+      "reference_type": "inventory_check",
+      "reference_id": null,
+      "notes": "تسوية جرد دوري (تالف)",
+      "created_at": "2026-11-15T09:00:00Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": 701,
+      "user_id": 1,
+      "order_number": "ORD-20261116-701",
+      "grand_total_yer": 21500.00,
+      "total_tax_amount_yer": 0.00,
+      "payment_method": "cod",
+      "checkout_type": "b2c",
+      "created_at": "2026-11-16T14:20:00Z"
+    },
+    {
+      "id": 702,
+      "user_id": 9,
+      "order_number": "ORD-20261115-702",
+      "grand_total_yer": 5500.00,
+      "total_tax_amount_yer": 0.00,
+      "payment_method": "bank_transfer",
+      "checkout_type": "b2c",
+      "created_at": "2026-11-15T10:05:00Z"
+    },
+    {
+      "id": 703,
+      "user_id": 3,
+      "order_number": "ORD-20261114-703",
+      "grand_total_yer": 45000.00,
+      "total_tax_amount_yer": 0.00,
+      "payment_method": "wallet",
+      "checkout_type": "b2b",
+      "created_at": "2026-11-14T16:45:00Z"
+    }
+  ],
+  "vendor_sub_orders": [
+    {
+      "id": 801,
+      "customer_order_id": 701,
+      "store_id": 101,
+      "sub_total_yer": 19500.00,
+      "shipping_fee_yer": 2000.00,
+      "platform_commission": 975.00,
+      "net_vendor_payout": 18525.00,
+      "shipping_provider": "ghyar_delivery",
+      "tracking_number": "TRK-801-GHY",
+      "vendor_status": "processing",
+      "created_at": "2026-11-16T14:20:05Z"
+    },
+    {
+      "id": 802,
+      "customer_order_id": 702,
+      "store_id": 102,
+      "sub_total_yer": 5500.00,
+      "shipping_fee_yer": 0.00,
+      "platform_commission": 247.50,
+      "net_vendor_payout": 5252.50,
+      "shipping_provider": "pickup",
+      "tracking_number": null,
+      "vendor_status": "ready_for_pickup",
+      "created_at": "2026-11-15T10:05:05Z"
+    },
+    {
+      "id": 803,
+      "customer_order_id": 703,
+      "store_id": 101,
+      "sub_total_yer": 45000.00,
+      "shipping_fee_yer": 0.00,
+      "platform_commission": 2250.00,
+      "net_vendor_payout": 42750.00,
+      "shipping_provider": "ghyar_b2b_fleet",
+      "tracking_number": "TRK-803-B2B",
+      "vendor_status": "shipped",
+      "created_at": "2026-11-14T16:45:05Z"
+    }
+  ],
+  "order_items": [
+    {
+      "id": 901,
+      "sub_order_id": 801,
+      "inventory_id": 401,
+      "quantity": 1,
+      "unit_price_yer": 15000.00,
+      "is_fitment_verified": true,
+      "security_seal_code": "SEC-901-A"
+    },
+    {
+      "id": 902,
+      "sub_order_id": 801,
+      "inventory_id": 402,
+      "quantity": 1,
+      "unit_price_yer": 4500.00,
+      "is_fitment_verified": true,
+      "security_seal_code": "SEC-902-B"
+    },
+    {
+      "id": 903,
+      "sub_order_id": 802,
+      "inventory_id": 403,
+      "quantity": 1,
+      "unit_price_yer": 5500.00,
+      "is_fitment_verified": false,
+      "security_seal_code": null
+    }
+  ],
+  "vendor_wallets": [
+    {
+      "id": 1001,
+      "store_id": 101,
+      "available_balance_yer": 125000.00,
+      "escrow_balance_yer": 61275.00,
+      "total_earned_yer": 450000.00,
+      "updated_at": "2026-11-16T14:20:05Z"
+    },
+    {
+      "id": 1002,
+      "store_id": 102,
+      "available_balance_yer": 35000.00,
+      "escrow_balance_yer": 5252.50,
+      "total_earned_yer": 85000.00,
+      "updated_at": "2026-11-15T10:05:05Z"
+    },
+    {
+      "id": 1003,
+      "store_id": 103,
+      "available_balance_yer": 0.00,
+      "escrow_balance_yer": 0.00,
+      "total_earned_yer": 0.00,
+      "updated_at": "2026-11-10T12:00:00Z"
+    }
+  ],
+  "wallet_ledger_transactions": [
+    {
+      "id": 1101,
+      "wallet_id": 1001,
+      "reference_type": "order_payout_escrow",
+      "reference_id": 801,
+      "flow_direction": "in",
+      "amount_yer": 18525.00,
+      "balance_after_trx": 186275.00,
+      "description": "حجز مبلغ طلب رقم ORD-20261116-701",
+      "created_at": "2026-11-16T14:20:05Z"
+    },
+    {
+      "id": 1102,
+      "wallet_id": 1001,
+      "reference_type": "payout_withdrawal",
+      "reference_id": 1201,
+      "flow_direction": "out",
+      "amount_yer": 50000.00,
+      "balance_after_trx": 136275.00,
+      "description": "طلب سحب رصيد",
+      "created_at": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": 1103,
+      "wallet_id": 1002,
+      "reference_type": "order_payout_escrow",
+      "reference_id": 802,
+      "flow_direction": "in",
+      "amount_yer": 5252.50,
+      "balance_after_trx": 40252.50,
+      "description": "حجز مبلغ طلب رقم ORD-20261115-702",
+      "created_at": "2026-11-15T10:05:05Z"
+    }
+  ],
+  "payout_requests": [
+    {
+      "id": 1201,
+      "wallet_id": 1001,
+      "requested_amount_yer": 50000.00,
+      "bank_transfer_fee_yer": 500.00,
+      "net_transferred_yer": 49500.00,
+      "status": "completed",
+      "transfer_receipt_url": "https://example.com/receipts/transfer_1201.pdf",
+      "rejection_reason": null,
+      "created_at": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": 1202,
+      "wallet_id": 1001,
+      "requested_amount_yer": 20000.00,
+      "bank_transfer_fee_yer": 500.00,
+      "net_transferred_yer": 19500.00,
+      "status": "pending",
+      "transfer_receipt_url": null,
+      "rejection_reason": null,
+      "created_at": "2026-11-16T10:00:00Z"
+    },
+    {
+      "id": 1203,
+      "wallet_id": 1002,
+      "requested_amount_yer": 100000.00,
+      "bank_transfer_fee_yer": 0.00,
+      "net_transferred_yer": 0.00,
+      "status": "rejected",
+      "transfer_receipt_url": null,
+      "rejection_reason": "الرصيد المتاح غير كافٍ للسحب.",
+      "created_at": "2026-11-14T11:30:00Z"
+    }
+  ],
+  "rfq_requests": [
+    {
+      "id": 1301,
+      "user_id": 3,
+      "vin_number": "JT2AA22C9801XXXXX",
+      "requested_parts_text": "مساعدات أمامية وخلفية، قماشات فرامل، فلتر زيت",
+      "attachments_url": ["https://example.com/rfq/1301_pic1.jpg"],
+      "status": "quoted",
+      "created_at": "2026-11-16T08:00:00Z"
+    },
+    {
+      "id": 1302,
+      "user_id": 3,
+      "vin_number": "WBA3B110408XXXXXX",
+      "requested_parts_text": "طرمبة بنزين، بواجي",
+      "attachments_url": [],
+      "status": "open",
+      "created_at": "2026-11-16T12:30:00Z"
+    },
+    {
+      "id": 1303,
+      "user_id": 10,
+      "vin_number": "1HGCM56328AXXXXXX",
+      "requested_parts_text": "صدام أمامي، شمعة يسار",
+      "attachments_url": ["https://example.com/rfq/1303_crash.jpg"],
+      "status": "closed",
+      "created_at": "2026-11-15T15:45:00Z"
+    }
+  ],
+  "notification_templates": [
+    {
+      "id": 1401,
+      "event_code": "order_placed",
+      "send_in_app": true,
+      "send_sms": true,
+      "send_email": false,
+      "in_app_title": {"ar": "طلب جديد", "en": "New Order"},
+      "in_app_body": {"ar": "تم استلام طلبك رقم {order_number} بنجاح.", "en": "Your order {order_number} has been received successfully."},
+      "sms_body": {"ar": "غيار: تم استلام طلبك رقم {order_number}.", "en": "Ghyar: Order {order_number} received."},
+      "email_subject": null,
+      "email_body": null,
+      "is_critical": true,
+      "created_at": "2026-10-01T00:00:00Z"
+    },
+    {
+      "id": 1402,
+      "event_code": "vendor_new_suborder",
+      "send_in_app": true,
+      "send_sms": false,
+      "send_email": true,
+      "in_app_title": {"ar": "طلب جديد للمتجر", "en": "New Store Order"},
+      "in_app_body": {"ar": "لديك طلب جديد بحاجة للتجهيز.", "en": "You have a new order to process."},
+      "sms_body": null,
+      "email_subject": {"ar": "طلب جديد من منصة غيار", "en": "New Order from Ghyar"},
+      "email_body": "تفاصيل الطلب الجديد...",
+      "is_critical": false,
+      "created_at": "2026-10-01T00:00:00Z"
+    },
+    {
+      "id": 1403,
+      "event_code": "payout_approved",
+      "send_in_app": true,
+      "send_sms": true,
+      "send_email": true,
+      "in_app_title": {"ar": "تم تحويل الأرباح", "en": "Payout Transferred"},
+      "in_app_body": {"ar": "تم تحويل مبلغ {amount} إلى حسابك البنكي.", "en": "Amount {amount} has been transferred to your bank account."},
+      "sms_body": {"ar": "غيار: تم تحويل {amount} لحسابك.", "en": "Ghyar: {amount} transferred to your account."},
+      "email_subject": {"ar": "إشعار تحويل أرباح", "en": "Payout Transfer Notification"},
+      "email_body": "تفاصيل التحويل البنكي لحسابكم...",
+      "is_critical": true,
+      "created_at": "2026-10-01T00:00:00Z"
+    }
+  ],
+  "system_notifications": [
+    {
+      "id": 1501,
+      "entity_type": "user",
+      "entity_id": 1,
+      "target_role": "customer",
+      "template_id": 1401,
+      "dynamic_data_json": {"order_number": "ORD-20261116-701"},
+      "action_type": "view_order",
+      "reference_id": "701",
+      "created_at": "2026-11-16T14:20:05Z"
+    },
+    {
+      "id": 1502,
+      "entity_type": "store",
+      "entity_id": 101,
+      "target_role": "vendor",
+      "template_id": 1402,
+      "dynamic_data_json": {"sub_order_id": "801"},
+      "action_type": "process_order",
+      "reference_id": "801",
+      "created_at": "2026-11-16T14:20:06Z"
+    },
+    {
+      "id": 1503,
+      "entity_type": "store",
+      "entity_id": 101,
+      "target_role": "vendor",
+      "template_id": 1403,
+      "dynamic_data_json": {"amount": "49500.00"},
+      "action_type": "view_wallet",
+      "reference_id": "1201",
+      "created_at": "2026-11-12T10:00:00Z"
+    }
+  ],
+  "notification_read_receipts": [
+    {
+      "notification_id": 1503,
+      "user_id": 2,
+      "read_at": "2026-11-12T10:15:00Z"
+    },
+    {
+      "notification_id": 1501,
+      "user_id": 1,
+      "read_at": "2026-11-16T14:25:00Z"
+    },
+    {
+      "notification_id": 1502,
+      "user_id": 2,
+      "read_at": "2026-11-16T14:30:00Z"
+    }
+  ],
+  "sms_logs": [
+    {
+      "id": 1601,
+      "entity_type": "user",
+      "entity_id": 1,
+      "phone_number": "+967712345678",
+      "template_id": 1401,
+      "dynamic_data_json": {"order_number": "ORD-20261116-701"},
+      "provider_name": "YemenSMS",
+      "status": "delivered",
+      "error_message": null,
+      "sent_at": "2026-11-16T14:20:10Z",
+      "created_at": "2026-11-16T14:20:05Z"
+    },
+    {
+      "id": 1602,
+      "entity_type": "store",
+      "entity_id": 101,
+      "phone_number": "+967734567890",
+      "template_id": 1403,
+      "dynamic_data_json": {"amount": "49500.00"},
+      "provider_name": "Twilio",
+      "status": "delivered",
+      "error_message": null,
+      "sent_at": "2026-11-12T10:00:15Z",
+      "created_at": "2026-11-12T10:00:00Z"
+    },
+    {
+      "id": 1603,
+      "entity_type": "user",
+      "entity_id": 11,
+      "phone_number": "+967770000000",
+      "template_id": 1401,
+      "dynamic_data_json": {"order_number": "ORD-20261115-999"},
+      "provider_name": "YemenSMS",
+      "status": "failed",
+      "error_message": "Invalid phone number format or unreachable network.",
+      "sent_at": null,
+      "created_at": "2026-11-15T18:00:00Z"
+    }
+  ]
+}

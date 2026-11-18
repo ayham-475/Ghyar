@@ -8,6 +8,11 @@ export async function apiRequest<T>(
   if (!API_BASE_URL) {
     throw new Error("NEXT_PUBLIC_API_BASE_URL is not configured");
   }
+console.log("sucess cleint")
+  // 🟢 حماية جديدة: إذا كان المسار مفقوداً، نوقف الكود ونطبع خطأ واضح
+  if (!endpoint) {
+    throw new Error("خطأ برمجي: المسار (endpoint) غير معرف. تأكد من إضافته في ملف API_ENDPOINTS.");
+  }
 
   const url = new URL(
     `${API_BASE_URL.replace(/\/+$/, "")}/${endpoint.replace(/^\/+/, "")}`
@@ -15,36 +20,41 @@ export async function apiRequest<T>(
 
   let response: Response;
 
-  // 1. محاولة الاتصال بالخادم (هنا نصطاد خطأ الخادم المغلق)
+  // محاولة الاتصال بالخادم (هنا نصطاد خطأ الخادم المغلق)
   try {
     response = await fetch(url.toString(), {
       ...requestOptions,
       cache: "no-store",
       headers: {
         ...(requestOptions.body ? { "Content-Type": "application/json" } : {}),
-        ...headers,
+        ...headers  ,
       },
     });
   } catch (networkError) {
-    // هذا الخطأ يظهر فقط إذا كان الخادم مطفأ (CONNECTION_REFUSED)
     throw new Error("الخادم مغلق حالياً. الرجاء تشغيل JSON Server.");
   }
 
-  // 2. إذا تم الاتصال، نتحقق هل النتيجة ناجحة أم فيها خطأ (مثل 404 أو 401)
-if (!response.ok) {
+  // قراءة الاستجابة كنص مرة واحدة فقط لتجنب خطأ (body stream already read)
+  const rawText = await response.text();
+  let data: any = null;
+
+  try {
+    data = rawText ? JSON.parse(rawText) : null;
+  } catch {
+    data = rawText; 
+  }
+
+  if (!response.ok) {
     let errorMessage = `خطأ في الخادم (الكود: ${response.status})`;
-    try {
-      const errorData = await response.json();
-      // التحقق من أن الكائن ليس فارغاً {}
-      if (Object.keys(errorData).length > 0 && errorData.message) {
-        errorMessage = errorData.message;
-      }
-    } catch (e) {
-      const errorText = await response.text();
-      if (errorText) errorMessage = errorText;
+
+    if (data && typeof data === "object" && Object.keys(data).length > 0 && data.message) {
+      errorMessage = data.message;
+    } else if (typeof data === "string" && data.trim().length > 0) {
+      errorMessage = data;
     }
+
     throw new Error(errorMessage);
   }
-  // 3. إرجاع البيانات في حال النجاح
-  return response.json() as Promise<T>;
+
+  return data as T;
 }
