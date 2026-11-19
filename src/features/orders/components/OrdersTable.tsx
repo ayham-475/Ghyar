@@ -55,7 +55,6 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
   pending: 'بانتظار التأكيد',
 };
 
-// مكون مساعد لزر الإجراء اللوجستي حسب حالة الطلب
 function OrderWorkflowAction({
   order,
   compact = false,
@@ -119,7 +118,6 @@ export const OrdersTable = ({
   totalOrdersCount = 245,
   onResetFilters,
 }: OrdersTableProps) => {
-  // حالة عدم وجود نتائج مطابقة
   if (orders.length === 0) {
     return (
       <div
@@ -151,9 +149,16 @@ export const OrdersTable = ({
   return (
     <div className="space-y-4" dir="rtl">
       {/* ================================================================= */}
-      {/* 1. عرض البطاقات الذكية للهواتف والتابلت (< 1024px)               */}
+      {/* 1. عرض البطاقات للهواتف والتابلت (< 1024px) مع سكرول ناعم ومخفي   */}
       {/* ================================================================= */}
-      <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div
+        style={{
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+          WebkitOverflowScrolling: 'touch',
+        }}
+        className="lg:hidden max-h-[68dvh] overflow-y-auto overscroll-contain scroll-smooth grid grid-cols-1 md:grid-cols-2 gap-3 pb-1 [&::-webkit-scrollbar]:hidden"
+      >
         {orders.map((order) => {
           const isCancelled = order.order_status === 'cancelled';
           const total = order.total_amount_yer || 0;
@@ -176,7 +181,7 @@ export const OrdersTable = ({
                   : 'bg-white border-slate-200/90 hover:border-blue-200'
               }`}
             >
-              {/* رأس البطاقة: رقم الطلب + التسعيرة + شارة الحالة */}
+              {/* رأس البطاقة */}
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
@@ -238,7 +243,7 @@ export const OrdersTable = ({
                 )}
               </div>
 
-              {/* شريط التشريح المالي (الإجمالي / العمولة / صافي الربح) */}
+              {/* شريط التشريح المالي */}
               {!isCancelled ? (
                 <div className="grid grid-cols-3 gap-1.5 bg-slate-50/60 rounded-xl p-2 border border-slate-100 text-center">
                   <div>
@@ -268,14 +273,16 @@ export const OrdersTable = ({
                 </div>
               ) : (
                 <div className="bg-slate-50 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-400">قيمة الطلب الملغي:</span>
+                  <span className="font-bold text-slate-400">
+                    قيمة الطلب الملغي:
+                  </span>
                   <span className="font-black text-slate-400">
                     {total.toLocaleString()} ريال
                   </span>
                 </div>
               )}
 
-              {/* تذييل البطاقة: حالة الدفع + زر الإجراء اللوجستي */}
+              {/* تذييل البطاقة */}
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                 <div className="min-w-0">
                   <span
@@ -301,10 +308,13 @@ export const OrdersTable = ({
       </div>
 
       {/* ================================================================= */}
-      {/* 2. عرض الجدول الكامل للحاسوب (>= 1024px)                          */}
+      {/* 2. عرض الجدول للحاسوب (>= 1024px) مع سكرول ناعم ومخفي           */}
       {/* ================================================================= */}
       <div className="hidden lg:flex bg-white rounded-[20px] border border-slate-200/90 shadow-sm overflow-hidden flex-col">
-        <div className="overflow-x-auto overflow-y-auto max-h-[520px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          className="overflow-x-auto overflow-y-auto max-h-[520px] overscroll-contain scroll-smooth [&::-webkit-scrollbar]:hidden"
+        >
           <table className="w-full text-right border-collapse min-w-[1020px]">
             <thead className="bg-[#F8FAFC] sticky top-0 z-10 border-b border-slate-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
               <tr>

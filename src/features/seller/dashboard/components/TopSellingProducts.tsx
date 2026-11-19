@@ -40,8 +40,8 @@ export const TopSellingProducts = () => {
   return (
     <div
       className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-2xs h-full min-h-[340px] flex flex-col"
-      dir="rtl"
-    >
+      dir="rtl">
+        
       {/* ترويسة البطاقة */}
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-[15px] sm:text-[16px] font-black text-[#0F172A]">
