@@ -8,6 +8,7 @@ type AccountRole = 'customer' | 'store' | 'workshop';
 interface StepperProps {
   currentStep: number;
   accountType?: AccountRole;
+  onStepClick?: (stepId: number) => void;
 }
 
 const STORE_STEPS = [
@@ -23,7 +24,7 @@ const WORKSHOP_STEPS = [
   { id: 3, label: 'الموقع والعمل' },
   { id: 4, label: 'التحقق والوثائق' },
 ];
-
+  
 export const RegistrationStepper = ({
   currentStep,
   accountType = 'customer',
