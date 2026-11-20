@@ -84,6 +84,18 @@
       "phone_verified_at": "2026-11-19T14:10:30.120Z",
       "created_at": "2026-11-19T14:10:30.120Z",
       "updated_at": "2026-11-19T14:10:30.120Z"
+    },
+    {
+      "id": "e799",
+      "phone": "779549718",
+      "password": "12345678",
+      "full_name": "الايهم ",
+      "user_role": "customer",
+      "status": "active",
+      "email": "ayham@gmail.comdfa",
+      "phone_verified_at": "2026-11-20T22:12:58.753Z",
+      "created_at": "2026-11-20T22:12:58.753Z",
+      "updated_at": "2026-11-20T22:12:58.753Z"
     }
   ],
   "stores": [
@@ -420,158 +432,266 @@
       "created_at": "2026-10-07T08:10:00+03:00"
     }
   ],
-  "store_locations": [
+  "inventories": [
     {
-      "id": "301",
+      "id": 1001,
       "store_id": 101,
-      "warehouse_name": "المستودع الرئيسي - شارع خولان",
-      "zone_or_aisle": "A",
-      "shelf_code": "A-01-05",
-      "is_active": true
+      "catalog": {
+        "master_part_id": 5001,
+        "name_ar": "طقم فحمات فرامل أمامية",
+        "name_en": "Front Brake Pad Set",
+        "category_id": 1,
+        "category_name": "أنظمة الفرامل",
+        "compatible_vehicles": [
+          {
+            "model": "تويوتا كورولا",
+            "years": "2018 - 2023",
+            "engine": "1.8L / 2.0L"
+          },
+          {
+            "model": "تويوتا كامري",
+            "years": "2012 - 2017",
+            "engine": "2.5L 2AR-FE"
+          }
+        ]
+      },
+      "location": {
+        "location_id": 1,
+        "warehouse_name": "المستودع الرئيسي",
+        "zone_or_aisle": "الممر B",
+        "shelf_code": "B-ING-70",
+        "is_active": true
+      },
+      "inventory": {
+        "part_manufacturer_id": 1,
+        "manufacturer_name": "Toyota Genuine",
+        "merchant_sku": "BRK-04465-TY",
+        "displayed_part_number": "04465-02220",
+        "clean_part_number": "0446502220",
+        "part_condition": "new",
+        "quality_grade": "OES_Genuine",
+        "country_of_manufacture": "اليابان (Japan)",
+        "warranty_days": 180,
+        "preparation_time_hours": 1,
+        "available_qty": 120,
+        "reserved_qty": 5,
+        "low_stock_alert": 15,
+        "reorder_qty": 30,
+        "cost_price_yer": 15000,
+        "selling_price_yer": 20700,
+        "b2b_price_yer": 18500,
+        "seller_notes": "طقم فحمات فرامل أمامية أصلية عالية التحمل.",
+        "is_active": true,
+        "last_sold_at": "2026-11-20T10:45:00Z",
+        "created_at": "2026-02-01T09:00:00Z"
+      },
+      "images": [
+        {
+          "id": 7001,
+          "image_url": "/images/inventory/brk-04465-ty-front.webp",
+          "is_primary": true,
+          "sort_order": 0
+        }
+      ]
     },
     {
-      "id": "302",
+      "id": 1002,
       "store_id": 101,
-      "warehouse_name": "مستودع فرعي - نقم",
-      "zone_or_aisle": "B",
-      "shelf_code": "B-03-12",
-      "is_active": true
+      "catalog": {
+        "master_part_id": 5002,
+        "name_ar": "فلتر زيت محرك أصلي",
+        "name_en": "Engine Oil Filter",
+        "category_id": 2,
+        "category_name": "الفلاتر والزيوت",
+        "compatible_vehicles": [
+          {
+            "model": "تويوتا هايلكس / فورتشنر",
+            "years": "2016 - 2024",
+            "engine": "2.7L 2TR-FE"
+          }
+        ]
+      },
+      "location": {
+        "location_id": 2,
+        "warehouse_name": "المستودع الرئيسي",
+        "zone_or_aisle": "الممر B",
+        "shelf_code": "B-ING-30",
+        "is_active": true
+      },
+      "inventory": {
+        "part_manufacturer_id": 2,
+        "manufacturer_name": "Denso",
+        "merchant_sku": "FLT-90915-YZ",
+        "displayed_part_number": "90915-YZZD2",
+        "clean_part_number": "90915YZZD2",
+        "part_condition": "new",
+        "quality_grade": "OEM",
+        "country_of_manufacture": "تايلاند (Thailand)",
+        "warranty_days": 90,
+        "preparation_time_hours": 1,
+        "available_qty": 0,
+        "reserved_qty": 2,
+        "low_stock_alert": 15,
+        "reorder_qty": 40,
+        "cost_price_yer": 3500,
+        "selling_price_yer": 5000,
+        "b2b_price_yer": 4400,
+        "seller_notes": "فلتر زيت وكالة يناسب محركات 4 و 6 سلندر.",
+        "is_active": true,
+        "last_sold_at": "2026-11-19T17:30:00Z",
+        "created_at": "2026-02-05T11:20:00Z"
+      },
+      "images": [
+        {
+          "id": 7003,
+          "image_url": "/images/inventory/flt-90915-yz-main.webp",
+          "is_primary": true,
+          "sort_order": 0
+        }
+      ]
     },
     {
-      "id": "303",
-      "store_id": 102,
-      "warehouse_name": "مخزن المنصورة",
-      "zone_or_aisle": "C",
-      "shelf_code": "C-10-01",
-      "is_active": true
-    }
-  ],
-  "seller_inventory": [
-    {
-      "id": "401",
-      "store_id": 101,
-      "master_part_id": 5001,
-      "location_id": 301,
-      "merchant_sku": "TY-BRK-001",
-      "available_qty": 25,
-      "reserved_qty": 5,
-      "low_stock_alert": 10,
-      "cost_price_yer": 12000,
-      "selling_price_yer": 15000,
-      "is_active": true
+      "id": "1aa5",
+      "catalog": {
+        "master_part_id": null,
+        "name_ar": "طقم فحمات فرامل أمامية",
+        "name_en": "Front Brake Pad Set",
+        "category_id": 1,
+        "category_name": "أنظمة الفرامل",
+        "compatible_vehicles": [
+          {
+            "model": "تويوتا كورولا",
+            "years": "2018 - 2023",
+            "engine": "1.8L / 2.0L"
+          }
+        ]
+      },
+      "location": {
+        "location_id": null,
+        "warehouse_name": "المستودع الرئيسي",
+        "zone_or_aisle": "الممر B",
+        "shelf_code": "B-ING-70",
+        "is_active": true
+      },
+      "inventory": {
+        "part_manufacturer_id": 1,
+        "manufacturer_name": "Toyota Genuine",
+        "merchant_sku": "BRK-04465-TY",
+        "displayed_part_number": "04465-02220",
+        "clean_part_number": "0446502220",
+        "part_condition": "new",
+        "quality_grade": "OES_Genuine",
+        "country_of_manufacture": "اليابان (Japan)",
+        "warranty_days": 180,
+        "preparation_time_hours": 1,
+        "available_qty": 120,
+        "reserved_qty": 0,
+        "low_stock_alert": 15,
+        "reorder_qty": 30,
+        "cost_price_yer": 15000,
+        "selling_price_yer": 20700,
+        "b2b_price_yer": 18500,
+        "seller_notes": "طقم فحمات فرامل أمامية أصلية عالية التحمل، تضمن أداء توقف آمن وعمر تشغيلي طويل.",
+        "is_active": true
+      },
+      "images": []
     },
     {
-      "id": "402",
-      "store_id": 101,
-      "master_part_id": 5002,
-      "location_id": 301,
-      "merchant_sku": "TY-OIL-002",
-      "available_qty": 100,
-      "reserved_qty": 10,
-      "low_stock_alert": 20,
-      "cost_price_yer": 3500,
-      "selling_price_yer": 4500,
-      "is_active": true
+      "id": "6453",
+      "catalog": {
+        "master_part_id": null,
+        "name_ar": "الايهم اليعري",
+        "name_en": "Laser Iridium Spark Plug Set",
+        "category_id": 1,
+        "category_name": "الكهرباء والإشعال",
+        "compatible_vehicles": [
+          {
+            "model": "تويوتا كامري / راف فور",
+            "years": "2018 - 2024",
+            "engine": "2.5L A25A-FKS"
+          }
+        ]
+      },
+      "location": {
+        "location_id": null,
+        "warehouse_name": "المستودع الرئيسي",
+        "zone_or_aisle": "الممر B",
+        "shelf_code": "B-ING-70",
+        "is_active": true
+      },
+      "inventory": {
+        "part_manufacturer_id": 1,
+        "manufacturer_name": "NGK",
+        "merchant_sku": "BRK-04465-TY",
+        "displayed_part_number": "90919-01253",
+        "clean_part_number": "9091901253",
+        "part_condition": "new",
+        "quality_grade": "OES_Genuine",
+        "country_of_manufacture": "اليابان (Japan)",
+        "warranty_days": 180,
+        "preparation_time_hours": 1,
+        "available_qty": 120,
+        "reserved_qty": 0,
+        "low_stock_alert": 15,
+        "reorder_qty": 30,
+        "cost_price_yer": 15000,
+        "selling_price_yer": 20700,
+        "b2b_price_yer": 18500,
+        "seller_notes": "طقم فحمات فرامل أمامية أصلية عالية التحمل، تضمن أداء توقف آمن وعمر تشغيلي طويل.",
+        "is_active": true
+      },
+      "images": []
     },
     {
-      "id": "403",
-      "store_id": 102,
-      "master_part_id": 6001,
-      "location_id": 303,
-      "merchant_sku": "HY-FLT-003",
-      "available_qty": 8,
-      "reserved_qty": 0,
-      "low_stock_alert": 5,
-      "cost_price_yer": 4000,
-      "selling_price_yer": 5500,
-      "is_active": true
-    }
-  ],
-  "store_staff": [
-    {
-      "id": "501",
-      "store_id": 101,
-      "user_id": 2,
-      "role": "owner",
-      "is_active": true
-    },
-    {
-      "id": "502",
-      "store_id": 101,
-      "user_id": 8,
-      "role": "sales",
-      "is_active": true
-    },
-    {
-      "id": "503",
-      "store_id": 102,
-      "user_id": 4,
-      "role": "owner",
-      "is_active": true
-    }
-  ],
-  "inventory_transactions": [
-    {
-      "id": "601",
-      "inventory_id": 401,
-      "store_id": 101,
-      "staff_user_id": 2,
-      "transaction_type": "in",
-      "qty_changed": 30,
-      "balance_after": 30,
-      "reference_type": "purchase_order",
-      "reference_id": 901,
-      "notes": "استلام دفعة جديدة من المورد",
-      "created_at": "2026-11-01T10:00:00Z"
-    },
-    {
-      "id": "602",
-      "inventory_id": 401,
-      "store_id": 101,
-      "staff_user_id": 8,
-      "transaction_type": "out",
-      "qty_changed": -5,
-      "balance_after": 25,
-      "reference_type": "sale_order",
-      "reference_id": 1001,
-      "notes": "بيع لعميل تجزئة",
-      "created_at": "2026-11-10T11:30:00Z"
-    },
-    {
-      "id": "603",
-      "inventory_id": 403,
-      "store_id": 102,
-      "staff_user_id": 4,
-      "transaction_type": "adjustment",
-      "qty_changed": -2,
-      "balance_after": 8,
-      "reference_type": "inventory_check",
-      "reference_id": null,
-      "notes": "تسوية جرد دوري (تالف)",
-      "created_at": "2026-11-15T09:00:00Z"
-    }
-  ],
-  "seller_inventory_images": [
-    {
-      "id": "1",
-      "inventory_id": 1,
-      "image_url": "https://placehold.co/800x600/png?text=Water+Pump",
-      "sort_order": 1,
-      "created_at": "2026-10-10T10:05:00+03:00"
-    },
-    {
-      "id": "2",
-      "inventory_id": 2,
-      "image_url": "https://placehold.co/800x600/png?text=Water+Pump+Offer+2",
-      "sort_order": 1,
-      "created_at": "2026-10-11T10:05:00+03:00"
-    },
-    {
-      "id": "3",
-      "inventory_id": 3,
-      "image_url": "https://placehold.co/800x600/png?text=Brake+Pads",
-      "sort_order": 1,
-      "created_at": "2026-10-12T10:05:00+03:00"
+      "id": "d873",
+      "catalog": {
+        "master_part_id": null,
+        "name_ar": "فلتر زيت محرك أصلي",
+        "name_en": "Engine Oil Filter",
+        "category_id": 1,
+        "category_name": "الفلاتر والزيوت",
+        "compatible_vehicles": [
+          {
+            "model": "تويوتا هايلكس / فورتشنر",
+            "years": "2016 - 2024",
+            "engine": "2.7L 2TR-FE"
+          },
+          {
+            "model": "تويوتا برادو",
+            "years": "2010 - 2023",
+            "engine": "2.7L / 4.0L"
+          }
+        ]
+      },
+      "location": {
+        "location_id": null,
+        "warehouse_name": "المستودع الرئيسي",
+        "zone_or_aisle": "الممر B",
+        "shelf_code": "B-ING-70",
+        "is_active": true
+      },
+      "inventory": {
+        "part_manufacturer_id": 1,
+        "manufacturer_name": "Bosch",
+        "merchant_sku": "BRK-04465-TY",
+        "displayed_part_number": "90915-YZZD2",
+        "clean_part_number": "90915YZZD2",
+        "part_condition": "used_salvage",
+        "quality_grade": "Premium_Aftermarket",
+        "country_of_manufacture": "تايلاند (Thailand)",
+        "warranty_days": 30,
+        "preparation_time_hours": 24,
+        "available_qty": 121,
+        "reserved_qty": 0,
+        "low_stock_alert": 15,
+        "reorder_qty": 30,
+        "cost_price_yer": 15000,
+        "selling_price_yer": 20700,
+        "b2b_price_yer": 18500,
+        "seller_notes": "طقم فحمات فرامل أمامية أصلية عالية التحمل، تضمن أداء توقف آمن وعمر تشغيلي طويل.",
+        "is_active": true
+      },
+      "images": []
     }
   ],
   "part_requests": [

@@ -1,9 +1,17 @@
 'use client';
 
 import React from 'react';
-import { Plus, FileSpreadsheet, Download, FileText, ShieldCheck, UserCheck } from 'lucide-react';
-import { InventoryTabType, UserRole } from '../types';
 import Link from 'next/link';
+import {
+  Plus,
+  FileSpreadsheet,
+  Download,
+  FileText,
+  ShieldCheck,
+  UserCheck,
+  Warehouse,
+} from 'lucide-react';
+import { InventoryTabType, UserRole } from '../types';
 
 interface InventorySubHeaderProps {
   activeTab: InventoryTabType;
@@ -13,6 +21,7 @@ interface InventorySubHeaderProps {
   onRoleChange: (role: UserRole) => void;
   onExportPO?: () => void;
   onQuickAdjustment?: () => void;
+  onOpenLocations?: () => void;
 }
 
 export const InventorySubHeader = ({
@@ -23,25 +32,29 @@ export const InventorySubHeader = ({
   onRoleChange,
   onExportPO,
   onQuickAdjustment,
+  onOpenLocations,
 }: InventorySubHeaderProps) => {
   return (
     <div className="space-y-3" dir="rtl">
-      {/* شريط محاكاة الصلاحيات (Role-Based Access Control) */}
-      <div className="flex items-center justify-between bg-slate-900 text-white px-4 py-2 rounded-xl text-[11.5px]">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span className="font-bold text-slate-300">وضع الحماية والصلاحيات (جدول store_staff):</span>
-          <span className="font-black text-amber-400">
+      {/* شريط محاكاة الصلاحيات (store_staff) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900 text-white px-3.5 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-[11.5px]">
+        <div className="flex items-center gap-2 min-w-0">
+          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="font-bold text-slate-300 hidden md:inline">
+            الصلاحيات (store_staff):
+          </span>
+          <span className="font-black text-amber-400 truncate">
             {userRole === 'owner'
-              ? 'مالك المتجر (رؤية كاملة للتكاليف والأرباح السرية)'
-              : 'أمين المستودع (صلاحية لوجستية فقط - التكاليف مخفية)'}
+              ? 'مالك المتجر (رؤية كاملة للتكاليف والأرباح)'
+              : 'أمين المستودع (التكاليف والأرباح مخفية)'}
           </span>
         </div>
-        <div className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-lg">
+
+        <div className="flex items-center gap-1 bg-slate-800 p-1 rounded-lg self-start sm:self-auto shrink-0">
           <button
             type="button"
             onClick={() => onRoleChange('owner')}
-            className={`px-3 py-1 rounded-md font-black transition-all cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1 rounded-md font-black transition-all cursor-pointer ${
               userRole === 'owner' ? 'bg-[#0057FF] text-white' : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -50,26 +63,26 @@ export const InventorySubHeader = ({
           <button
             type="button"
             onClick={() => onRoleChange('staff')}
-            className={`flex items-center gap-1 px-3 py-1 rounded-md font-black transition-all cursor-pointer ${
+            className={`flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-md font-black transition-all cursor-pointer ${
               userRole === 'staff' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
-            أمين المستودع
+            <span>أمين المستودع</span>
           </button>
         </div>
       </div>
 
-      {/* الشريط الرئيسي للتبويبات والأزرار */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        {/* التبويبات الكبسولية (يمين) */}
-        <div className="bg-[#EAEFF5] p-1.5 rounded-xl flex items-center gap-1 border border-slate-200/60">
+      {/* التبويبات والأزرار السريعة */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        {/* التبويبات الكبسولية (قابلة للتمرير الأفقي في الهواتف الصغيرة) */}
+        <div className="bg-[#EAEFF5] p-1 rounded-xl flex items-center gap-1 border border-slate-200/60 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <button
             type="button"
             onClick={() => onTabChange('all')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-black transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2 rounded-lg text-[12px] sm:text-[13px] font-black whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'all'
-                ? 'bg-white text-[#0057FF] shadow-xs'
+                ? 'bg-white text-[#0057FF] shadow-2xs'
                 : 'text-slate-600 hover:text-[#0F172A]'
             }`}
           >
@@ -79,9 +92,9 @@ export const InventorySubHeader = ({
           <button
             type="button"
             onClick={() => onTabChange('movements')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-black transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2 rounded-lg text-[12px] sm:text-[13px] font-black whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'movements'
-                ? 'bg-white text-[#0057FF] shadow-xs'
+                ? 'bg-white text-[#0057FF] shadow-2xs'
                 : 'text-slate-600 hover:text-[#0F172A]'
             }`}
           >
@@ -91,37 +104,46 @@ export const InventorySubHeader = ({
           <button
             type="button"
             onClick={() => onTabChange('alerts')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-black transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-4 py-2 rounded-lg text-[12px] sm:text-[13px] font-black whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'alerts'
-                ? 'bg-white text-red-600 shadow-xs'
+                ? 'bg-white text-red-600 shadow-2xs'
                 : 'text-slate-600 hover:text-[#0F172A]'
             }`}
           >
             <span>تنبيهات النواقص</span>
-            <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center">
+            <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[10.5px] font-black flex items-center justify-center">
               {alertsCount}
             </span>
           </button>
         </div>
 
-        {/* أزرار الإجراءات السريعة (يسار) */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* أزرار تبويب: جرد المخزون الكلي */}
+        {/* أزرار الإجراءات السريعة */}
+        <div className="flex flex-wrap items-center gap-2">
           {activeTab === 'all' && (
             <>
               <button
                 type="button"
+                onClick={onOpenLocations}
+                className="flex items-center gap-1.5 h-10 px-3 sm:px-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-[12px] font-black transition-colors cursor-pointer"
+              >
+                <Warehouse className="w-4 h-4 text-amber-400" />
+                <span>المستودعات والرفوف</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => alert('فتح نافذة رفع ملف Excel/CSV لتحديث آلاف القطع دفعة واحدة')}
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[12.5px] font-black text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 h-10 px-3 sm:px-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[12px] font-black text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
               >
                 <FileSpreadsheet className="w-4 h-4" />
-                <span>استيراد Excel</span>
+                <span className="hidden sm:inline">استيراد Excel</span>
+                <span className="sm:hidden">Excel</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => alert('جاري تصدير بيانات الجرد الكلي إلى ملف CSV...')}
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-[12.5px] font-black text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 h-10 px-3 sm:px-3.5 bg-white border border-slate-200 rounded-xl text-[12px] font-black text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>تصدير</span>
@@ -130,60 +152,56 @@ export const InventorySubHeader = ({
               <button
                 type="button"
                 onClick={onQuickAdjustment}
-                className="px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-[12.5px] font-black text-[#0F172A] hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+                className="h-10 px-3 sm:px-3.5 bg-white border border-slate-200 rounded-xl text-[12px] font-black text-[#0F172A] hover:bg-slate-50 transition-colors cursor-pointer"
               >
-                جرد وتسوية سريعة
+                سجل الحركات
               </button>
 
-              <Link href="/inventory/add_products">
-                <button
-                  type="button"
-                  className="flex items-center gap-2 px-5 py-2.5 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[13px] font-black transition-colors shadow-sm shadow-blue-500/20 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4 stroke-[3]" />
-                  <span>إضافة صنف جديد</span>
-                </button>
+              <Link
+                href="/inventory/add_products"
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 h-10 px-4 sm:px-5 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[12.5px] font-black transition-colors shadow-xs shadow-blue-500/20"
+              >
+                <Plus className="w-4 h-4 stroke-[3]" />
+                <span>إضافة صنف</span>
               </Link>
             </>
           )}
 
-          {/* أزرار تبويب: سجل حركات المخزون */}
           {activeTab === 'movements' && (
             <>
               <button
                 type="button"
                 onClick={() => alert('فتح نموذج تسجيل حركة صرف مخزني (مع توثيق اسم الموظف المنفذ)')}
-                className="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-black text-red-600 hover:bg-red-50 transition-colors shadow-2xs cursor-pointer"
+                className="h-10 px-4 bg-white border border-slate-200 rounded-xl text-[12.5px] font-black text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
               >
                 - تسجيل حركة صرف / إتلاف
               </button>
               <button
                 type="button"
                 onClick={() => alert('فتح نموذج تسجيل توريد بضاعة جديدة للمستودع')}
-                className="px-5 py-2.5 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[13px] font-black transition-colors shadow-sm shadow-blue-500/20 cursor-pointer"
+                className="h-10 px-4 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[12.5px] font-black transition-colors shadow-xs cursor-pointer"
               >
-                + تسجيل حركة إضافة (توريد)
+                + تسجيل حركة توريد
               </button>
             </>
           )}
 
-          {/* أزرار تبويب: تنبيهات النواقص */}
           {activeTab === 'alerts' && (
             <>
               <button
                 type="button"
                 onClick={onExportPO}
-                className="flex items-center gap-2 px-4 py-2.5 bg-white border-2 border-[#0F172A] text-[#0F172A] hover:bg-slate-50 rounded-xl text-[13px] font-black transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 h-10 px-3.5 bg-white border-2 border-[#0F172A] text-[#0F172A] hover:bg-slate-50 rounded-xl text-[12px] sm:text-[12.5px] font-black transition-colors cursor-pointer"
               >
                 <FileText className="w-4 h-4 text-[#0057FF]" />
-                <span>تصدير أمر شراء للموردين (PO PDF)</span>
+                <span>تصدير أمر شراء (PO PDF)</span>
               </button>
               <button
                 type="button"
-                onClick={() => alert('تم فتح معالج التغذية السريعة لجميع الأصناف الـ 8 الناقصة')}
-                className="px-5 py-2.5 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[13px] font-black transition-colors shadow-sm shadow-blue-500/20 cursor-pointer"
+                onClick={() => alert('تم فتح معالج التغذية السريعة لجميع الأصناف الناقصة')}
+                className="h-10 px-4 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[12px] sm:text-[12.5px] font-black transition-colors shadow-xs cursor-pointer"
               >
-                تغذية جميع النواقص دفعة واحدة
+                تغذية جميع النواقص
               </button>
             </>
           )}

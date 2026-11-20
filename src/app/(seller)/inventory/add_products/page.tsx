@@ -1,114 +1,233 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Save, ShieldAlert } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Save,
+  ShieldCheck,
+  UserCheck,
+  PackagePlus,
+} from 'lucide-react';
 import { AddProductStepper } from '../../../../features/inventory/AddProduct/AddProductStepper';
 import { BasicInfoSection } from '../../../../features/inventory/AddProduct/BasicInfoSection';
 import { InventoryPricingSection } from '../../../../features/inventory/AddProduct/InventoryPricingSection';
 import { CompatibilityImagesSection } from '../../../../features/inventory/AddProduct/CompatibilityImagesSection';
 import { FinalStepCatalogPreview } from '../../../../features/inventory/AddProduct/FinalStepCatalogPreview';
+import { AddProductFormData } from '../../../../features/inventory/types';
+// import { useToast } from '../../../../context/ToastContext';
+import { addProductService } from '../../../../features/inventory/AddProduct/services/invontory.services';
+const INITIAL_FORM_DATA: AddProductFormData = {
+  masterPartId: 'CAT-BRK-01',
+  nameAr: 'طقم فحمات فرامل أمامية',
+  nameEn: 'Front Brake Pad Set',
+  category: 'أنظمة الفرامل',
+  displayedPartNumber: '04465-02220',
+  cleanPartNumber: '0446502220',
+  merchantSku: 'BRK-04465-TY',
+  manufacturerName: 'Toyota Genuine',
+  partCondition: 'new',
+  qualityGrade: 'OES_Genuine',
+  countryOfManufacture: 'اليابان (Japan)',
+  warrantyDays: 180,
+  preparationTimeHours: 1,
+  description:
+    'طقم فحمات فرامل أمامية أصلية عالية التحمل، تضمن أداء توقف آمن وعمر تشغيلي طويل.',
+  warehouseName: 'المستودع الرئيسي',
+  zoneOrAisle: 'الممر B',
+  shelfCode: 'B-ING-70',
+  availableQty: 120,
+  lowStockAlert: 15,
+  reorderQty: 30,
+  costPriceYer: 15000,
+  sellingPriceYer: 20700,
+  b2bPriceYer: 18500,
+  images: [],
+  compatibleVehicles: [
+    { id: 'v1', model: 'تويوتا كورولا', years: '2018 - 2023', engine: '1.8L / 2.0L' },
+  ],
+};
 
 export default function AddProductPage() {
+  const router = useRouter();
+  // const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
-  
-  // محاكاة نظام الصلاحيات (Role-Based Access)
-  // Owner: يرى كل شيء (بما في ذلك سعر التكلفة والأرباح)
-  // Staff (أمين المستودع): لا يرى قسم التسعير لحماية أسرار العمل
   const [userRole, setUserRole] = useState<'owner' | 'staff'>('owner');
+  const [formData, setFormData] = useState<AddProductFormData>(INITIAL_FORM_DATA);
+
+  const updateForm = (patch: Partial<AddProductFormData>) => {
+    setFormData((prev) => ({ ...prev, ...patch }));
+  };
 
   const handleNext = () => {
-    if (currentStep === 1) setCurrentStep(2);
+    if (!formData.nameAr.trim() || !formData.displayedPartNumber.trim()) {
+      // toast.error('يرجى إدخال اسم الصنف ورقم القطعة قبل المتابعة');
+      return;
+    }
+    setCurrentStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handlePrev = () => {
-    if (currentStep === 2) setCurrentStep(1);
-  };
+// أضف هذه الحالة في أعلى AddProductPage:
+const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = () => {
-    alert('تم حفظ واعتماد الصنف بنجاح! سيتم تحديث جدول seller_inventory.');
-  };
+const handleSubmit = async () => {
+  if (isSubmitting) return;
+  setIsSubmitting(true);
 
+  try {
+    const savedItem = await addProductService.registerInventory(formData);
+    console.log('✅ تم حفظ الصنف بنجاح:', savedItem);
+
+    // toast.success(
+    //   `تم اعتماد (${formData.nameAr}) في ${formData.warehouseName} بنجاح`,
+    //   'تمت الإضافة للمخزون'
+    // );
+
+    // الانتقال لصفحة المخزون بعد ظهور الإشعار
+    setTimeout(() => {
+      router.push('/inventory');
+    }, 600);
+  } catch (error) {
+    console.error('❌ فشل إضافة الصنف:', error);
+    const msg =
+      error instanceof Error ? error.message : 'تعذر حفظ الصنف، حاول مجدداً';
+    // toast.error(msg, 'خطأ في الحفظ');
+  } finally {
+    setIsSubmitting(false);
+  }
+};
   return (
-    <div className="space-y-4 max-w-[1300px] mx-auto pb-6 relative" dir="rtl">
-      
-      {/* 🟢 محاكاة تغيير الصلاحيات (لغرض التجربة للمبرمج) */}
-      <div className="absolute -top-12 left-0 flex items-center gap-2 bg-slate-100 p-1.5 rounded-lg border border-slate-200">
-        <span className="text-[10px] font-black text-slate-500 px-2">محاكاة الصلاحية:</span>
-        <button onClick={() => setUserRole('owner')} className={`px-3 py-1 text-[11px] font-black rounded-md transition-colors ${userRole === 'owner' ? 'bg-[#0F172A] text-white' : 'bg-transparent text-slate-500'}`}>مالك المتجر</button>
-        <button onClick={() => setUserRole('staff')} className={`px-3 py-1 text-[11px] font-black rounded-md transition-colors ${userRole === 'staff' ? 'bg-[#0057FF] text-white' : 'bg-transparent text-slate-500'}`}>أمين المستودع</button>
+    <div
+      className="space-y-4 max-w-[1340px] mx-auto pb-24 lg:pb-8"
+      dir="rtl"
+    >
+      {/* ترويسة الصفحة وشريط تبديل الصلاحيات */}
+      <div className="bg-gradient-to-l from-[#0A1128] to-[#0F2147] text-white rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+            <PackagePlus className="w-5 h-5 text-[#FDE047]" />
+          </div>
+          <div>
+            <h1 className="text-[16px] sm:text-[18px] font-black leading-tight">
+              إضافة قطعة غيار جديدة للمخزون
+            </h1>
+            <p className="text-[11px] sm:text-[12px] font-bold text-slate-300 mt-0.5 flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>
+                {userRole === 'owner'
+                  ? 'وضع مالك المتجر: صلاحية كاملة للتسعير والتكلفة'
+                  : 'وضع أمين المستودع: صلاحية لوجستية (الأسعار مخفية)'}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setUserRole('owner')}
+            className={`px-3 py-1.5 text-[11px] font-black rounded-lg transition-all cursor-pointer ${
+              userRole === 'owner'
+                ? 'bg-[#FDE047] text-[#0A1128]'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            مالك المتجر
+          </button>
+          <button
+            type="button"
+            onClick={() => setUserRole('staff')}
+            className={`flex items-center gap-1 px-3 py-1.5 text-[11px] font-black rounded-lg transition-all cursor-pointer ${
+              userRole === 'staff'
+                ? 'bg-emerald-500 text-white'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <UserCheck className="w-3.5 h-3.5" />
+            <span>أمين المستودع</span>
+          </button>
+        </div>
       </div>
 
-      {/* نقاط الزوايا الزرقاء (تصميمية) */}
-      <div className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-blue-500 rounded-full"></div>
-      <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-blue-500 rounded-full"></div>
-      <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white border-2 border-blue-500 rounded-full"></div>
-      <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white border-2 border-blue-500 rounded-full"></div>
+      {/* شريط الخطوات */}
+      <AddProductStepper
+        currentStep={currentStep}
+        onStepClick={(step) => {
+          if (step === 1) setCurrentStep(1);
+          else handleNext();
+        }}
+      />
 
-      <AddProductStepper currentStep={currentStep} />
+      {/* محتوى الخطوة 1 */}
+      {currentStep === 1 && (
+        <div className="space-y-4 animate-in fade-in duration-200">
+          <div className="flex flex-col lg:flex-row gap-4 items-stretch">
+            <BasicInfoSection formData={formData} onChange={updateForm} />
+            <InventoryPricingSection  
+              formData={formData}
+              onChange={updateForm}
+              userRole={userRole}
+            />
+          </div>
 
-      <div className="min-h-[400px]">
-        {/* الخطوة 1: الكتالوج والبيانات الأساسية */}
-        {currentStep === 1 && (
-          <div className="animate-in fade-in duration-300">
-            <div className="flex flex-col lg:flex-row gap-4 mb-4">
-              {/* قسم الكتالوج والبيانات تم دمجهما لمنع العشوائية */}
-              <BasicInfoSection />
-              
-              {/* قسم التسعير (مخفي عن أمين المستودع بناءً على الصلاحية) */}
-              {userRole === 'owner' ? (
-                <InventoryPricingSection />
-              ) : (
-                <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 w-[400px] flex flex-col items-center justify-center text-center">
-                  <ShieldAlert className="w-10 h-10 text-slate-400 mb-3" />
-                  <p className="text-[13px] font-black text-[#0F172A] mb-1">صلاحية مقيدة</p>
-                  <p className="text-[11px] font-bold text-slate-500">البيانات المالية (التكلفة والأرباح) متاحة فقط لمالك المتجر.</p>
-                </div>
-              )}
-            </div>
-            
-            <CompatibilityImagesSection />
-            
-            {/* أزرار التحكم للخطوة 1 */}
-            <div className="flex items-center justify-between mt-8 pt-6 border-t border-slate-200">
-               <button type="button" className="px-6 py-2.5 bg-white border border-slate-200 text-slate-500 rounded-xl text-[13px] font-black hover:bg-slate-50 transition-colors cursor-pointer">
-                 إلغاء
-               </button>
-               <div className="flex items-center gap-3">
-                 <button type="button" className="flex items-center gap-2 px-6 py-2.5 bg-[#F8FAFC] border border-slate-200 text-slate-600 rounded-xl text-[13px] font-black hover:bg-slate-100 transition-colors cursor-pointer">
-                   <Save className="w-4 h-4" />
-                   حفظ كمسودة
-                 </button>
-                 <button 
-                   type="button"
-                   onClick={handleNext}
-                   className="flex items-center gap-2 px-8 py-2.5 bg-[#0057FF] text-white rounded-xl text-[14px] font-black hover:bg-blue-700 transition-colors shadow-sm shadow-blue-500/20 cursor-pointer"
-                 >
-                   التالي: المعاينة وطباعة الملصق
-                   <ArrowLeft className="w-4 h-4" strokeWidth={3} />
-                 </button>
-               </div>
+          <CompatibilityImagesSection formData={formData} onChange={updateForm} />
+
+          {/* أزرار التنقل السفلية المتجاوبة */}
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-slate-200">
+            <Link
+              href="/inventory"
+              className="h-11 px-6 bg-white border border-slate-200 text-slate-600 rounded-xl text-[13px] font-black hover:bg-slate-50 flex items-center justify-center transition-colors"
+            >
+              إلغاء والعودة
+            </Link>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => toast.info('تم حفظ الصنف كمسودة في ذاكرة المتصفح')}
+                className="h-11 px-5 bg-white border border-slate-200 text-slate-700 rounded-xl text-[13px] font-black hover:bg-slate-50 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Save className="w-4 h-4 text-slate-500" />
+                <span>حفظ كمسودة</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNext}
+                className="h-11 px-7 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[13.5px] font-black flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 active:scale-[0.98] transition-all cursor-pointer"
+              >
+                <span>التالي: المعاينة وطباعة الملصق</span>
+                <ArrowLeft className="w-4 h-4 stroke-[3]" />
+              </button>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* الخطوة 2: المعاينة والباركود والاعتماد */}
-        {currentStep === 2 && (
-          <div className="animate-in fade-in duration-300">
-            <FinalStepCatalogPreview onSubmit={handleSubmit} />
-            
-            <div className="mt-6 pt-6 border-t border-slate-200">
-               <button 
-                 type="button" 
-                 onClick={handlePrev}
-                 className="flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl text-[13px] font-black hover:bg-slate-50 transition-colors cursor-pointer"
-               >
-                 <ArrowRight className="w-4 h-4" />
-                 عودة لتعديل البيانات
-               </button>
-            </div>
+      {/* محتوى الخطوة 2 */}
+      {currentStep === 2 && (
+        <div className="space-y-4 animate-in fade-in duration-200">
+          <FinalStepCatalogPreview
+            formData={formData}
+            userRole={userRole}
+            onSubmit={handleSubmit}
+          />
+
+          <div className="pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onClick={() => setCurrentStep(1)}
+              className="w-full sm:w-auto h-11 px-6 bg-white border border-slate-300 text-slate-700 rounded-xl text-[13px] font-black hover:bg-slate-50 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <ArrowRight className="w-4 h-4" />
+              <span>عودة لتعديل البيانات</span>
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

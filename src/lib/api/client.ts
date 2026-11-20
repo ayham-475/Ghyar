@@ -1,3 +1,9 @@
+export interface ApiOptions extends Omit<RequestInit, 'headers'> {
+  headers?: Record<string, string>;
+}
+
+
+
 export async function apiRequest<T>(
   endpoint: string,
   options: ApiOptions = {}

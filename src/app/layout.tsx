@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { AppProviders } from '../Hooks/UseContext/AppProviders';
+// import { AppProviders } from '../Hooks/UseContext/AppProviders';
 
 export const metadata: Metadata = {
   title: 'غِـيَـار | منصة قطع غيار السيارات في اليمن',
@@ -15,9 +15,9 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <body>
-        <AppProviders>
+        {/* <AppProviders> */}
           {children}
-        </AppProviders>
+        {/* </AppProviders> */}
       </body>
     </html>
   );

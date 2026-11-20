@@ -5,7 +5,8 @@ export const API_ENDPOINTS = {
   register: "users",
   users: "users",
   stores: "stores",
-     orders: "orders", //<-- هذا السطر يجب أن يكون موجوداً ومكتوباً بشكل صحيح
+     orders: "orders", 
+     inventory:"inventories",//<-- هذا السطر يجب أن يكون موجوداً ومكتوباً بشكل صحيح
 
   workshops: "workshops",
   checkSlug: "stores",
