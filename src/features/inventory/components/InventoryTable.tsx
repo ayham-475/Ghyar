@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import {useRouter} from 'next/navigation';
 import {
   SquarePen,
   Flame,
@@ -71,6 +72,7 @@ export const InventoryTable = ({
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
+              const router = useRouter();
 
   return (
     <div className="space-y-3" dir="rtl">
@@ -493,18 +495,16 @@ export const InventoryTable = ({
                           <Printer className="w-4 h-4" />
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            userRole === 'owner'
-                              ? alert(`تعديل بيانات وسعر الصنف: ${item.name}`)
-                              : alert('صلاحية أمين المستودع تسمح بتعديل موقع الرف فقط (تعديل السعر مقفل)')
-                          }
-                          title={userRole === 'owner' ? 'تعديل الصنف والأسعار' : 'تعديل موقع الرف فقط'}
-                          className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
-                        >
-                          <SquarePen className="w-4 h-4" />
-                        </button>
+
+{/* // داخل زر التعديل (SquarePen) في البطاقات والجدول: */}
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/inventory/${item.id}`)}
+                      title={userRole === 'owner' ? 'تعديل الصنف والأسعار' : 'تعديل موقع الرف والكمية'}
+                      className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-blue-50 hover:text-[#0057FF] hover:border-blue-200 transition-colors cursor-pointer"
+                    >
+                      <SquarePen className="w-4 h-4" />
+                    </button>
                       </div>
                     </td>
                   </tr>

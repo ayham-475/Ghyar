@@ -1,7 +1,7 @@
 // src/app/(seller)/inventory/page.tsx
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Printer,
   X,
@@ -10,11 +10,13 @@ import {
   Eye,
   EyeOff,
   Percent,
+  Loader2,
 } from 'lucide-react';
 import {
   InventoryItem,
   InventorySummaryStats,
   InventoryTabType,
+  StockStatus,
   UserRole,
 } from '../../../features/inventory/types';
 import { InventorySubHeader } from '../../../features/inventory/components/InventorySubHeader';
@@ -27,7 +29,11 @@ import {
   WarehouseLocationsModal,
   StoreLocationItem,
 } from '../../../features/inventory/components/WarehouseLocationsModal';
-// import { useToast } from '../../../context/ToastContext';
+import { useToast}from '../../../Hooks/UseContext/useToast';
+import {
+  addProductService,
+  InventoryAggregateResponse,
+} from '../../../features/inventory/services/invontory.services';
 
 export interface EnrichedInventoryItem extends InventoryItem {
   manufacturer?: string;
@@ -46,164 +52,73 @@ const INITIAL_LOCATIONS: StoreLocationItem[] = [
   { id: 'LOC-3', warehouseName: 'مستودع الفرع', zoneOrAisle: 'الممر A', shelfCode: 'A-BLT-10', isActive: true, itemsCount: 280 },
 ];
 
-const INITIAL_INVENTORY_ITEMS: EnrichedInventoryItem[] = [
-  {
-    id: 'INV-1',
-    masterPartId: 'CAT-BRK-01',
-    name: 'بلاطات فرامل أمامي',
-    sku: 'BRK-04465-TY',
-    oemNumber: '04465-02220',
-    manufacturer: 'Toyota Genuine',
-    partCondition: 'new',
-    qualityGrade: 'OES_Genuine',
-    warrantyDays: 180,
-    category: 'فرامل',
-    warehouse: 'المستودع الرئيسي',
-    zone: 'الممر B',
-    location: 'B-ING-70',
-    availableQty: 120,
-    reservedQty: 5,
-    minQty: 15,
-    costPrice: 15000,
-    unitPrice: 20700,
-    b2bPrice: 18500,
-    isActive: true,
-    lastSoldAt: '2026-11-20',
-    status: 'متوفر (جيد)',
-    velocity: 'fast',
-  },
-  {
-    id: 'INV-2',
-    masterPartId: 'CAT-FLT-01',
-    name: 'فلتر زيت محرك أصلي',
-    sku: 'FLT-90915-YZ',
-    oemNumber: '90915-YZZD2',
-    manufacturer: 'Denso',
-    partCondition: 'new',
-    qualityGrade: 'OEM',
-    warrantyDays: 90,
-    category: 'فلاتر',
-    warehouse: 'المستودع الرئيسي',
-    zone: 'الممر B',
-    location: 'B-ING-30',
-    availableQty: 0,
-    reservedQty: 2,
-    minQty: 15,
-    costPrice: 3500,
-    unitPrice: 5000,
-    b2bPrice: 4400,
-    isActive: true,
-    lastSoldAt: '2026-11-19',
-    status: 'نافد تماماً',
-    velocity: 'fast',
-  },
-  {
-    id: 'INV-3',
-    masterPartId: 'CAT-FLT-02',
-    name: 'فلتر هواء محرك',
-    sku: 'AIR-17801-OV',
-    oemNumber: '17801-0V020',
-    manufacturer: 'Bosch',
-    partCondition: 'new',
-    qualityGrade: 'Premium_Aftermarket',
-    warrantyDays: 60,
-    category: 'فلاتر',
-    warehouse: 'المستودع الرئيسي',
-    zone: 'الممر B',
-    location: 'B-ING-70',
-    availableQty: 5,
-    reservedQty: 0,
-    minQty: 15,
-    costPrice: 6000,
-    unitPrice: 8500,
-    b2bPrice: 7600,
-    isActive: true,
-    lastSoldAt: '2026-11-10',
-    status: 'منخفض',
-    velocity: 'normal',
-  },
-  {
-    id: 'INV-4',
-    masterPartId: 'CAT-SPK-01',
-    name: 'بواجي إشعال ليزر',
-    sku: 'SPK-90919-01',
-    oemNumber: '90919-01253',
-    manufacturer: 'NGK',
-    partCondition: 'new',
-    qualityGrade: 'OEM',
-    warrantyDays: 120,
-    category: 'كهرباء',
-    warehouse: 'المستودع الرئيسي',
-    zone: 'الممر B',
-    location: 'B-ING-10',
-    availableQty: 0,
-    reservedQty: 0,
-    minQty: 15,
-    costPrice: 12000,
-    unitPrice: 16500,
-    b2bPrice: 14800,
-    isActive: true,
-    lastSoldAt: '2026-11-18',
-    status: 'نافد تماماً',
-    velocity: 'fast',
-  },
-  {
-    id: 'INV-5',
-    masterPartId: 'CAT-BLT-01',
-    name: 'سير محرك خارجي',
-    sku: 'BLT-90916-02',
-    oemNumber: '90916-02705',
-    manufacturer: 'Gates',
-    partCondition: 'new',
-    qualityGrade: 'Standard_Aftermarket',
-    warrantyDays: 30,
-    category: 'سيور وتبريد',
-    warehouse: 'مستودع الفرع',
-    zone: 'الممر B',
-    location: 'B-ING-100',
-    availableQty: 8,
-    reservedQty: 1,
-    minQty: 15,
-    costPrice: 9500,
-    unitPrice: 13000,
-    b2bPrice: 11500,
-    isActive: true,
-    lastSoldAt: '2026-08-05',
-    status: 'منخفض',
-    velocity: 'slow',
-  },
-  {
-    id: 'INV-6',
-    masterPartId: 'CAT-WMP-01',
-    name: 'مضخة مياه محرك',
-    sku: 'WMP-16100-39',
-    oemNumber: '16100-39466',
-    manufacturer: 'Aisin',
-    partCondition: 'remanufactured',
-    qualityGrade: 'OEM',
-    warrantyDays: 90,
-    category: 'سيور وتبريد',
-    warehouse: 'المستودع الرئيسي',
-    zone: 'الممر B',
-    location: 'B-ING-90',
-    availableQty: 25,
-    reservedQty: 3,
-    minQty: 15,
-    costPrice: 22000,
-    unitPrice: 29000,
-    b2bPrice: 25500,
-    isActive: false,
-    lastSoldAt: '2026-07-12',
-    status: 'متوفر (جيد)',
-    velocity: 'slow',
-  },
-];
+// تحويل الكائن المجمّع القادم من الـ API/JSON إلى صف جاهز للعرض في الجدول
+// تحويل مرن يدعم الكائن المجمّع (Aggregate DTO) والكائن المسطّح (Flat) بأمان تام
+function mapAggregateToItem(raw: InventoryAggregateResponse | Record<string, unknown>): EnrichedInventoryItem {
+  const record = raw as Record<string, any>;
+  const catalog = record?.catalog ?? {};
+  const location = record?.location ?? {};
+  const inv = record?.inventory ?? record ?? {};
+  const images = Array.isArray(record?.images) ? record.images : [];
+
+  const qty = Number(inv.available_qty ?? 0);
+  const minQty = Number(inv.low_stock_alert ?? 15);
+  const reservedQty = Number(inv.reserved_qty ?? 0);
+
+  const status: StockStatus =
+    qty === 0 ? 'نافد تماماً' : qty <= minQty ? 'منخفض' : 'متوفر (جيد)';
+
+  const lastSoldAt = inv.last_sold_at ?? undefined;
+  const daysSinceLastSale = lastSoldAt
+    ? (Date.now() - new Date(lastSoldAt).getTime()) / (1000 * 60 * 60 * 24)
+    : 0;
+
+  const velocity: InventoryItem['velocity'] =
+    lastSoldAt && daysSinceLastSale > 60
+      ? 'slow'
+      : qty <= minQty || reservedQty > 0
+      ? 'fast'
+      : 'normal';
+
+  return {
+    id: String(record?.id ?? inv.id ?? ''),
+    masterPartId: String(catalog.master_part_id ?? inv.master_part_id ?? ''),
+    name:
+      catalog.name_ar ??
+      inv.name_ar ??
+      `قطعة رقم ${inv.displayed_part_number || record?.id || ''}`,
+    sku: inv.merchant_sku ?? '—',
+    oemNumber: inv.displayed_part_number ?? '—',
+    manufacturer: inv.manufacturer_name ?? undefined,
+    partCondition: inv.part_condition ?? 'new',
+    qualityGrade: inv.quality_grade ?? 'OEM',
+    warrantyDays: Number(inv.warranty_days ?? 0),
+    category: catalog.category_name ?? inv.category_name ?? 'غير مصنف',
+    warehouse: location.warehouse_name ?? inv.warehouse_name ?? 'المستودع الرئيسي',
+    zone: location.zone_or_aisle ?? inv.zone_or_aisle ?? 'عام',
+    location: location.shelf_code ?? inv.shelf_code ?? '—',
+    availableQty: qty,
+    reservedQty,
+    minQty,
+    costPrice: Number(inv.cost_price_yer ?? 0),
+    unitPrice: Number(inv.selling_price_yer ?? 0),
+    b2bPrice: inv.b2b_price_yer != null ? Number(inv.b2b_price_yer) : undefined,
+    isActive: inv.is_active ?? true,
+    lastSoldAt,
+    images: images.map((img: any) =>
+      typeof img === 'string' ? img : img.image_url
+    ),
+    status,
+    velocity,
+  };
+}
 
 export default function SellerInventoryPage() {
-  // const { toast } = useToast();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<InventoryTabType>('all');
   const [userRole, setUserRole] = useState<UserRole>('owner');
-  const [items, setItems] = useState<EnrichedInventoryItem[]>(INITIAL_INVENTORY_ITEMS);
+  const [items, setItems] = useState<EnrichedInventoryItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [locations, setLocations] = useState<StoreLocationItem[]>(INITIAL_LOCATIONS);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkTargetWarehouse, setBulkTargetWarehouse] = useState('مستودع الفرع');
@@ -215,12 +130,63 @@ export default function SellerInventoryPage() {
   const [categoryFilter, setCategoryFilter] = useState('الكل');
   const [statusFilter, setStatusFilter] = useState('الكل');
 
-  const stats: InventorySummaryStats = {
-    totalItems: 1240,
-    optimalItems: 1185,
-    lowStockItems: 38,
-    outOfStockItems: 17,
-  };
+  // جلب بيانات المخزون من الخدمة عند تحميل الصفحة
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadInventories() {
+      try {
+        setIsLoading(true);
+       const response = await addProductService.GetInvontries();
+const rawObj = response as unknown as {
+  data?: InventoryAggregateResponse[];
+  seller_inventory?: InventoryAggregateResponse[];
+};
+
+const list = Array.isArray(response)
+  ? response
+  : Array.isArray(rawObj?.data)
+  ? rawObj.data
+  : Array.isArray(rawObj?.seller_inventory)
+  ? rawObj.seller_inventory
+  : [];
+        if (isMounted) {
+          
+          setItems(list.map(mapAggregateToItem));
+                 console.log("response  ",response)
+
+        }
+      } catch (error) {
+        console.error('خطأ في جلب بيانات المخزون:', error);
+        if (isMounted) {
+          toast.error('تعذر تحميل قائمة المخزون من الخادم', 'خطأ في الاتصال');
+        }
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+
+    loadInventories();
+    return () => {
+      isMounted = false;
+    };
+  }, []);//toast
+
+  // حساب الإحصائيات لحظياً من القائمة المحمّلة
+  const stats: InventorySummaryStats = useMemo(() => {
+    const outOfStockItems = items.filter((i) => i.availableQty === 0).length;
+    const lowStockItems = items.filter(
+      (i) => i.availableQty > 0 && i.availableQty <= i.minQty
+    ).length;
+    const optimalItems = items.filter((i) => i.availableQty > i.minQty).length;
+
+    return {
+      totalItems: items.length,
+      optimalItems,
+      lowStockItems,
+      outOfStockItems,
+    };
+  }, [items]);
 
   const uniqueWarehouses = useMemo(
     () => Array.from(new Set(locations.map((l) => l.warehouseName))),
@@ -263,12 +229,12 @@ export default function SellerInventoryPage() {
       prev.map((item) => {
         if (item.id !== id) return item;
         const newQty = item.availableQty + addedQty;
-        const newStatus =
+        const newStatus: StockStatus =
           newQty === 0 ? 'نافد تماماً' : newQty <= item.minQty ? 'منخفض' : 'متوفر (جيد)';
         return { ...item, availableQty: newQty, status: newStatus };
       })
     );
-    // toast.success(`تمت إضافة ${addedQty} قطعة إلى الرصيد المتاح`, 'تم تحديث المخزون');
+    toast.success(`تمت إضافة ${addedQty} قطعة إلى الرصيد المتاح`, 'تم تحديث المخزون');
   };
 
   const toggleSelect = (id: string) => {
@@ -291,7 +257,7 @@ export default function SellerInventoryPage() {
       )
     );
     setSelectedIds([]);
-    // toast.success(`تم نقل ${count} أصناف إلى ${bulkTargetWarehouse}`, 'تم النقل المخزني');
+    toast.success(`تم نقل ${count} أصناف إلى ${bulkTargetWarehouse}`, 'تم النقل المخزني');
   };
 
   const handleBulkToggleVisibility = (active: boolean) => {
@@ -300,9 +266,9 @@ export default function SellerInventoryPage() {
       prev.map((item) => (selectedIds.includes(item.id) ? { ...item, isActive: active } : item))
     );
     setSelectedIds([]);
-    // // toast.info(
-    //   active ? `تم إظهار ${count} أصناف في واجهة المتجر` : `تم إخفاء ${count} أصناف مؤقتاً`
-    // );
+    toast.info(
+      active ? `تم إظهار ${count} أصناف في واجهة المتجر` : `تم إخفاء ${count} أصناف مؤقتاً`
+    );
   };
 
   const handleBulkDiscount = () => {
@@ -315,7 +281,7 @@ export default function SellerInventoryPage() {
       )
     );
     setSelectedIds([]);
-    // toast.success(`تم تطبيق خصم 5% على ${count} أصناف لتنشيط المبيعات`, 'تم تعديل الأسعار');
+    toast.success(`تم تطبيق خصم 5% على ${count} أصناف لتنشيط المبيعات`, 'تم تعديل الأسعار');
   };
 
   const handleToggleItemVisibility = (id: string) => {
@@ -454,15 +420,22 @@ export default function SellerInventoryPage() {
             </div>
           )}
 
-          <InventoryTable
-            items={filteredItems}
-            totalCount={stats.totalItems}
-            userRole={userRole}
-            selectedIds={selectedIds}
-            onToggleSelect={toggleSelect}
-            onToggleSelectAll={toggleSelectAll}
-            onToggleVisibility={handleToggleItemVisibility}
-          />
+          {isLoading ? (
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-12 flex flex-col items-center justify-center gap-3 text-slate-500">
+              <Loader2 className="w-7 h-7 animate-spin text-[#0057FF]" />
+              <p className="text-xs font-black">جاري تحميل بيانات المخزون...</p>
+            </div>
+          ) : (
+            <InventoryTable
+              items={filteredItems}
+              totalCount={stats.totalItems}
+              userRole={userRole}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+              onToggleSelectAll={toggleSelectAll}
+              onToggleVisibility={handleToggleItemVisibility}
+            />
+          )}
         </div>
       )}
 

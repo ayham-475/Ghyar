@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Sparkles,
   Unlink,
+  Lock,
 } from 'lucide-react';
 import {
   AddProductFormData,
@@ -20,11 +21,13 @@ import {
 interface BasicInfoSectionProps {
   formData: AddProductFormData;
   onChange: (patch: Partial<AddProductFormData>) => void;
+  isCatalogLocked?: boolean;
 }
 
 export const BasicInfoSection = ({
   formData,
   onChange,
+  isCatalogLocked = false,
 }: BasicInfoSectionProps) => {
   const [catalogQuery, setCatalogQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
@@ -79,97 +82,105 @@ export const BasicInfoSection = ({
           </h2>
         </div>
 
-        {formData.masterPartId && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200 text-[10.5px] font-black">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>مرتبط بالكتالوج</span>
+        {isCatalogLocked ? (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10.5px] font-black">
+            <Lock className="w-3 h-3" />
+            <span>هوية الكتالوج مقفلة لحماية الفواتير</span>
           </span>
+        ) : (
+          formData.masterPartId && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200 text-[10.5px] font-black">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>مرتبط بالكتالوج</span>
+            </span>
+          )
         )}
       </div>
 
-      {/* مربع البحث التفاعلي في الكتالوج الموحد */}
-      <div className="mb-5 bg-gradient-to-l from-blue-50/90 to-sky-50/50 border border-blue-200/80 p-3.5 sm:p-4 rounded-2xl relative">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <label className="flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-black text-[#0057FF]">
-            <Database className="w-4 h-4 shrink-0" />
-            <span>البحث الذكي في الكتالوج الموحد (master_parts)</span>
-          </label>
-          {formData.masterPartId && (
-            <button
-              type="button"
-              onClick={() => onChange({ masterPartId: null })}
-              className="text-[10.5px] font-extrabold text-slate-500 hover:text-red-600 flex items-center gap-1 cursor-pointer"
-            >
-              <Unlink className="w-3 h-3" />
-              <span>فك الارتباط</span>
-            </button>
-          )}
-        </div>
-
-        <div className="relative">
-          <input
-            type="text"
-            value={catalogQuery}
-            onFocus={() => setShowDropdown(true)}
-            onChange={(e) => {
-              setCatalogQuery(e.target.value);
-              setShowDropdown(true);
-            }}
-            placeholder="اكتب رقم القطعة (مثل 04465) أو اسمها لسحب البيانات والسيارات آلياً..."
-            className="w-full h-11 pr-10 pl-4 rounded-xl border border-blue-200 bg-white focus:border-[#0057FF] focus:ring-2 focus:ring-blue-500/15 outline-none text-[12.5px] font-bold text-slate-800 shadow-2xs transition-all"
-          />
-          <Search className="w-4 h-4 text-blue-500 absolute right-3.5 top-3.5 pointer-events-none" />
-        </div>
-
-        {/* قائمة الاقتراحات السريعة */}
-        {showDropdown && (
-          <div className="mt-2 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden divide-y divide-slate-100">
-            <div className="px-3 py-1.5 bg-slate-50 flex items-center justify-between text-[10.5px] font-extrabold text-slate-500">
-              <span className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-500" /> اختر من الكتالوج للتعبئة التلقائية:
-              </span>
+      {/* مربع البحث في الكتالوج (يظهر في وضع الإضافة أو غير المرتبط فقط) */}
+      {!isCatalogLocked && (
+        <div className="mb-5 bg-gradient-to-l from-blue-50/90 to-sky-50/50 border border-blue-200/80 p-3.5 sm:p-4 rounded-2xl relative">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <label className="flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-black text-[#0057FF]">
+              <Database className="w-4 h-4 shrink-0" />
+              <span>البحث الذكي في الكتالوج الموحد (master_parts)</span>
+            </label>
+            {formData.masterPartId && (
               <button
                 type="button"
-                onClick={() => setShowDropdown(false)}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                onClick={() => onChange({ masterPartId: null })}
+                className="text-[10.5px] font-extrabold text-slate-500 hover:text-red-600 flex items-center gap-1 cursor-pointer"
               >
-                إغلاق
+                <Unlink className="w-3 h-3" />
+                <span>فك الارتباط</span>
               </button>
-            </div>
-            {suggestions.length === 0 ? (
-              <p className="p-3 text-xs font-bold text-slate-400 text-center">
-                لا توجد قطعة مطابقة في الكتالوج، يمكنك إدخال البيانات يدوياً أدناه.
-              </p>
-            ) : (
-              suggestions.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectCatalogItem(item)}
-                  className="w-full text-right px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors flex items-center justify-between gap-2 cursor-pointer"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[12.5px] font-black text-[#0F172A] truncate">
-                      {item.nameAr}
-                    </p>
-                    <p className="text-[10.5px] font-bold text-slate-500">
-                      {item.category} • {item.defaultManufacturer}
-                    </p>
-                  </div>
-                  <span
-                    dir="ltr"
-                    className="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0057FF] font-mono text-[11px] font-black shrink-0"
-                  >
-                    {item.oemDisplay}
-                  </span>
-                </button>
-              ))
             )}
           </div>
-        )}
-      </div>
 
-      {/* شبكة الحقول الأساسية (عمود واحد في الهاتف الصغير، عمودان في التابلت والحاسوب) */}
+          <div className="relative">
+            <input
+              type="text"
+              value={catalogQuery}
+              onFocus={() => setShowDropdown(true)}
+              onChange={(e) => {
+                setCatalogQuery(e.target.value);
+                setShowDropdown(true);
+              }}
+              placeholder="اكتب رقم القطعة (مثل 04465) أو اسمها لسحب البيانات والسيارات آلياً..."
+              className="w-full h-11 pr-10 pl-4 rounded-xl border border-blue-200 bg-white focus:border-[#0057FF] focus:ring-2 focus:ring-blue-500/15 outline-none text-[12.5px] font-bold text-slate-800 shadow-2xs transition-all"
+            />
+            <Search className="w-4 h-4 text-blue-500 absolute right-3.5 top-3.5 pointer-events-none" />
+          </div>
+
+          {showDropdown && (
+            <div className="mt-2 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden divide-y divide-slate-100">
+              <div className="px-3 py-1.5 bg-slate-50 flex items-center justify-between text-[10.5px] font-extrabold text-slate-500">
+                <span className="flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-500" /> اختر من الكتالوج للتعبئة التلقائية:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowDropdown(false)}
+                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  إغلاق
+                </button>
+              </div>
+              {suggestions.length === 0 ? (
+                <p className="p-3 text-xs font-bold text-slate-400 text-center">
+                  لا توجد قطعة مطابقة في الكتالوج، يمكنك إدخال البيانات يدوياً أدناه.
+                </p>
+              ) : (
+                suggestions.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectCatalogItem(item)}
+                    className="w-full text-right px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[12.5px] font-black text-[#0F172A] truncate">
+                        {item.nameAr}
+                      </p>
+                      <p className="text-[10.5px] font-bold text-slate-500">
+                        {item.category} • {item.defaultManufacturer}
+                      </p>
+                    </div>
+                    <span
+                      dir="ltr"
+                      className="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0057FF] font-mono text-[11px] font-black shrink-0"
+                    >
+                      {item.oemDisplay}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* شبكة الحقول الأساسية */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
         <div>
           <label className="block text-[11.5px] font-extrabold text-[#0F172A] mb-1.5">
@@ -178,9 +189,10 @@ export const BasicInfoSection = ({
           <input
             type="text"
             required
+            disabled={isCatalogLocked}
             value={formData.nameAr}
             onChange={(e) => onChange({ nameAr: e.target.value })}
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white focus:border-[#0057FF] outline-none text-[13px] font-bold text-slate-800 transition-colors"
+            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white focus:border-[#0057FF] outline-none text-[13px] font-bold text-slate-800 transition-colors disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -191,9 +203,10 @@ export const BasicInfoSection = ({
           <input
             type="text"
             dir="ltr"
+            disabled={isCatalogLocked}
             value={formData.nameEn}
             onChange={(e) => onChange({ nameEn: e.target.value })}
-            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white focus:border-[#0057FF] outline-none text-[13px] font-bold text-slate-800 text-left transition-colors"
+            className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white focus:border-[#0057FF] outline-none text-[13px] font-bold text-slate-800 text-left transition-colors disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -210,9 +223,10 @@ export const BasicInfoSection = ({
             type="text"
             required
             dir="ltr"
+            disabled={isCatalogLocked}
             value={formData.displayedPartNumber}
             onChange={(e) => handleOemChange(e.target.value)}
-            className="w-full h-11 px-3.5 rounded-xl border border-[#0057FF] bg-white focus:ring-2 focus:ring-blue-500/20 outline-none text-[13px] font-black text-[#0057FF] text-left transition-all"
+            className="w-full h-11 px-3.5 rounded-xl border border-[#0057FF] bg-white focus:ring-2 focus:ring-blue-500/20 outline-none text-[13px] font-black text-[#0057FF] text-left transition-all disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -232,15 +246,15 @@ export const BasicInfoSection = ({
           />
         </div>
 
-        {/* القسم والشركة المصنعة للقطعة */}
         <div className="relative">
           <label className="block text-[11.5px] font-extrabold text-[#0F172A] mb-1.5">
             تصنيف القطعة <span className="text-red-500">*</span>
           </label>
           <select
+            disabled={isCatalogLocked}
             value={formData.category}
             onChange={(e) => onChange({ category: e.target.value })}
-            className="w-full h-11 appearance-none bg-white border border-slate-200 rounded-xl px-3.5 pl-9 text-[12.5px] font-extrabold text-slate-700 outline-none focus:border-[#0057FF] cursor-pointer"
+            className="w-full h-11 appearance-none bg-white border border-slate-200 rounded-xl px-3.5 pl-9 text-[12.5px] font-extrabold text-slate-700 outline-none focus:border-[#0057FF] cursor-pointer disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
           >
             <option value="أنظمة الفرامل">أنظمة الفرامل</option>
             <option value="الفلاتر والزيوت">الفلاتر والزيوت</option>
@@ -271,7 +285,6 @@ export const BasicInfoSection = ({
           <ChevronDown className="w-4 h-4 text-slate-400 absolute left-3 top-9 pointer-events-none" />
         </div>
 
-        {/* الحالة الفيزيائية ودرجة الجودة */}
         <div className="relative">
           <label className="block text-[11.5px] font-extrabold text-[#0F172A] mb-1.5">
             الحالة الفيزيائية (Condition) <span className="text-red-500">*</span>
@@ -309,7 +322,6 @@ export const BasicInfoSection = ({
           <ChevronDown className="w-4 h-4 text-slate-400 absolute left-3 top-9 pointer-events-none" />
         </div>
 
-        {/* مدة الضمان وزمن التجهيز */}
         <div className="relative">
           <label className="block text-[11.5px] font-extrabold text-[#0F172A] mb-1.5">
             مدة الضمان للمشتري

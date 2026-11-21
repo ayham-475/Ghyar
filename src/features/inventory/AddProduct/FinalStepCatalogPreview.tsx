@@ -15,6 +15,7 @@ interface FinalStepCatalogPreviewProps {
   formData: AddProductFormData;
   userRole: 'owner' | 'staff';
   onSubmit: () => void;
+  submitLabel?: string;
 }
 
 const QUALITY_NAMES: Record<string, string> = {
@@ -28,17 +29,14 @@ export const FinalStepCatalogPreview = ({
   formData,
   userRole,
   onSubmit,
+  submitLabel,
 }: FinalStepCatalogPreviewProps) => {
   const primaryImage =
     formData.images.find((i) => i.isPrimary)?.url || formData.images[0]?.url;
-  const handlsubmit=()=>{
-    onSubmit
-    
- console.log("form data ",formData)
- }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5" dir="rtl">
-      {/* 1. معاينة بطاقة الصنف كما ستظهر للعملاء والورش (7 أعمدة) */}
+      {/* 1. معاينة بطاقة الصنف كما ستظهر للعملاء والورش */}
       <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
@@ -113,11 +111,11 @@ export const FinalStepCatalogPreview = ({
           className="w-full h-12 rounded-xl bg-gradient-to-l from-[#059669] to-[#10B981] hover:opacity-95 text-white text-[14px] font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-[0.99] transition-all cursor-pointer"
         >
           <CheckCircle2 className="w-5 h-5" />
-          <span>اعتماد وإضافة الصنف إلى المخزون</span>
+          <span>{submitLabel || 'اعتماد وإضافة الصنف إلى المخزون'}</span>
         </button>
       </div>
 
-      {/* 2. معاينة ملصق الباركود الحراري للرف (5 أعمدة) */}
+      {/* 2. معاينة ملصق الباركود الحراري للرف */}
       <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
@@ -127,7 +125,6 @@ export const FinalStepCatalogPreview = ({
             </h3>
           </div>
 
-          {/* محاكاة الملصق الحراري */}
           <div className="border-2 border-dashed border-slate-300 rounded-2xl p-4 bg-white max-w-[300px] mx-auto text-center space-y-2 shadow-inner">
             <p className="text-[10px] font-extrabold text-slate-400 tracking-widest uppercase">
               GHYAR WAREHOUSE LABEL
@@ -143,7 +140,6 @@ export const FinalStepCatalogPreview = ({
               <span className="text-slate-600">{formData.warehouseName}</span>
             </div>
 
-            {/* خطوط باركود بصرية */}
             <div className="py-2 flex flex-col items-center">
               <div className="h-10 w-48 bg-[repeating-linear-gradient(90deg,#0F172A_0px,#0F172A_2px,transparent_2px,transparent_5px,#0F172A_5px,#0F172A_8px,transparent_8px,transparent_10px)]" />
               <span
