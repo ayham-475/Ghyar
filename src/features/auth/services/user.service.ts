@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { apiRequest } from "../../../lib/api/client";
 import { API_ENDPOINTS } from "../../../lib/api/endpoints";
 import type {
@@ -6,21 +7,29 @@ import type {
   AuthResponse,
   RegisterResponseStore,
   AuthResponsestore,
+  
 } from "../types/auth";
 import type { User } from "../types/user";
+import { Store } from "lucide-react";
 
 export const authService = {
   // ==========================================
   // 1. تسجيل الدخول (Login)
   // ==========================================
   async login(data: LoginRequest): Promise<AuthResponse> {
+    type UserWithPassword = User & {
+  password?: string;
+  user_Role?: 'customer' | 'seller' | 'workshop' | 'admin';
+  user_role?: 'customer' | 'seller' | 'workshop' | 'admin';
+};
     try {
+
       // 1. جلب المستخدمين من خادم المحاكاة أو الباك إند مطابقة لرقم الهاتف
       // ملاحظة: في JSON Server يمكنك استخدام query params هكذا: users?phone=...
-      const users = await apiRequest<User[]>(`${API_ENDPOINTS.users}?phone=${encodeURIComponent(data.phone)}`);
-
-      // 2. التحقق من وجود المستخدم ومطابقة كلمة المرور
-      const user = users.find((u) => u.phone === data.phone);
+      const users = await apiRequest<UserWithPassword[]>(`${API_ENDPOINTS.users}?phone=${encodeURIComponent(data.phone)}`);
+    const cleanPhone = data.phone.trim();
+      let store: RegisterResponseStore | null = null;      // 2. التحقق من وجود المستخدم ومطابقة كلمة المرور
+      const user = users.find((u) => u.phone === cleanPhone);
 
       if (!user) {
         throw new Error("رقم الهاتف غير مسجل في النظام.");
@@ -29,9 +38,19 @@ export const authService = {
       if (user.password && user.password !== data.password) {
         throw new Error("كلمة المرور غير صحيحة.");
       }
+     
+      if(user.user_role="seller")
+      {
+      const Stores = await apiRequest<RegisterResponseStore[]>(`${API_ENDPOINTS.stores}`);
+       store=Stores.find((s)=>  String(s.user_id)==String(user.id));      
+      }
+      if(user.user_role="workshop"){
+
+      }
 
       return {
-        user,
+         user,
+         store,
         token: "ghyar-secure-jwt-token-mock-123",
       };
     } catch (error: any) {

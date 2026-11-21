@@ -141,6 +141,7 @@ export const addProductService = {
     );
   },
 
+
   // 3. إضافة صنف جديد إلى المخزون (POST)
   async registerInventory(
     data: AddProductFormData
@@ -205,7 +206,19 @@ export const addProductService = {
       body: JSON.stringify(payload),
     });
   },
+// 5. حذف صنف من المخزون (DELETE /:id)
+  async deleteInventory(
+    id: string | number
+  ): Promise<{ message: string; id?: string | number }> {
+    const cleanEndpoint = API_ENDPOINTS.inventory.replace(/\/+$/, '');
 
+    return apiRequest<{ message: string; id?: string | number }>(
+      `${cleanEndpoint}/${id}`,
+      {
+        method: 'DELETE',
+      }
+    );
+  },
   // 4. تحديث بيانات صنف موجود مع إرسال سبب تعديل الكمية للتدقيق (PUT /:id)
   async updateInventory(
     id: string | number,
@@ -252,5 +265,6 @@ export const addProductService = {
         body: JSON.stringify(payload),
       }
     );
+  
   },
 };

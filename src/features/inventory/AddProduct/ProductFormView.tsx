@@ -79,6 +79,7 @@ export const ProductFormView = ({
 
   const isEditMode = mode === 'edit';
   const isQtyChanged = isEditMode && formData.availableQty !== originalQty;
+
   const isCatalogLocked = isEditMode && Boolean(formData.masterPartId);
 
   const updateForm = (patch: Partial<AddProductFormData>) => {

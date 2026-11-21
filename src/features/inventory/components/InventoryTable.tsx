@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { StockStatus, UserRole } from '../types';
 import type { EnrichedInventoryItem } from '../../../app/(seller)/inventory/page';
-
+import {addProductService} from "../services/invontory.services"
 interface InventoryTableProps {
   items: EnrichedInventoryItem[];
   totalCount: number;
@@ -25,7 +25,8 @@ interface InventoryTableProps {
   onToggleSelectAll?: () => void;
   onToggleVisibility?: (id: string) => void;
 }
-
+import { useDialog } from '../../../Hooks/UseContext/useDialog';
+import { useToast } from '../../../Hooks/UseContext/useToast';
 const STATUS_STYLES: Record<
   StockStatus,
   { badgeBg: string; badgeText: string; qtyBg: string }
@@ -58,7 +59,6 @@ export const InventoryTable = ({
 }: InventoryTableProps) => {
   const [internalSelectedIds, setInternalSelectedIds] = useState<string[]>([]);
   const selectedIds = externalSelectedIds ?? internalSelectedIds;
-
   const isAllSelected = items.length > 0 && selectedIds.length === items.length;
 
   const handleToggleAll = () => {
@@ -72,8 +72,25 @@ export const InventoryTable = ({
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
-              const router = useRouter();
-
+const router = useRouter();
+  const dialog=useDialog();
+  const toast=useToast();
+ const handleDelete= async (item:EnrichedInventoryItem)=>{
+const confirmed = await dialog.danger(
+    `سيتم حذف (${item.name}) نهائياً من سجلات المخزون ولا يمكن التراجع عن هذه العملية.`,
+    'حذف قطعة من المستودع',
+    {
+      badge: `SKU: ${item.sku}`,
+      // يظهر مؤشر التحميل على زر الحذف أثناء الاتصال بالسيرفر
+      onAsyncConfirm: async () => {
+        await addProductService.deleteInventory(item.id);
+      },  
+    }
+  );
+  if(confirmed){
+        toast.showHideToast('تم حذف الصنف بنجاح من المخزون.', 'success');
+  }
+ }
   return (
     <div className="space-y-3" dir="rtl">
       {/* ================================================================= */}
@@ -486,8 +503,8 @@ export const InventoryTable = ({
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() =>
-                            alert(`طباعة ملصق باركود حراري للصنف: ${item.sku} | الرف: ${item.location}`)
+                          onClick={
+                            (e)=>handleDelete(item)
                           }
                           title="طباعة ملصق الباركود والرف"
                           className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-blue-50 hover:text-[#0057FF] hover:border-blue-200 transition-colors cursor-pointer"
@@ -505,6 +522,7 @@ export const InventoryTable = ({
                     >
                       <SquarePen className="w-4 h-4" />
                     </button>
+               
                       </div>
                     </td>
                   </tr>

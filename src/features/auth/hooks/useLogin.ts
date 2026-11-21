@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService } from '../services/user.service';
 import type { LoginRequest } from '../types/auth';
-
+import { useToast } from '../../../Hooks/UseContext/useToast';
 export const useLogin = () => {
   const router = useRouter();
-  
+  const toast=useToast();
   const [formData, setFormData] = useState<LoginRequest>({ phone: '', password: '' });
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,16 +31,27 @@ export const useLogin = () => {
     
     try {
       const response = await authService.login(formData);
+      // const response = await authService.login(formData);
+      
       localStorage.setItem('access_token', response.token);
-      
+      localStorage.setItem('current_user', JSON.stringify(response.user));      
       // إعطاء تغذية راجعة بنجاح العملية
-      setSuccess(true);
-      
-      // تأخير التوجيه لثانية واحدة حتى يرى المستخدم رسالة النجاح
+      toast.showHideToast("تمت عملية التسجيل بنجاح")
+      if(response.user.user_Role="seller"){
+        setTimeout(() => {
+        router.push('/dashboard'); // عدل المسار إلى لوحة التحكم الخاصة بك
+      }, 1000);
+          localStorage.setItem('current_store', JSON.stringify(response.store));
+      } else {
+        localStorage.removeItem('current_store');
+      }
+      if(response.user.user_Role="customer"){
+        // تأخير التوجيه لثانية واحدة حتى يرى المستخدم رسالة النجاح
       setTimeout(() => {
         router.push('/'); // عدل المسار إلى لوحة التحكم الخاصة بك
       }, 1000);
-
+      }
+      
     } catch (err: any) {
       // طباعة الخطأ للمطور في الـ Console لتعرف أين المشكلة بالضبط
       console.error("🔥 خطأ في تسجيل الدخول:", err);

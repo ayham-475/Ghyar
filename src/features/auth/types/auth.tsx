@@ -11,8 +11,9 @@ export interface LoginRequest {
 // البيانات المُستقبلة من الخادم بعد نجاح المصادقة (هذا ما سيرسله Django لاحقاً)
 export interface AuthResponse {
   user: User;
-  token: string; // رمز الوصول (JWT)
-  refresh_token?: string; // لتجديد الجلسة بأمان
+  store?: RegisterResponseStore | null;
+  workshop?: Record<string, unknown> | null;
+  token: string;
 }
 export interface AuthResponsestore {
   user: Store;
