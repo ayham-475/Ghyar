@@ -5,9 +5,11 @@ import { Order } from "../types";
 export const orderService = {
 
 
-async getOrders() {
+async getOrders(store_id?: string): Promise<Order[]> {
+
   const orders = await apiRequest<Order[]>(API_ENDPOINTS.orders);
-  return orders;
+  const filteredOrders = store_id ? orders.filter(order => order.store_id === store_id) : orders;
+  return filteredOrders;
 }}
 
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -9,18 +9,26 @@ import {
   ShoppingCart,
   Eye,
   Flame,
+  Package,
 } from 'lucide-react';
 import Link from 'next/link';
+import {
+  useSellerInventory,
+  EnrichedInventoryItem,
+} from '../inventory/hooks/useSellerInventory';
 
-interface ProductItem {
-  id: number;
+type TopRequestedSortOption = 'bestselling' | 'in_stock' | 'price_asc';
+
+interface ProductCardProps {
+  id: string;
   brand: string;
   productName: string;
   mpn: string;
   price: number;
-  netPrice: number;
-  imageUrl: string;
+  netPrice?: number;
+  imageUrl?: string;
   inStock: boolean;
+  reservedQty: number;
 }
 
 // ==========================================
@@ -35,7 +43,7 @@ const ProductCard = ({
   netPrice,
   imageUrl,
   inStock,
-}: ProductItem) => {
+}: ProductCardProps) => {
   const [isFavorite, setIsFavorite] = useState(false);
 
   return (
@@ -66,12 +74,22 @@ const ProductCard = ({
 
       {/* مساحة الصورة */}
       <Link
-        href={`/product/${id}`}
-        className="relative w-full h-[135px] sm:h-[155px] p-4 flex items-center justify-center bg-slate-50/40 group"
+        href={`/products/${id}`}
+        className="relative w-full h-[135px] sm:h-[155px] p-4 flex items-center justify-center bg-slate-50/40 group overflow-hidden"
       >
-        <div className="text-[52px] sm:text-[60px] opacity-95 drop-shadow-sm group-hover:scale-105 transition-transform duration-300">
-          {imageUrl}
-        </div>
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={productName}
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <Package
+            size={44}
+            strokeWidth={1.5}
+            className="text-slate-300 group-hover:scale-105 transition-transform duration-300"
+          />
+        )}
       </Link>
 
       {/* تفاصيل المنتج */}
@@ -85,7 +103,7 @@ const ProductCard = ({
         </span>
 
         {/* اسم المنتج */}
-        <Link href={`/product/${id}`}>
+        <Link href={`/products/${id}`}>
           <h3 className="text-slate-800 hover:text-[#0057FF] font-extrabold text-[12.5px] sm:text-[13.5px] leading-snug mb-2.5 line-clamp-2 min-h-[38px] transition-colors">
             {productName}
           </h3>
@@ -116,13 +134,15 @@ const ProductCard = ({
             </span>
             <span className="text-slate-700 font-bold text-xs">ر.ي</span>
           </div>
-          <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
-            <span>الصافي:</span>
-            <span dir="ltr" className="font-bold">
-              {netPrice.toLocaleString()}
-            </span>
-            <span>ر.ي</span>
-          </div>
+          {netPrice !== undefined && netPrice > 0 && (
+            <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
+              <span>الصافي:</span>
+              <span dir="ltr" className="font-bold">
+                {netPrice.toLocaleString()}
+              </span>
+              <span>ر.ي</span>
+            </div>
+          )}
         </div>
 
         {/* الأزرار */}
@@ -147,7 +167,7 @@ const ProductCard = ({
           )}
 
           <Link
-            href={`/product/${id}`}
+            href={`/products/${id}`}
             aria-label={`معاينة ${productName}`}
             className="w-[40px] h-[40px] rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:text-[#0057FF] hover:border-blue-200 hover:bg-blue-50/50 transition-colors shrink-0"
           >
@@ -163,24 +183,38 @@ const ProductCard = ({
 // 2. المكون الرئيسي (TopRequestedProducts)
 // ==========================================
 const TopRequestedProducts = () => {
-  const [sortBy, setSortBy] = useState<'bestselling' | 'in_stock' | 'price_asc'>('bestselling');
+  const { items, isLoading } = useSellerInventory({ publicMode: true });
+  const [sortBy, setSortBy] = useState<TopRequestedSortOption>('bestselling');
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const products: ProductItem[] = [
-    { id: 1, brand: 'NISSAN', productName: 'زيت قير أوتوماتيك سي في تي NS-3', mpn: 'KLE53-00004', price: 22000, netPrice: 21500, imageUrl: '🛢️', inStock: true },
-    { id: 2, brand: 'ACDELCO', productName: 'بطارية 70 أمبير أصلية مع الضمان', mpn: '48-AGM', price: 45000, netPrice: 43500, imageUrl: '🔋', inStock: false },
-    { id: 3, brand: 'TOYOTA', productName: 'فحمات فرامل أمامية يارس كورولا', mpn: '04465-52320', price: 12500, netPrice: 12000, imageUrl: '🗜️', inStock: true },
-    { id: 4, brand: 'HONDA', productName: 'فلتر هواء مكيف أكورد وسيفيك', mpn: '80292-SDA', price: 7500, netPrice: 7000, imageUrl: '🌬️', inStock: true },
-    { id: 5, brand: 'FORD', productName: 'بواجي موتر كرافت أصلية', mpn: 'SP-530', price: 15000, netPrice: 14500, imageUrl: '🔌', inStock: true },
-    { id: 6, brand: 'KIA', productName: 'فلتر زيت محرك سورينتو وسبورتاج', mpn: '26320-3CAA0', price: 3500, netPrice: 3200, imageUrl: '🛢️', inStock: true },
-    { id: 7, brand: 'MAZDA', productName: 'مساعد أمامي يمين أصلي', mpn: 'KD35-34-700', price: 35000, netPrice: 34000, imageUrl: '🔧', inStock: false },
-  ];
+  // تصفية وترتيب المنتجات الأكثر طلباً بناءً على سرعة الدوران والكميات المحجوزة
+  const sortedProducts: ProductCardProps[] = useMemo(() => {
+    const fastMovingItems = items.filter((item) => item.velocity === 'fast');
+    const sourceItems = fastMovingItems.length > 0 ? fastMovingItems : items;
 
-  const sortedProducts = [...products].reverse().sort((a, b) => {
-    if (sortBy === 'in_stock') return Number(b.inStock) - Number(a.inStock);
-    if (sortBy === 'price_asc') return a.price - b.price;
-    return 0;
-  });
+    const mapped: ProductCardProps[] = sourceItems.map(
+      (item: EnrichedInventoryItem) => ({
+        id: item.id,
+        brand: item.manufacturer || item.category || 'غيار',
+        productName: item.name,
+        mpn: item.oemNumber && item.oemNumber !== '—' ? item.oemNumber : item.sku,
+        price: item.unitPrice,
+        netPrice: item.b2bPrice,
+        imageUrl: item.images?.[0],
+        inStock: item.availableQty > 0,
+        reservedQty: item.reservedQty,
+      })
+    );
+
+    if (sortBy === 'in_stock') {
+      return [...mapped].sort((a, b) => Number(b.inStock) - Number(a.inStock));
+    }
+    if (sortBy === 'price_asc') {
+      return [...mapped].sort((a, b) => a.price - b.price);
+    }
+    // الافتراضي: الأكثر طلباً وحجزاً في الأعلى
+    return [...mapped].sort((a, b) => b.reservedQty - a.reservedQty);
+  }, [items, sortBy]);
 
   const handleScroll = (direction: 'left' | 'right') => {
     if (!scrollRef.current) return;
@@ -222,7 +256,9 @@ const TopRequestedProducts = () => {
                 <select
                   aria-label="ترتيب المنتجات الأكثر طلباً"
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
+                  onChange={(e) =>
+                    setSortBy(e.target.value as TopRequestedSortOption)
+                  }
                   className="appearance-none bg-transparent font-extrabold text-red-500 text-[12px] pl-5 focus:outline-none cursor-pointer"
                 >
                   <option value="bestselling">الأكثر مبيعاً</option>
@@ -258,14 +294,35 @@ const TopRequestedProducts = () => {
           </div>
 
           {/* حاوية البطاقات الأفقية مع الالتقاط المغناطيسي */}
-          <div
-            ref={scrollRef}
-            className="flex overflow-x-auto gap-3.5 sm:gap-5 pb-4 pt-1 scroll-smooth snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-          >
-            {sortedProducts.map((product) => (
-              <ProductCard key={product.id} {...product} />
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="flex gap-3.5 sm:gap-5 overflow-hidden pb-4">
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="w-[215px] sm:w-[235px] md:w-[245px] h-[340px] shrink-0 rounded-2xl bg-white border border-slate-200/80 p-4 animate-pulse flex flex-col gap-3"
+                >
+                  <div className="w-full h-[135px] bg-slate-100 rounded-xl" />
+                  <div className="h-3 w-16 bg-slate-100 rounded" />
+                  <div className="h-4 w-full bg-slate-100 rounded" />
+                  <div className="h-6 w-24 bg-slate-100 rounded mt-auto" />
+                  <div className="h-10 w-full bg-slate-100 rounded-xl" />
+                </div>
+              ))}
+            </div>
+          ) : sortedProducts.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-slate-500 text-sm font-bold">
+              لا توجد قطع غيار أكثر طلباً معروضة حالياً.
+            </div>
+          ) : (
+            <div
+              ref={scrollRef}
+              className="flex overflow-x-auto gap-3.5 sm:gap-5 pb-4 pt-1 scroll-smooth snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            >
+              {sortedProducts.map((product) => (
+                <ProductCard key={product.id} {...product} />
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </div>

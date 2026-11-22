@@ -24,6 +24,7 @@ export interface InventoryAggregatePayload {
   };
   inventory: {
     part_manufacturer_id: number;
+    store_id:string;
     manufacturer_name: string;
     merchant_sku: string;
     displayed_part_number: string;
@@ -81,6 +82,7 @@ export function mapDtoToFormData(
         : null,
     categoryId: dto.catalog.category_id,
     manufacturerId: dto.inventory.part_manufacturer_id,
+    store_id: dto.inventory.store_id,
     locationId: dto.location.location_id,
     nameAr: dto.catalog.name_ar,
     nameEn: dto.catalog.name_en,
@@ -122,13 +124,26 @@ export function mapDtoToFormData(
 }
 
 export const addProductService = {
-  // 1. جلب جميع أصناف المخزون (GET)
-  async GetInvontries(): Promise<InventoryAggregateResponse[]> {
-    return apiRequest<InventoryAggregateResponse[]>(API_ENDPOINTS.inventory, {
-      method: 'GET',
-    });
-  },
 
+  // 1. جلب جميع أصناف المخزون (GET)
+async GetInvontries(id?: string | number): Promise<InventoryAggregateResponse[]> {
+  const inventories = await apiRequest<InventoryAggregateResponse[]>(
+    API_ENDPOINTS.inventory,
+    {
+      method: 'GET',
+    }
+  );
+
+  // 1. في حال عدم تمرير id (مثل واجهة المتجر للعملاء): إرجاع جميع المنتجات
+  if (id === undefined || id === null || String(id).trim() === '') {
+    return inventories;
+  }
+
+  // 2. في حال تمرير id (مثل لوحة تحكم التاجر): إرجاع منتجات هذا المتجر فقط
+  return inventories.filter(
+    (item) => String(item.inventory?.store_id) === String(id)
+  );
+},
   // 2. جلب بيانات صنف واحد للتعديل (GET /:id)
   async getInventoryById(
     id: string | number
@@ -175,6 +190,7 @@ export const addProductService = {
       },
       inventory: {
         part_manufacturer_id: data.manufacturerId ?? 1,
+        store_id: data.store_id ,
         manufacturer_name: data.manufacturerName,
         merchant_sku: data.merchantSku.trim().toUpperCase(),
         displayed_part_number: data.displayedPartNumber.trim(),
@@ -235,6 +251,7 @@ export const addProductService = {
       },
       inventory: {
         part_manufacturer_id: data.manufacturerId ?? 1,
+        store_id: data.store_id,
         manufacturer_name: data.manufacturerName,
         merchant_sku: data.merchantSku.trim().toUpperCase(),
         part_condition: data.partCondition,

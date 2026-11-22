@@ -74,6 +74,7 @@ export interface CompatibleVehicleItem {
 export  interface AddProductFormData {
   categoryId?: number,
   manufacturerId?: number,
+  store_id:string,
   locationId?: number | null,
   masterPartId: string | null,
   nameAr: string;

@@ -10,8 +10,7 @@ import PromotionalOffers from "../features/products/PromotionalOffers";
 import AboutSection from "../features/products/AboutSection";
 // import { Footer } from "../Components/layout/Footer";
 import ContactSection from "../features/products/ContactSection";
-
-export default function Home() {
+export default async function Home() {
   return (
     <div dir="rtl">  
          <GuestHeader />
@@ -19,15 +18,16 @@ export default function Home() {
          {/* إضافة id لكل قسم لربطه بالناف بار */}
          <div id="hero"><HeroSearchSection /></div>
          <div id="categories"><MainCategoriesSection /></div>
-         <div id="products"><ProductSections /></div>
+         <div id="products" ><ProductSections   /></div>
          <div id="top-requested"><TopRequestedProducts /></div>
          <div id="stores"><TopStoresSection /></div>
          <div id="brands"><CarBrandsSection /></div>
          <div id="offers"><PromotionalOffers /></div>
          <div id="about"><AboutSection /></div>
          <div id="contact"><ContactSection /></div>
-         
          {/* <Footer /> */}
     </div>
   );
 }
+
+

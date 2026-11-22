@@ -1,7 +1,7 @@
 // src/app/(seller)/inventory/page.tsx
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useContext } from 'react';
 import {
   Printer,
   X,
@@ -34,7 +34,7 @@ import {
   addProductService,
   InventoryAggregateResponse,
 } from '../../../features/inventory/services/invontory.services';
-
+import { StoreDataContext } from '../../../Hooks/UseContext/useMerchantStore';
 export interface EnrichedInventoryItem extends InventoryItem {
   manufacturer?: string;
   partCondition?: 'new' | 'used_salvage' | 'remanufactured';
@@ -115,6 +115,7 @@ function mapAggregateToItem(raw: InventoryAggregateResponse | Record<string, unk
 
 export default function SellerInventoryPage() {
   const { toast } = useToast();
+  const {store}=useContext(StoreDataContext)
   const [activeTab, setActiveTab] = useState<InventoryTabType>('all');
   const [userRole, setUserRole] = useState<UserRole>('owner');
   const [items, setItems] = useState<EnrichedInventoryItem[]>([]);
@@ -137,7 +138,9 @@ export default function SellerInventoryPage() {
     async function loadInventories() {
       try {
         setIsLoading(true);
-       const response = await addProductService.GetInvontries();
+       const response = await addProductService.GetInvontries(store.id);
+       
+
 const rawObj = response as unknown as {
   data?: InventoryAggregateResponse[];
   seller_inventory?: InventoryAggregateResponse[];
@@ -153,7 +156,6 @@ const list = Array.isArray(response)
         if (isMounted) {
           
           setItems(list.map(mapAggregateToItem));
-                 console.log("response  ",response)
 
         }
       } catch (error) {
@@ -170,7 +172,7 @@ const list = Array.isArray(response)
     return () => {
       isMounted = false;
     };
-  }, []);//toast
+  }, [store?.id]);//toast
 
   // حساب الإحصائيات لحظياً من القائمة المحمّلة
   const stats: InventorySummaryStats = useMemo(() => {

@@ -23,3 +23,6 @@ export const LowStockBanner = ({ count }: LowStockBannerProps) => (
     </div>
   </div>
 );
+
+
+

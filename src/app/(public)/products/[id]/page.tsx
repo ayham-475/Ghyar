@@ -1,55 +1,144 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import {
   ChevronLeft,
   Copy,
   Check,
   ShieldCheck,
   Sparkles,
+  Loader2,
+  PackageX,
 } from 'lucide-react';
+import { MOCK_USER_GARAGE } from '../../../../features/products/product-details/data/mockProductDetails';
 import {
-  MOCK_PRODUCT_DETAILS,
-  MOCK_USER_GARAGE,
-} from '../../../../features/products/product-details/data/mockProductDetails';
-import { BuyerMode, StoreOfferItem } from'../../../../features/products/product-details/types';
+  BuyerMode,
+  StoreOfferItem,
+} from '../../../../features/products/product-details/types';
 import { FitmentCheckerBanner } from '../../../../features/products/product-details/components/FitmentCheckerBanner';
 import { ProductGallery } from '../../../../features/products/product-details/components/ProductGallery';
 import { StoreOffersComparison } from '../../../../features/products/product-details/components/StoreOffersComparison';
 import { ProductSpecsTabs } from '../../../../features/products/product-details/components/ProductSpecsTabs';
 import { ProductPurchaseBox } from '../../../../features/products/product-details/components/ProductPurchaseBox';
+import {
+  getProductDetailsById,
+  ProductDetailsData,
+} from '../../../../features/products/product-details/services/productDetails.service';
 import { useToast } from '../../../../Hooks/UseContext/useToast';
+
 export default function ProductDetailsPage() {
+  const params = useParams();
+  const rawId = params?.id;
+  const productId = Array.isArray(rawId) ? rawId[0] : rawId;
+
   const { toast } = useToast();
-  const product = MOCK_PRODUCT_DETAILS;
+
+  const [product, setProduct] = useState<ProductDetailsData | null>(null);
+  const [selectedOffer, setSelectedOffer] = useState<StoreOfferItem | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const [selectedCarId, setSelectedCarId] = useState<string>(
     MOCK_USER_GARAGE[0].id
-  );
-  const [selectedOffer, setSelectedOffer] = useState<StoreOfferItem>(
-    product.offers[0]
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [buyerMode, setBuyerMode] = useState<BuyerMode>('b2b');
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
   const [copiedOem, setCopiedOem] = useState<boolean>(false);
 
+  useEffect(() => {
+    if (!productId) return;
+
+    let isMounted = true;
+
+    async function loadProduct() {
+      try {
+        setIsLoading(true);
+        const data = await getProductDetailsById(productId);
+
+        if (!isMounted) return;
+
+        setProduct(data);
+        if (data?.offers?.length) {
+          setSelectedOffer(data.offers[0]);
+          setQuantity(1);
+        }
+      } catch (error) {
+        console.error('خطأ في جلب تفاصيل القطعة:', error);
+        if (isMounted) {
+          toast.error('تعذر تحميل بيانات القطعة من الخادم', 'خطأ في الاتصال');
+        }
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+
+    loadProduct();
+    return () => {
+      isMounted = false;
+    };
+  }, [productId]);
+
   const activeCar =
     MOCK_USER_GARAGE.find((c) => c.id === selectedCarId) ?? MOCK_USER_GARAGE[0];
 
   const handleSelectOffer = (offer: StoreOfferItem) => {
     setSelectedOffer(offer);
-    setQuantity((prev) => Math.min(prev, offer.availableQty));
+    setQuantity((prev) => Math.max(1, Math.min(prev, offer.availableQty || 1)));
     toast.info(`تم اختيار عرض (${offer.storeName})`, 'تم تحديث العرض');
   };
 
   const handleCopyOem = () => {
+    if (!product) return;
     navigator.clipboard?.writeText(product.oemNumberDisplay);
     setCopiedOem(true);
     toast.success(`تم نسخ رقم القطعة ${product.oemNumberDisplay}`);
     setTimeout(() => setCopiedOem(false), 1800);
   };
+
+  // حالة التحميل
+  if (isLoading) {
+    return (
+      <div
+        className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-3 p-6"
+        dir="rtl"
+      >
+        <Loader2 className="w-9 h-9 animate-spin text-[#0057FF]" />
+        <p className="text-sm font-black text-slate-600">
+          جاري تحميل تفاصيل القطعة وعروض المتاجر...
+        </p>
+      </div>
+    );
+  }
+
+  // حالة عدم وجود القطعة
+  if (!product || !selectedOffer) {
+    return (
+      <div
+        className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-4 p-6 text-center"
+        dir="rtl"
+      >
+        <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
+          <PackageX className="w-8 h-8" />
+        </div>
+        <div>
+          <h1 className="text-lg font-black text-slate-900">
+            عذراً، لم يتم العثور على هذه القطعة
+          </h1>
+          <p className="text-xs font-bold text-slate-500 mt-1">
+            قد تكون القطعة غير متوفرة حالياً أو تم تحديث رابطها.
+          </p>
+        </div>
+        <Link
+          href="/"
+          className="px-5 py-2.5 rounded-xl bg-[#0057FF] hover:bg-blue-700 text-white text-xs font-black transition-colors"
+        >
+          العودة إلى الرئيسية
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -210,7 +299,7 @@ export default function ProductDetailsPage() {
               onBuyerModeChange={setBuyerMode}
               onQuantityChange={(next) =>
                 setQuantity(
-                  Math.max(1, Math.min(next, selectedOffer.availableQty))
+                  Math.max(1, Math.min(next, selectedOffer.availableQty || 1))
                 )
               }
               onAddToCart={() =>

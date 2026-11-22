@@ -97,7 +97,7 @@ const topStores: TopStore[] = [
     trustScore: 88,
   },
 ];
-
+import { addProductService } from '../inventory/services/invontory.services';
 export default function TopStoresSection() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -108,6 +108,8 @@ export default function TopStoresSection() {
       behavior: 'smooth',
     });
   };
+
+  
 
   return (
     <section

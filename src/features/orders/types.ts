@@ -14,7 +14,7 @@ export interface Order {
   id: number;
   order_code: string;              // بديل لـ parentOrderId/subOrderId
   user_id: number;
-  store_id: number;
+  store_id: string;                    // معرف المتجر (بديل لـ storeId)
   quote_id: number;                // المعرف المرجعي (بديل لـ reference)
 
   // التفاصيل المالية (الأسعار بالريال اليمني)

@@ -21,7 +21,9 @@ import {
   LayoutGrid,
 } from 'lucide-react';
 import { useDialog } from '../../../Hooks/UseContext/useDialog';
-import { StoreProvider } from '../../../Hooks/UseContext/useMerchantStore';
+import { MerchantStoreContextValue, StoreProvider } from '../../../Hooks/UseContext/useMerchantStore';
+import {StoreDataContext} from '../../../Hooks/UseContext/useMerchantStore';
+import { useToast } from '../../../Hooks/UseContext/useToast';
 const SIDEBAR_LINKS = [
   { id: 'dashboard', label: 'الرئيسية', icon: Home, href: '/dashboard' },
   { id: 'orders', label: 'الطلبات', icon: ShoppingCart, href: '/orders' },
@@ -78,7 +80,8 @@ interface SellerSidebarProps {
 export const SellerSidebar = ({ isOpen, onClose }: SellerSidebarProps) => {
   const pathname = usePathname();
   const dialog=useDialog();
-  const {logoutMerchant}=useContext(StoreProvider)
+  const toast=useToast()
+  const {logout ,user,store}=useContext<MerchantStoreContextValue>(StoreDataContext)
   const [internalOpen, setInternalOpen] = useState(false);
 
   const drawerOpen = isOpen !== undefined ? isOpen : internalOpen;
@@ -121,19 +124,19 @@ export const SellerSidebar = ({ isOpen, onClose }: SellerSidebarProps) => {
     title: 'تأكيد تسجيل الخروج',
     message:
       'هل أنت متأكد من مغادرة لوحة تحكم المتجر؟ سيتم إنهاء جلستك الحالية لحماية بياناتك المالية والمخزنية.',
-    badge: store?.store_name || 'حساب التاجر',
+    badge: store.store_name || 'حساب التاجر',
     variant: 'danger',
     confirmText: 'نعم، تسجيل الخروج',
     cancelText: 'البقاء في اللوحة',
     onAsyncConfirm: async () => {
-      await logoutMerchant();
+      await logout();
     },
   });
-
+    
   if (confirmed) {
-    toast.info('تم تسجيل الخروج بنجاح، نراك قريباً', 'تم إنهاء الجلسة');
+    toast.showHideToast("تمت عملية  تسجيل الخروج بنجاح")
   }
-
+    }
 
   const renderSidebarContent = (showCloseButton: boolean) => (
     <div
@@ -244,6 +247,7 @@ export const SellerSidebar = ({ isOpen, onClose }: SellerSidebarProps) => {
         </div>
 
         <button
+        onClick={handleLogoutWithDialog}
           type="button"
           className="flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 w-full text-white font-bold text-[13.5px] transition-colors rounded-xl border border-white/10 bg-[#111A3A] hover:bg-white/10 hover:border-white/20 cursor-pointer"
         >

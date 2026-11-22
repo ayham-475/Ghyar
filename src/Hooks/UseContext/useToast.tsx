@@ -53,7 +53,7 @@
         type: ToastType,
         message: string,
         title = '',
-        duration = 4000
+        duration = 700
       ): string => {
         const id = `${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
         const newToast: ToastItem = { id, type, message, title, duration };

@@ -8,6 +8,7 @@ import { authService } from '../../features/auth/services/user.service';
 export interface MerchantStoreContextValue {
   user: User | null;
   store: RegisterResponseStore | null;
+  logout:()=>Promise<void>
 }
 
 export const StoreDataContext = createContext<MerchantStoreContextValue | null>(null);
@@ -59,12 +60,10 @@ export const StoreProvider = ({ children }: { children: React.ReactNode }) => {
     () => ({
       user: userData,
       store: storeData,
-     logout,
-,
+      logout,
     }),
-      
     [userData, storeData,logout],
-    ;
+    
   );
 
   return (

@@ -36,7 +36,7 @@ export interface RegisterRequest {
 }
 export interface RegisterResponseStore {
   /** المفتاح الأساسي للمتجر */
-  id: number;
+  id: string;
   
   /** معرّف المستخدم (المالك) المرتبط بهذا المتجر */
   user_id: number;
