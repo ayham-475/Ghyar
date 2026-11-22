@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -20,7 +20,8 @@ import {
   X,
   LayoutGrid,
 } from 'lucide-react';
-
+import { useDialog } from '../../../Hooks/UseContext/useDialog';
+import { StoreProvider } from '../../../Hooks/UseContext/useMerchantStore';
 const SIDEBAR_LINKS = [
   { id: 'dashboard', label: 'الرئيسية', icon: Home, href: '/dashboard' },
   { id: 'orders', label: 'الطلبات', icon: ShoppingCart, href: '/orders' },
@@ -76,6 +77,8 @@ interface SellerSidebarProps {
 
 export const SellerSidebar = ({ isOpen, onClose }: SellerSidebarProps) => {
   const pathname = usePathname();
+  const dialog=useDialog();
+  const {logoutMerchant}=useContext(StoreProvider)
   const [internalOpen, setInternalOpen] = useState(false);
 
   const drawerOpen = isOpen !== undefined ? isOpen : internalOpen;
@@ -109,6 +112,28 @@ export const SellerSidebar = ({ isOpen, onClose }: SellerSidebarProps) => {
     (pathname.startsWith('/seller') &&
       link.id === 'dashboard' &&
       pathname === '/seller/dashboard');
+
+    const handleLogoutWithDialog = async () => {
+  // إغلاق القائمة المنزلقة في الهاتف أولاً حتى تظهر النافذة بوضوح
+  closeDrawer();
+
+  const confirmed = await dialog.confirm({
+    title: 'تأكيد تسجيل الخروج',
+    message:
+      'هل أنت متأكد من مغادرة لوحة تحكم المتجر؟ سيتم إنهاء جلستك الحالية لحماية بياناتك المالية والمخزنية.',
+    badge: store?.store_name || 'حساب التاجر',
+    variant: 'danger',
+    confirmText: 'نعم، تسجيل الخروج',
+    cancelText: 'البقاء في اللوحة',
+    onAsyncConfirm: async () => {
+      await logoutMerchant();
+    },
+  });
+
+  if (confirmed) {
+    toast.info('تم تسجيل الخروج بنجاح، نراك قريباً', 'تم إنهاء الجلسة');
+  }
+
 
   const renderSidebarContent = (showCloseButton: boolean) => (
     <div

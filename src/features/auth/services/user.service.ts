@@ -39,12 +39,12 @@ export const authService = {
         throw new Error("كلمة المرور غير صحيحة.");
       }
      
-      if(user.user_role="seller")
+      if(user.user_role==="seller")
       {
       const Stores = await apiRequest<RegisterResponseStore[]>(`${API_ENDPOINTS.stores}`);
        store=Stores.find((s)=>  String(s.user_id)==String(user.id));      
       }
-      if(user.user_role="workshop"){
+      if(user.user_role==="workshop"){
 
       }
 
@@ -57,7 +57,27 @@ export const authService = {
       throw new Error(error.message || "فشل تسجيل الدخول. تحقق من بياناتك.");
     }
   },
+// ==========================================
+  // 4. تسجيل الخروج وإبطال الجلسة في الخادم
+  // ==========================================
+  async logout(): Promise<void> {
+    try {
+      const token =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('access_token')
+          : null;
 
+      if (!token) return;
+
+      // إبلاغ الخادم لإبطال التوكن وفك ربط fcm_token للجهاز
+      await apiRequest('/auth/logout', {
+        method: 'POST',
+      });
+    } catch {
+      // نتجاهل أخطاء الشبكة أو عدم وجود المسار في json-server
+      // لضمان قدرة المستخدم دائماً على تسجيل الخروج محلياً
+    }
+  },
   // ==========================================
   // 2. إنشاء حساب مستخدم جديد (Register)
   // ==========================================

@@ -32,12 +32,12 @@ export const useLogin = () => {
     try {
       const response = await authService.login(formData);
       // const response = await authService.login(formData);
-      
+      console.log("respoonse  : ",response)
       localStorage.setItem('access_token', response.token);
       localStorage.setItem('current_user', JSON.stringify(response.user));      
       // إعطاء تغذية راجعة بنجاح العملية
       toast.showHideToast("تمت عملية التسجيل بنجاح")
-      if(response.user.user_Role="seller"){
+      if(response.user.user_role==="seller"){
         setTimeout(() => {
         router.push('/dashboard'); // عدل المسار إلى لوحة التحكم الخاصة بك
       }, 1000);
@@ -45,7 +45,7 @@ export const useLogin = () => {
       } else {
         localStorage.removeItem('current_store');
       }
-      if(response.user.user_Role="customer"){
+      if(response.user.user_role==="customer"){
         // تأخير التوجيه لثانية واحدة حتى يرى المستخدم رسالة النجاح
       setTimeout(() => {
         router.push('/'); // عدل المسار إلى لوحة التحكم الخاصة بك

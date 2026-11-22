@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Search,
@@ -14,8 +14,12 @@ import {
 interface SellerHeaderProps {
   onMenuClick?: () => void;
 }
+import {StoreDataContext} from '../../../Hooks/UseContext/useMerchantStore';
 
 export const SellerHeader = ({ onMenuClick }: SellerHeaderProps) => {
+  const {store ,user} = useContext(StoreDataContext);
+  // const {value} = storeContext;
+  console.log('storeName:', store); // تحقق من القيمة هنا
   const [searchValue, setSearchValue] = useState('');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -138,7 +142,7 @@ export const SellerHeader = ({ onMenuClick }: SellerHeaderProps) => {
         >
           <div className="text-left hidden md:block">
             <p className="text-[12.5px] font-black text-[#0F172A] group-hover:text-blue-600 transition-colors leading-none mb-1">
-              أحمد محمد العريفي
+              {store?.store_name || 'اسم المتجر'}
             </p>
             <p className="text-[10px] font-bold text-slate-500">مالك المتجر</p>
           </div>

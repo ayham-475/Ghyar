@@ -2,9 +2,10 @@ import React from 'react';
 import { SellerSidebar } from '../../Components/layout/seller/SellerSidebar';
 import { SellerHeader } from '../../Components/layout/seller/SellerHeader';
 import { SellerFooter } from '../../Components/layout/seller//SellerFooter';
-
+import { StoreProvider } from '../../Hooks/UseContext/useMerchantStore';
 export default function SellerLayout({ children }: { children: React.ReactNode }) {
   return (
+    <StoreProvider>
     <div className="flex h-screen bg-[#F4F7FB] overflow-hidden" dir="rtl">
       
       {/* 1. القائمة الجانبية (الثابتة يميناً) */}
@@ -29,5 +30,6 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
       </main>
 
     </div>
+    </StoreProvider>
   );
 }
