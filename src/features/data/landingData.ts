@@ -3,7 +3,7 @@ import {
   VehicleFilterOption,
   TrustFeature,
   PartCategoryItem,
-} from '@/types/landing';
+} from '/types/landing';
 
 export const GUEST_NAV_ITEMS = [
   { id: 1, label: 'الرئيسية', href: '#hero', isActive: true },
@@ -56,7 +56,7 @@ export const MAIN_CATEGORIES: PartCategoryItem[] = [
   { id: 'batteries', title: 'البطاريات', countText: '+320 قطعة' },
   { id: 'tires', title: 'الإطارات', countText: '+490 قطعة' },
   { id: 'accessories', title: 'الملحقات', countText: '+830 قطعة' },
-  { id: 'batteries', title: 'البطاريات', countText: '+320 قطعة' },
+  { id: 'batterie', title: 'البطاريات', countText: '+320 قطعة' },
 ];
 // types/landing.ts
 

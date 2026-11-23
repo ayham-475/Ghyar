@@ -1,64 +1,109 @@
+'use client';
+
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { authService } from '../services/user.service';
 import type { LoginRequest } from '../types/auth';
 import { useToast } from '../../../Hooks/UseContext/useToast';
+import { useAuthSession } from '../../../Hooks/UseContext/useAuthSession';
+import {
+  AppRole,
+  getDefaultHomeRoute,
+} from '../permissions';
+
 export const useLogin = () => {
   const router = useRouter();
-  const toast=useToast();
-  const [formData, setFormData] = useState<LoginRequest>({ phone: '', password: '' });
+  const searchParams = useSearchParams();
+  const toast = useToast();
+  const { setAuthSession } = useAuthSession();
+
+  const [formData, setFormData] = useState<LoginRequest>({
+    phone: '',
+    password: '',
+  });
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<boolean>(false); // حالة النجاح الجديدة
+  const [success, setSuccess] = useState<boolean>(false);
 
   const handleChange = (field: keyof LoginRequest, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (error) setError(null);
   };
 
   const executeLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
+
     setLoading(true);
     setError(null);
     setSuccess(false);
 
-    if (!formData.phone || !formData.password) {
+    if (!formData.phone.trim() || !formData.password) {
       setError('الرجاء إدخال رقم الهاتف وكلمة المرور');
       setLoading(false);
       return;
     }
 
-    
     try {
-      const response = await authService.login(formData);
-      // const response = await authService.login(formData);
-      console.log("respoonse  : ",response)
-      localStorage.setItem('access_token', response.token);
-      localStorage.setItem('current_user', JSON.stringify(response.user));      
-      // إعطاء تغذية راجعة بنجاح العملية
-      toast.showHideToast("تمت عملية التسجيل بنجاح")
-      if(response.user.user_role==="seller"){
-        setTimeout(() => {
-        router.push('/dashboard'); // عدل المسار إلى لوحة التحكم الخاصة بك
-      }, 1000);
-          localStorage.setItem('current_store', JSON.stringify(response.store));
-      } else {
-        localStorage.removeItem('current_store');
-      }
-      if(response.user.user_role==="customer"){
-        // تأخير التوجيه لثانية واحدة حتى يرى المستخدم رسالة النجاح
+      const response = await authService.login({
+        phone: formData.phone.trim(),
+        password: formData.password,
+      });
+
+      const rawUser = response.user as typeof response.user & {
+        user_Role?: Exclude<AppRole, 'guest'>;
+        user_role?: Exclude<AppRole, 'guest'>;
+      };
+
+      const resolvedRole: AppRole =
+        rawUser.user_role || rawUser.user_Role || 'customer';
+
+      // 1. حفظ الجلسة المركزية وتحديث الكوكيز وإشعار جميع مكونات التطبيق فوراً
+      setAuthSession({
+        user: {
+          ...rawUser,
+          user_role: resolvedRole === 'guest' ? 'customer' : resolvedRole,
+        },
+        token: response.token,
+        store: (response as any).store ?? null,
+        workshop: (response as any).workshop ?? null,
+        staffRole: (response as any).staffRole ?? 'owner',
+      });
+
+      setSuccess(true);
+      toast.showHideToast('تم تسجيل الدخول بنجاح');
+
+      // 2. تحديد وجهة التوجيه الذكية حسب الدور أو رابط العودة (?redirect=...)
+      const defaultRoute = getDefaultHomeRoute(resolvedRole, {
+        hasStoreProfile:
+          resolvedRole === 'seller' ? Boolean((response as any).store) : undefined,
+        hasWorkshopProfile:
+          resolvedRole === 'workshop'
+            ? Boolean((response as any).workshop)
+            : undefined,
+      });
+
+      const requestedRedirect = searchParams.get('redirect');
+      const isSafeRedirect =
+        requestedRedirect &&
+        requestedRedirect.startsWith('/') &&
+        !requestedRedirect.startsWith('//') &&
+        requestedRedirect !== '/login' &&
+        requestedRedirect !== '/register';
+
+      const targetPath = isSafeRedirect ? requestedRedirect : defaultRoute;
+
       setTimeout(() => {
-        router.push('/'); // عدل المسار إلى لوحة التحكم الخاصة بك
-      }, 1000);
-      }
-      
-    } catch (err: any) {
-      // طباعة الخطأ للمطور في الـ Console لتعرف أين المشكلة بالضبط
-      console.error("🔥 خطأ في تسجيل الدخول:", err);
-      
-      // عرض الخطأ الفعلي للمستخدم أو رسالة افتراضية
-      setError(err.message || 'فشل الاتصال بالخادم. تأكد من صحة البيانات أو تشغيل الخادم.');
-      setFormData(prev => ({ ...prev, password: '' }));
+        router.replace(targetPath);
+      }, 600);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'فشل الاتصال بالخادم. تأكد من صحة البيانات أو تشغيل الخادم.';
+
+      setError(message);
+      setFormData((prev) => ({ ...prev, password: '' }));
     } finally {
       setLoading(false);
     }
@@ -66,4 +111,3 @@ export const useLogin = () => {
 
   return { formData, handleChange, executeLogin, loading, error, success };
 };
-// داخل الدالة executeLogin...

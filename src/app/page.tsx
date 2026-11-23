@@ -1,5 +1,5 @@
 import Image from "next/image";
-import HeroSearchSection from "./HeroSearchSection";
+import HeroSearchSection from "../features/products/HeroSearchSection";
 import MainCategoriesSection from "../features/categories/MainCategoriesSection";
 import GuestHeader from "../Components/layout/GuestHeader";
 import TopRequestedProducts from "../features/products/TopRequestedProducts";
@@ -8,14 +8,16 @@ import CarBrandsSection from "../features/products/CarBrandsSection";
 import TopStoresSection from "../features/products/TopStoresSection";
 import PromotionalOffers from "../features/products/PromotionalOffers";
 import AboutSection from "../features/products/AboutSection";
-// import { Footer } from "../Components/layout/Footer";
 import ContactSection from "../features/products/ContactSection";
+
+// import { Footer } from "../Components/layout/Footer";
+import StorefrontHeader from "../Components/shared/StorefrontHeader"
 export default async function Home() {
   return (
     <div dir="rtl">  
-         <GuestHeader />
+         <StorefrontHeader />
          
-         {/* إضافة id لكل قسم لربطه بالناف بار */}
+         {/* إضافة id لكل قسم لر  بطه بالناف بار */}
          <div id="hero"><HeroSearchSection /></div>
          <div id="categories"><MainCategoriesSection /></div>
          <div id="products" ><ProductSections   /></div>
