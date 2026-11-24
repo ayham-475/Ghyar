@@ -10,4 +10,9 @@ export const API_ENDPOINTS = {
 
   workshops: "workshops",
   checkSlug: "stores",
+  // مسارات منظومة الإدارة المالية للتاجر[cite: 7]
+  vendorWallets: 'vendor_wallets',
+  walletLedgerTransactions: 'wallet_ledger_transactions',
+  payoutRequests: 'payout_requests',
+  
 } as const;

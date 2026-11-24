@@ -4,10 +4,7 @@ import { WalletStatsGrid } from '../../../features/finance/components/WalletStat
 import { WalletFilterBar } from '../../../features/finance/components/WalletFilterBar';
 import { WalletTransactionsTable } from '../../../features/finance/components/WalletTransactionsTable';
 
-import React, { useState, useMemo } from 'react';
-
-
-
+import React, { useState, useMemo, useEffect,useContext } from 'react';
 import { PayoutsListPanel } from '../../../features/finance/components/PayoutsListPanel';
 import { PayoutDetailsPanel } from '../../../features/finance/components/PayoutDetailsPanel';
 import { CreatePayoutModal } from '../../../features/finance/components/CreatePayoutModal';
@@ -18,6 +15,8 @@ import {
   FinanceTabType,
   LedgerEntryItem,
   PayoutFilterType,
+  WalletSummaryStats,
+  WalletTransaction,
   PayoutRequest,
 } from '../../../features/finance/types';
 import {
@@ -28,24 +27,28 @@ import {
   LEDGER_STATS_MOCK,
   LEDGER_ENTRIES_MOCK,
   CUSTOMER_RECEIPTS_MOCK,
+
 } from '../../../features/finance/data/finance.mock';
+
+
+
 import { LedgerStatsGrid } from '../../../features/finance/components/LedgerStatsGrid';
 import { LedgerFilterBar } from '../../../features/finance/components/LedgerFilterBar';
 import { LedgerEntriesTable } from '../../../features/finance/components/LedgerEntriesTable';
 import { AccountingVoucherPanel } from '../../../features/finance/components/AccountingVoucherPanel';
 import { CustomerReceiptsTab } from '../../../features/finance/components/CustomerReceiptsTab';
 import { ReceiptPreviewModal } from '../../../features/finance/components/ReceiptPreviewModal';
-
+import { FinanceService } from '../../../features/finance/services/finance.service';
+import { StoreDataContext } from '../../../Hooks/UseContext/useMerchantStore';
 export default function SellerFinancePage() {
+  const {store}=useContext(StoreDataContext);
   // التبويب الافتراضي يفتح على الواجهة الثالثة (سجل المعاملات المالية والقيود المحاسبية)
-  const [activeTab, setActiveTab] = useState<FinanceTabType>('ledger');
+  const [activeTab, setActiveTab] = useState<FinanceTabType>('wallet');
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [isNewPayoutModalOpen, setIsNewPayoutModalOpen] =
-    useState<boolean>(false);
+  const [isNewPayoutModalOpen, setIsNewPayoutModalOpen] =useState<boolean>(false);
 
   // حالة الواجهة الثالثة (سجل المعاملات والقيود المحاسبية)
-  const [selectedLedgerId, setSelectedLedgerId] =
-    useState<string>('#TRX-9084');
+  const [selectedLedgerId, setSelectedLedgerId] = useState<string>('#TRX-9084');
   const [ledgerCategory, setLedgerCategory] = useState<string>('ALL');
   const [ledgerDirection, setLedgerDirection] = useState<string>('ALL');
   const [ledgerGateway, setLedgerGateway] = useState<string>('ALL');
@@ -57,8 +60,7 @@ export default function SellerFinancePage() {
     useState<LedgerEntryItem | null>(null);
 
   // حالة طلبات السحب والحوالات
-  const [payoutsList, setPayoutsList] =
-    useState<PayoutRequest[]>(PAYOUT_REQUESTS_MOCK);
+  const [payoutsList, setPayoutsList] =useState<PayoutRequest[]>(PAYOUT_REQUESTS_MOCK);
   const [selectedPayoutId, setSelectedPayoutId] = useState<string>('#PAY-402');
   const [payoutFilter, setPayoutFilter] = useState<PayoutFilterType>('ALL');
   const [availableBalance, setAvailableBalance] = useState<number>(
@@ -159,6 +161,28 @@ export default function SellerFinancePage() {
     setPreviewModalEntry(matchedEntry);
   };
 
+  const [Wallet,SetWallet]=useState<WalletSummaryStats>()
+  const [payout,Setpayout]=useState<WalletTransaction>()
+  const [Ledger,SetLedger]=useState<PayoutRequest>()
+
+  
+      useEffect(()=>{
+        async function FetchDataFinince(){
+        const {wallets,ledgers,payouts}= await FinanceService.GetFinanceData('6c33',1);
+         if(wallets){
+          SetWallet(wallets);}         
+         if(payouts){
+          Setpayout }
+
+         if(ledgers){
+          SetLedger
+         }
+        }
+        FetchDataFinince()
+           
+      },[])
+      console.log("data : ",Wallet,payout,Ledger)
+      
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-6" dir="rtl">
       
@@ -167,7 +191,7 @@ export default function SellerFinancePage() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         payoutsCount={payoutsList.length}
-        receiptsCount={18}
+        receiptsCount={5}
         availableBalanceYer={availableBalance}
         onOpenNewPayoutModal={() => setIsNewPayoutModalOpen(true)}
       />

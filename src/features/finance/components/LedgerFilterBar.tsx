@@ -87,7 +87,7 @@ export const LedgerFilterBar = ({
       {/* 4. النطاق الزمني */}
       <div className="relative min-w-[185px]">
         <input
-          type="text"
+          type="  text"
           value={dateRange}
           onChange={(e) => onDateRangeChange(e.target.value)}
           className="w-full h-10 pl-9 pr-3.5 rounded-xl border border-slate-200 bg-white focus:border-[#0057FF] outline-none text-[12px] font-black text-[#0F172A] text-center"

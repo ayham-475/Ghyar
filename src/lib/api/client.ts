@@ -2,65 +2,162 @@ export interface ApiOptions extends Omit<RequestInit, 'headers'> {
   headers?: Record<string, string>;
 }
 
+export interface PaginatedResponse<T> {
+  items: T[];
+  totalCount: number;
+}
 
+/**
+ * قراءة التوكن ومعرّف المتجر من الجلسة المحفوظة في المتصفح
+ * متطابق مع مفاتيح التخزين في AuthSessionContext (access_token, current_store)
+ */
+function getSessionHeaders(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
 
-export async function apiRequest<T>(
+  const sessionHeaders: Record<string, string> = {};
+
+  try {
+    const token = localStorage.getItem('access_token');
+    if (token && token !== 'undefined' && token !== 'null') {
+      sessionHeaders['Authorization'] = `Bearer ${token}`;
+    }
+
+    const rawStore = localStorage.getItem('current_store');
+    if (rawStore && rawStore !== 'undefined' && rawStore !== 'null') {
+      const parsedStore = JSON.parse(rawStore) as { id?: number | string };
+      if (parsedStore?.id !== undefined && parsedStore?.id !== null) {
+        sessionHeaders['X-Store-Id'] = String(parsedStore.id);
+      }
+    }
+  } catch {
+    // تجاهل أي خطأ في قراءة التخزين المحلي دون إيقاف الطلب
+  }
+
+  return sessionHeaders;
+}
+
+/**
+ * استخراج رسالة خطأ واضحة من استجابة الخادم (يدعم JSON Server و Django REST Framework)
+ */
+function extractErrorMessage(data: unknown, status: number): string {
+  if (data && typeof data === 'object') {
+    const record = data as Record<string, unknown>;
+    if (typeof record.message === 'string' && record.message.trim()) {
+      return record.message;
+    }
+    if (typeof record.detail === 'string' && record.detail.trim()) {
+      return record.detail;
+    }
+    if (typeof record.error === 'string' && record.error.trim()) {
+      return record.error;
+    }
+  }
+
+  if (typeof data === 'string' && data.trim().length > 0) {
+    return data;
+  }
+
+  return `خطأ في الخادم (الكود: ${status})`;
+}
+
+/**
+ * نواة الاتصال الموحدة بالخادم (تُستخدم من قِبل apiRequest و apiPaginatedRequest)
+ */
+async function executeRequest(
   endpoint: string,
   options: ApiOptions = {}
-): Promise<T> {
+): Promise<{ response: Response; data: unknown }> {
   const { headers, ...requestOptions } = options;
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   if (!API_BASE_URL) {
-    throw new Error("NEXT_PUBLIC_API_BASE_URL is not configured");
+    throw new Error('NEXT_PUBLIC_API_BASE_URL is not configured');
   }
-console.log("sucess cleint")
-  // 🟢 حماية جديدة: إذا كان المسار مفقوداً، نوقف الكود ونطبع خطأ واضح
+
   if (!endpoint) {
-    throw new Error("خطأ برمجي: المسار (endpoint) غير معرف. تأكد من إضافته في ملف API_ENDPOINTS.");
+    throw new Error(
+      'خطأ برمجي: المسار (endpoint) غير معرف. تأكد من إضافته في ملف API_ENDPOINTS.'
+    );
   }
 
   const url = new URL(
-    `${API_BASE_URL.replace(/\/+$/, "")}/${endpoint.replace(/^\/+/, "")}`
+    `${API_BASE_URL.replace(/\/+$/, '')}/${endpoint.replace(/^\/+/, '')}`
   );
 
   let response: Response;
 
-  // محاولة الاتصال بالخادم (هنا نصطاد خطأ الخادم المغلق)
   try {
     response = await fetch(url.toString(), {
       ...requestOptions,
-      cache: "no-store",
+      cache: 'no-store',
       headers: {
-        ...(requestOptions.body ? { "Content-Type": "application/json" } : {}),
-        ...headers  ,
+        ...(requestOptions.body ? { 'Content-Type': 'application/json' } : {}),
+        ...getSessionHeaders(),
+        ...headers,
       },
     });
-  } catch (networkError) {
-    throw new Error("الخادم مغلق حالياً. الرجاء تشغيل JSON Server.");
+  } catch (error: unknown) {
+    // إذا أُلغي الطلب عمداً أثناء الكتابة السريعة في البحث، نعيد تمرير AbortError كما هو
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw error;
+    }
+    throw new Error('الخادم مغلق حالياً أو تعذر الاتصال بالشبكة. الرجاء تشغيل السيرفر.');
   }
 
-  // قراءة الاستجابة كنص مرة واحدة فقط لتجنب خطأ (body stream already read)
+  // قراءة الاستجابة كنص مرة واحدة لتجنب خطأ (body stream already read) ودعم ردود 204 الفارغة
   const rawText = await response.text();
-  let data: any = null;
+  let data: unknown = null;
 
   try {
     data = rawText ? JSON.parse(rawText) : null;
   } catch {
-    data = rawText; 
+    data = rawText;
   }
 
   if (!response.ok) {
-    let errorMessage = `خطأ في الخادم (الكود: ${response.status})`;
-
-    if (data && typeof data === "object" && Object.keys(data).length > 0 && data.message) {
-      errorMessage = data.message;
-    } else if (typeof data === "string" && data.trim().length > 0) {
-      errorMessage = data;
-    }
-
-    throw new Error(errorMessage);
+    throw new Error(extractErrorMessage(data, response.status));
   }
 
+  return { response, data };
+}
+
+/**
+ * 1. الدالة القياسية للطلبات العادية (GET, POST, PUT, PATCH, DELETE)
+ */
+export async function apiRequest<T>(
+  endpoint: string,
+  options: ApiOptions = {}
+): Promise<T> {
+  const { data } = await executeRequest(endpoint, options);
   return data as T;
+}
+
+/**
+ * 2. الدالة المرافقة للجداول المرقّمة (تجلب 20 سجلاً + إجمالي العدد لدعم زر "عرض المزيد")
+ */
+export async function apiPaginatedRequest<T>(
+  endpoint: string,
+  options: ApiOptions = {}
+): Promise<PaginatedResponse<T>> {
+  const { response, data } = await executeRequest(endpoint, options);
+
+  const headerTotal = response.headers.get('X-Total-Count');
+  const paginatedObj =
+    data && typeof data === 'object' && !Array.isArray(data)
+      ? (data as { results?: T[]; count?: number })
+      : null;
+
+  const items: T[] = Array.isArray(data)
+    ? (data as T[])
+    : Array.isArray(paginatedObj?.results)
+    ? paginatedObj.results
+    : [];
+
+  const totalCount = headerTotal
+    ? Number(headerTotal)
+    : typeof paginatedObj?.count === 'number'
+    ? paginatedObj.count
+    : items.length;
+
+  return { items, totalCount };
 }
