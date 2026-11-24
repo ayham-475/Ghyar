@@ -31,7 +31,7 @@ export interface LoggedInBuyerUser {
   phone: string;
   email?: string | null;
   user_Role?: 'customer' | 'seller' | 'workshop' | 'admin';
-  user_role?: 'customer' | 'seller' | 'workshop' | 'admin';
+  user_role?: ' ' | 'seller' | 'workshop' | 'admin';
 }
 
 interface GarageVehicleOption {

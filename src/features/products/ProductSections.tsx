@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ChevronDown,
@@ -17,7 +17,7 @@ import {
   Store,
 } from 'lucide-react';
 import { useAuthSession } from '../../Hooks/UseContext/useAuthSession';
-import type { EnrichedInventoryItem } from '../inventory/hooks/useSellerInventory';
+import { addProductService } from '../inventory/services/invontory.services';
 
 export type ProductSortOption = 'default' | 'newest' | 'price_asc' | 'price_desc';
 
@@ -46,10 +46,12 @@ export interface ProductCardItem {
 }
 
 export interface ProductSectionsProps {
-  /** مصفوفة المنتجات المراد عرضها في هذا القسم */
-  products: ProductCardItem[];
+  /** اختياري: إذا مُرّرت تُعرض مباشرة، وإذا تُركت تُجلب تلقائياً من الخدمة/JSON */
+  products?: ProductCardItem[];
+  /** دالة فلترة اختيارية عند الجلب التلقائي */
+  filterProducts?: (item: ProductCardItem) => boolean;
   /** عنوان القسم الرئيسي */
-  title: string;
+  title?: string;
   /** وصف فرعي مختصر تحت العنوان */
   subtitle?: string;
   /** شارة صغيرة فوق أو بجانب العنوان (مثل: أسعار B2B مفعّلة) */
@@ -76,39 +78,66 @@ export interface ProductSectionsProps {
   /** حالة التحميل والرسالة عند الفراغ */
   isLoading?: boolean;
   emptyMessage?: string;
-  /** محتوى إضافي اختياري في ترويسة القسم (مثلاً فلاتر سريعة) */
+  /** محتوى إضافي اختياري في ترويسة القسم */
   headerExtra?: React.ReactNode;
   /** أحداث تفاعلية اختيارية */
   onAddToCart?: (product: ProductCardItem) => void;
   onToggleFavorite?: (product: ProductCardItem, nextFavorite: boolean) => void;
 }
 
-/** دالة مساعدة لتحويل عناصر المخزون إلى صيغة ProductCardItem بسطر واحد */
-export function mapInventoryToProductCards(
-  items: EnrichedInventoryItem[]
-): ProductCardItem[] {
-  const QUALITY_MAP: Record<string, string> = {
-    OES_Genuine: 'أصلي وكالة',
-    OEM: 'أصلي OEM',
-    Premium_Aftermarket: 'بديل ممتاز',
-    Standard_Aftermarket: 'تجاري',
-  };
+const QUALITY_MAP: Record<string, string> = {
+  OES_Genuine: 'أصلي وكالة',
+  OEM: 'أصلي OEM',
+  Premium_Aftermarket: 'بديل ممتاز',
+  Standard_Aftermarket: 'تجاري',
+};
 
-  return items.map((item) => ({
-    id: String(item.id),
-    brand: item.manufacturer || item.category || 'غيار',
-    productName: item.name,
-    mpn: item.oemNumber && item.oemNumber !== '—' ? item.oemNumber : item.sku,
-    price: item.unitPrice,
-    b2bPrice: item.b2bPrice,
-    imageUrl: item.images?.[0],
-    inStock: item.availableQty > 0,
-    availableQty: item.availableQty,
-    qualityLabel: item.qualityGrade
-      ? QUALITY_MAP[item.qualityGrade] || item.qualityGrade
-      : undefined,
-    warrantyDays: item.warrantyDays,
-  }));
+/** دالة مساعدة تحوّل كائنات المخزون (سواء المجمّعة من الـ JSON أو المسطّحة) إلى ProductCardItem */
+export function mapInventoryToProductCards(
+  items: Array<Record<string, any>>
+): ProductCardItem[] {
+  const safeList = Array.isArray(items) ? items : [];
+
+  return safeList.map((raw) => {
+    const catalog = raw?.catalog ?? {};
+    const inv = raw?.inventory ?? raw ?? {};
+    const images = Array.isArray(raw?.images) ? raw.images : [];
+    const firstImage =
+      typeof images[0] === 'string' ? images[0] : images[0]?.image_url;
+
+    const qty = Number(inv.available_qty ?? raw.availableQty ?? 0);
+    const qualityCode = inv.quality_grade ?? raw.qualityGrade;
+    const oem =
+      inv.displayed_part_number ??
+      raw.oemNumber ??
+      inv.merchant_sku ??
+      raw.sku ??
+      '—';
+
+    return {
+      id: String(raw.id ?? ''),
+      brand:
+        inv.manufacturer_name ??
+        raw.manufacturer ??
+        catalog.category_name ??
+        raw.category ??
+        'غيار',
+      productName: catalog.name_ar ?? raw.name ?? 'قطعة غيار',
+      mpn: oem && oem !== '—' ? oem : String(inv.merchant_sku ?? raw.sku ?? '—'),
+      price: Number(inv.selling_price_yer ?? raw.unitPrice ?? 0),
+      b2bPrice:
+        inv.b2b_price_yer !== null && inv.b2b_price_yer !== undefined
+          ? Number(inv.b2b_price_yer)
+          : raw.b2bPrice,
+      imageUrl: firstImage,
+      inStock: qty > 0,
+      availableQty: qty,
+      qualityLabel: qualityCode
+        ? QUALITY_MAP[qualityCode] || String(qualityCode)
+        : undefined,
+      warrantyDays: Number(inv.warranty_days ?? raw.warrantyDays ?? 0) || undefined,
+    };
+  });
 }
 
 const BADGE_TONES = {
@@ -249,7 +278,7 @@ export const ProductCard = ({
           </h3>
         </Link>
 
-        {/* رقم القطعة MPN */}
+        {/* رقم القطعة OEM */}
         <div className="flex items-center justify-start gap-1.5 mb-2.5">
           <span className="text-slate-400 text-[10.5px] font-bold">OEM:</span>
           <span
@@ -260,7 +289,7 @@ export const ProductCard = ({
           </span>
         </div>
 
-        {/* معلومات المتجر / التجهيز / الضمان إن توفرت */}
+        {/* معلومات المتجر / التجهيز / الضمان */}
         {(product.storeName || product.prepTimeText || product.warrantyDays) && (
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] font-bold text-slate-500 mb-3">
             {product.storeName && (
@@ -312,11 +341,13 @@ export const ProductCard = ({
             </div>
           )}
 
-          {isWorkshopPricing && product.availableQty !== undefined && product.inStock && (
-            <span className="text-[10px] font-extrabold text-slate-500 mt-1">
-              المتوفر بالمستودع: {product.availableQty} قطعة
-            </span>
-          )}
+          {isWorkshopPricing &&
+            product.availableQty !== undefined &&
+            product.inStock && (
+              <span className="text-[10px] font-extrabold text-slate-500 mt-1">
+                المتوفر بالمستودع: {product.availableQty} قطعة
+              </span>
+            )}
         </div>
 
         {/* أزرار الإجراء */}
@@ -365,9 +396,10 @@ export const ProductCard = ({
 // 2. المكون الرئيسي الديناميكي (ProductSections)
 // ==========================================
 export default function ProductSections({
-  products,
-  title,
-  subtitle,
+  products: externalProducts,
+  filterProducts,
+  title = 'القطع المضافة حديثاً',
+  subtitle = 'أحدث قطع الغيار الواردة من الموردين المعتمدين',
   eyebrow,
   icon,
   iconContainerClass = 'bg-blue-100/80 text-[#0057FF]',
@@ -379,43 +411,96 @@ export default function ProductSections({
   showSort = true,
   pricingMode = 'auto',
   addToCartLabel,
-  isLoading = false,
+  isLoading: externalLoading,
   emptyMessage = 'لا توجد قطع غيار معروضة في هذا القسم حالياً.',
   headerExtra,
   onAddToCart,
   onToggleFavorite,
 }: ProductSectionsProps) {
-  const { permissions } = useAuthSession();
+  const { permissions, role } = useAuthSession();
+  const [fetchedProducts, setFetchedProducts] = useState<ProductCardItem[]>([]);
+  const [internalLoading, setInternalLoading] = useState<boolean>(
+    !Array.isArray(externalProducts)
+  );
   const [sortBy, setSortBy] = useState<ProductSortOption>('default');
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-const safeProducts = Array.isArray(products) ? products : [];
+  // الجلب التلقائي من الـ JSON/الخدمة عند عدم تمرير مصفوفة products من الخارج
+  useEffect(() => {
+    if (Array.isArray(externalProducts)) {
+      setInternalLoading(false);
+      return;
+    }
 
-const isWorkshopPricing =
-  pricingMode === 'b2b' ||
-  (pricingMode === 'auto' &&
-    Boolean(permissions?.canSeeB2BPrices ?? role === 'workshop'));
+    let isMounted = true;
 
-const sortedProducts = useMemo<ProductCardItem[]>(() => {
-  const list = Array.isArray(safeProducts) ? safeProducts : [];
-  if (list.length === 0) return [];
+    async function fetchProductsFromJson() {
+      try {
+        setInternalLoading(true);
+        const response = await addProductService.GetInvontries();
+        const rawArray = Array.isArray(response)
+          ? response
+          : Array.isArray((response as { data?: any[] })?.data)
+          ? (response as { data: any[] }).data
+          : [];
 
-  const getEffectivePrice = (p: ProductCardItem) =>
-    isWorkshopPricing && typeof p.b2bPrice === 'number' && p.b2bPrice > 0
-      ? p.b2bPrice
-      : Number(p.price ?? 0);
+        const mapped = mapInventoryToProductCards(rawArray);
+        const filtered = filterProducts ? mapped.filter(filterProducts) : mapped;
 
-  if (sortBy === 'price_asc') {
-    return [...list].sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
-  }
-  if (sortBy === 'price_desc') {
-    return [...list].sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
-  }
-  if (sortBy === 'newest') {
-    return [...list].reverse();
-  }
-  return list;
-}, [safeProducts, sortBy, isWorkshopPricing]);
+        if (isMounted) {
+          setFetchedProducts(filtered);
+        }
+      } catch (error) {
+        console.error('تعذر جلب المنتجات للقسم:', error);
+        if (isMounted) setFetchedProducts([]);
+      } finally {
+        if (isMounted) setInternalLoading(false);
+      }
+    }
+
+    fetchProductsFromJson();
+    return () => {
+      isMounted = false;
+    };
+  }, [externalProducts, filterProducts]);
+
+  const activeProducts = Array.isArray(externalProducts)
+    ? externalProducts
+    : fetchedProducts;
+
+  const isLoading =
+    externalLoading !== undefined ? externalLoading : internalLoading;
+
+  const isWorkshopPricing =
+    pricingMode === 'b2b' ||
+    (pricingMode === 'auto' &&
+      Boolean(permissions?.canSeeB2BPrices ?? role === 'workshop'));
+
+  const sortedProducts = useMemo<ProductCardItem[]>(() => {
+    const list = Array.isArray(activeProducts) ? activeProducts : [];
+    if (list.length === 0) return [];
+
+    const getEffectivePrice = (p: ProductCardItem) =>
+      isWorkshopPricing && typeof p.b2bPrice === 'number' && p.b2bPrice > 0
+        ? p.b2bPrice
+        : Number(p.price ?? 0);
+
+    if (sortBy === 'price_asc') {
+      return [...list].sort(
+        (a, b) => getEffectivePrice(a) - getEffectivePrice(b)
+      );
+    }
+    if (sortBy === 'price_desc') {
+      return [...list].sort(
+        (a, b) => getEffectivePrice(b) - getEffectivePrice(a)
+      );
+    }
+    if (sortBy === 'newest') {
+      return [...list].reverse();
+    }
+    return list;
+  }, [activeProducts, sortBy, isWorkshopPricing]);
+
   const handleScroll = (direction: 'left' | 'right') => {
     if (!scrollRef.current) return;
     scrollRef.current.scrollBy({
@@ -456,7 +541,7 @@ const sortedProducts = useMemo<ProductCardItem[]>(() => {
           <div className="flex flex-wrap items-center justify-between md:justify-end gap-2.5">
             {headerExtra}
 
-            {showSort && (sortedProducts?.length ?? 0) > 1 && (
+            {showSort && sortedProducts.length > 1 && (
               <div className="relative bg-white border border-slate-200 rounded-xl px-3.5 py-2 flex items-center shadow-2xs">
                 <span className="text-slate-400 text-[11.5px] font-bold ml-1.5">
                   ترتيب حسب:
@@ -479,7 +564,7 @@ const sortedProducts = useMemo<ProductCardItem[]>(() => {
               </div>
             )}
 
-            {!isGrid && (sortedProducts?.length ?? 0) > 3 && (
+            {!isGrid && sortedProducts.length > 3 && (
               <div className="hidden md:flex items-center gap-1.5">
                 <button
                   type="button"
@@ -539,7 +624,7 @@ const sortedProducts = useMemo<ProductCardItem[]>(() => {
               </div>
             ))}
           </div>
-        ) : (sortedProducts?.length ?? 0) > 1? (
+        ) : sortedProducts.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-slate-500 text-sm font-bold">
             {emptyMessage}
           </div>
@@ -552,18 +637,18 @@ const sortedProducts = useMemo<ProductCardItem[]>(() => {
                 : 'flex overflow-x-auto gap-3.5 sm:gap-5 pb-4 pt-1 scroll-smooth snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]'
             }
           >
-           {(sortedProducts ?? []).map((product) => (
-  <ProductCard
-    key={product.id}
-    product={product}
-    isWorkshopPricing={isWorkshopPricing}
-    productBasePath={productBasePath}
-    addToCartLabel={addToCartLabel}
-    isGrid={isGrid}
-    onAddToCart={onAddToCart}
-    onToggleFavorite={onToggleFavorite}
-  />
-))}
+            {sortedProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                isWorkshopPricing={isWorkshopPricing}
+                productBasePath={productBasePath}
+                addToCartLabel={addToCartLabel}
+                isGrid={isGrid}
+                onAddToCart={onAddToCart}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
           </div>
         )}
       </div>

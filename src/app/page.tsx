@@ -9,7 +9,7 @@ import TopStoresSection from "../features/products/TopStoresSection";
 import PromotionalOffers from "../features/products/PromotionalOffers";
 import AboutSection from "../features/products/AboutSection";
 import ContactSection from "../features/products/ContactSection";
-
+import { WORKSHOP_SUPPLIERS_MOCK } from "../features/products/mockStores";
 // import { Footer } from "../Components/layout/Footer";
 import StorefrontHeader from "../Components/shared/StorefrontHeader"
 export default async function Home() {
@@ -22,7 +22,7 @@ export default async function Home() {
          <div id="categories"><MainCategoriesSection /></div>
          <div id="products" ><ProductSections   /></div>
          <div id="top-requested"><TopRequestedProducts /></div>
-         <div id="stores"><TopStoresSection /></div>
+         <div id="stores"><TopStoresSection stores={WORKSHOP_SUPPLIERS_MOCK}/></div>
          <div id="brands"><CarBrandsSection /></div>
          <div id="offers"><PromotionalOffers /></div>
          <div id="about"><AboutSection /></div>

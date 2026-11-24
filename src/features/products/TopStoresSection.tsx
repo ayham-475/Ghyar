@@ -39,8 +39,8 @@ export interface StoreCardItem {
 }
 
 export interface TopStoresSectionProps {
-  /** قائمة المتاجر المراد عرضها */
-  stores: StoreCardItem[];
+  /** قائمة المتاجر المراد عرضها (اختياري) */
+  stores?: StoreCardItem[];
   /** نمط الجمهور: auto يقرأ صلاحية المستخدم تلقائياً */
   audience?: 'auto' | 'customer' | 'workshop';
   /** تخصيص الترويسة */
@@ -58,7 +58,7 @@ export interface TopStoresSectionProps {
 }
 
 export default function TopStoresSection({
-  stores,
+  stores = [],
   audience = 'auto',
   eyebrow,
   title,
@@ -73,6 +73,8 @@ export default function TopStoresSection({
 }: TopStoresSectionProps) {
   const { role } = useAuthSession();
   const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const safeStores = Array.isArray(stores) ? stores : [];
 
   const isWorkshopMode =
     audience === 'workshop' || (audience === 'auto' && role === 'workshop');
@@ -147,7 +149,7 @@ export default function TopStoresSection({
           </div>
 
           <div className="flex items-center gap-2 self-stretch sm:self-auto justify-between sm:justify-end">
-            {!isGrid &&( stores?.length ?? 2) && (
+            {!isGrid && safeStores.length > 2 && (
               <div className="hidden md:flex items-center gap-1.5 ml-1">
                 <button
                   type="button"
@@ -206,7 +208,7 @@ export default function TopStoresSection({
               </div>
             ))}
           </div>
-        ) :( stores?.length ?? 2)? (
+        ) : safeStores.length === 0 ? (
           <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-10 text-center text-slate-500 text-sm font-bold">
             {emptyMessage}
           </div>
@@ -219,7 +221,7 @@ export default function TopStoresSection({
                 : 'flex overflow-x-auto gap-4 sm:gap-6 pb-4 sm:pb-6 snap-x snap-mandatory scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
             }
           >
-            {stores.map((store) => (
+            {safeStores.map((store) => (
               <StoreCard
                 key={store.id}
                 store={store}

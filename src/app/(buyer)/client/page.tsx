@@ -9,38 +9,43 @@ import ProductSections, {
 import TopStoresSection from '../../../features/products/TopStoresSection';
 import { useSellerInventory } from '../../../features/inventory/hooks/useSellerInventory';
 import { CLIENT_STORES_MOCK } from '../../../features/products/mockStores';
+import StorefrontHeader from '../../../Components/shared/StorefrontHeader';
+import { QuickMaintenanceCategories } from '../../../features/buyer/buyer-home/client/QuickMaintenanceCategories';
+import { ServiceKitsSection } from '../../../features/buyer/buyer-home/client/ServiceKitsSection';
+import CarBrandsSection from '../../../features/products/CarBrandsSection';
 export default function ClientHomePage() {
   const { items, isLoading } = useSellerInventory();
   const productCards = mapInventoryToProductCards(items);
 
   return (
     <>
+    <StorefrontHeader />
+    
+
       {/* 1. يكتشف تلقائياً أن المستخدم customer */}
       <HeroSearchSection />
-
+       <QuickMaintenanceCategories />
       {/* 2. القسم الأول: قطع مضافة حديثاً */}
-      <ProductSections
-        title="القطع المضافة حديثاً"
-        subtitle="أحدث قطع الغيار الواردة من الموردين المعتمدين"
-        products={productCards}
-        isLoading={isLoading}
-        viewAllHref="/search?sort=newest"
-      />
-
+    <ProductSections
+           title="قطع الصيانة الأكثر طلباً"
+             subtitle="فحمات وفلاتر وبواجي بضمان التوافق والاسترجاع"
+             eyebrow="مختارة لك"
+            icon={<Flame size={20} />}
+             iconContainerClass="bg-amber-100 text-amber-600"
+            products={productCards}
+            isLoading={isLoading}
+            pricingMode="b2b"
+            viewAllHref="/search?mode=b2b"
+            viewAllLabel="كتالوج الجملة الكامل"
+          />
       {/* 3. نفس المكون تماماً بقسم ثانٍ: الأكثر طلباً لسيارتك */}
-      <ProductSections
-        title="قطع الصيانة الأكثر طلباً"
-        subtitle="فحمات وفلاتر وبواجي بضمان التوافق والاسترجاع"
-        eyebrow="مختارة لك"
-        icon={<Flame size={20} />}
-        iconContainerClass="bg-amber-100 text-amber-600"
-        sectionBgClass="bg-white"
-        products={productCards.slice(0, 6)}
-        isLoading={isLoading}
-      />
+    
 
       {/* 4. المتاجر المعتمدة للأفراد */}
-      <TopStoresSection stores={CLIENT_STORES_MOCK} />
+      <TopStoresSection  audience="workshop" stores={CLIENT_STORES_MOCK} />
+
+      <ServiceKitsSection />
+      <CarBrandsSection />
     </>
   );
 }

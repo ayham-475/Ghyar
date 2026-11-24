@@ -9,7 +9,11 @@ import ProductSections, {
 import TopStoresSection from '../../../features/products/TopStoresSection';
 import { useSellerInventory } from '../../../features/inventory/hooks/useSellerInventory';
 import { WORKSHOP_SUPPLIERS_MOCK } from '../../../features/products/mockStores';
-
+import StorefrontHeader from '../../../Components/shared/StorefrontHeader';
+import CarBrandsSection from '../../../features/products/CarBrandsSection';
+import { WorkshopBulkQuoteBox } from '../../../features/buyer/buyer-home/worshops/WorkshopBulkQuoteBox';
+import { LiveIncomingQuotesTable } from '../../../features/buyer/buyer-home/worshops/LiveIncomingQuotesTable';
+import { FrequentWorkshopReorders } from '../../../features/buyer/buyer-home/worshops/FrequentWorkshopReorders';
 export default function WorkshopsHomePage() {
   const { items, isLoading } = useSellerInventory();
   const b2bCards = mapInventoryToProductCards(items);
@@ -17,7 +21,11 @@ export default function WorkshopsHomePage() {
   return (
     <>
       {/* 1. يكتشف تلقائياً أن المستخدم workshop */}
+      <StorefrontHeader />
+      
       <HeroSearchSection />
+      <WorkshopBulkQuoteBox />
+      <LiveIncomingQuotesTable />
 
       {/* 2. يعرض أسعار الجملة B2B ومقدار التوفير تلقائياً */}
       <ProductSections
@@ -38,6 +46,9 @@ export default function WorkshopsHomePage() {
         stores={WORKSHOP_SUPPLIERS_MOCK}
         audience="workshop"
       />
+     <CarBrandsSection />
+     <FrequentWorkshopReorders /> 
+
     </>
   );
 }
