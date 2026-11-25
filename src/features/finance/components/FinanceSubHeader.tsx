@@ -9,8 +9,10 @@ interface FinanceSubHeaderProps {
   onTabChange: (tab: FinanceTabType) => void;
   payoutsCount: number;
   receiptsCount: number;
+  ledgerCount: number;
   availableBalanceYer: number;
   onOpenNewPayoutModal: () => void;
+  onExportStatement?: () => void;
 }
 
 export const FinanceSubHeader = ({
@@ -18,15 +20,16 @@ export const FinanceSubHeader = ({
   onTabChange,
   payoutsCount,
   receiptsCount,
+  ledgerCount,
   availableBalanceYer,
   onOpenNewPayoutModal,
+  onExportStatement,
 }: FinanceSubHeaderProps) => {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4" dir="rtl">
-      
       {/* التبويبات الكبسولية (يمين) */}
       <div className="bg-[#EAEFF5] p-1.5 rounded-xl flex flex-wrap items-center gap-1 border border-slate-200/70">
-       <button
+        <button
           type="button"
           onClick={() => onTabChange('wallet')}
           className={`px-4 py-2 rounded-lg text-[12.5px] font-black transition-all cursor-pointer ${
@@ -37,7 +40,7 @@ export const FinanceSubHeader = ({
         >
           المحفظة السريعة
         </button>
-        
+
         <button
           type="button"
           onClick={() => onTabChange('payouts')}
@@ -47,9 +50,8 @@ export const FinanceSubHeader = ({
               : 'text-slate-600 hover:text-[#0F172A]'
           }`}
         >
-          طلبات سحب الأرباح ({payoutsCount})
+          طلبات سحب الأرباح ({Number(payoutsCount ?? 0)})
         </button>
-
 
         <button
           type="button"
@@ -60,7 +62,7 @@ export const FinanceSubHeader = ({
               : 'text-slate-600 hover:text-[#0F172A]'
           }`}
         >
-          إيصالات سداد العملاء ({receiptsCount})
+          تسويات الطلبات والضمان ({Number(receiptsCount ?? 0)})
         </button>
 
         <button
@@ -72,9 +74,8 @@ export const FinanceSubHeader = ({
               : 'text-slate-600 hover:text-[#0F172A]'
           }`}
         >
-          سجل المعاملات المالية (148)
+          سجل المعاملات المالية ({Number(ledgerCount ?? 0)})
         </button>
-       
       </div>
 
       {/* الأزرار الديناميكية (يسار) */}
@@ -83,7 +84,9 @@ export const FinanceSubHeader = ({
           <>
             <div className="px-4 py-2.5 bg-[#F0FDF4] border border-emerald-300 rounded-xl text-[12.5px] font-black text-[#059669] shadow-2xs">
               <span>الرصيد المتاح للسحب: </span>
-              <span dir="ltr">{availableBalanceYer.toLocaleString()} YER</span>
+              <span dir="ltr">
+                {Number(availableBalanceYer ?? 0).toLocaleString()} YER
+              </span>
             </div>
             <button
               type="button"
@@ -96,7 +99,6 @@ export const FinanceSubHeader = ({
           </>
         ) : (
           <>
-           {/* زر طلب سحب أرباح سريع */}
             <button
               type="button"
               onClick={onOpenNewPayoutModal}
@@ -105,7 +107,7 @@ export const FinanceSubHeader = ({
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>سحب أرباح</span>
             </button>
-            {/* الزر الأبيض (طباعة ملخص القيود) بعد إصلاح الأيقونة المتداخلة في التصميم */}
+
             <button
               type="button"
               onClick={() => window.print()}
@@ -115,21 +117,17 @@ export const FinanceSubHeader = ({
               <span>طباعة ملخص القيود</span>
             </button>
 
-            {/* الزر الأزرق (تصدير كشف الحساب) */}
             <button
               type="button"
-              onClick={() => alert('جاري تصدير كشف الحساب المحاسبي بصيغة Excel / PDF...')}
+              onClick={onExportStatement}
               className="flex items-center gap-2 px-5 py-2.5 bg-[#0057FF] hover:bg-blue-700 text-white rounded-xl text-[12.5px] font-black transition-colors shadow-sm shadow-blue-500/20 cursor-pointer"
             >
               <Download className="w-4 h-4 stroke-[2.5]" />
               <span>تصدير كشف الحساب</span>
             </button>
-
-           
           </>
         )}
       </div>
-
     </div>
   );
-};  
+};

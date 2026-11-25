@@ -1,101 +1,155 @@
 'use client';
 
-import React, { useState } from 'react';
-import { X, Check, CheckCircle2 } from 'lucide-react';
-import {
-  PayoutGatewayOption,
-  PayoutMethodId,
-  PayoutRequest,
-} from '../types';
+import React, { useState, useEffect } from 'react';
+import { X, Check, CheckCircle2, Loader2, Info } from 'lucide-react';
+import { CreatePayoutPayload, PayoutMethodOption } from '../types';
+
+const DEFAULT_PAYOUT_METHODS: PayoutMethodOption[] = [
+  {
+    id: 'kuraimi',
+    name: 'بنك الكريمي',
+    fullName: 'بنك الكريمي للتمويل الأصغر الإسلامي',
+    accountLabel: 'رقم حساب الكريمي / المميز',
+    placeholder: 'أدخل رقم حسابك في الكريمي',
+    feeYer: 1000,
+  },
+  {
+    id: 'jawali',
+    name: 'محفظة جوالي',
+    fullName: 'محفظة جوالي (Jawali)',
+    accountLabel: 'رقم هاتف محفظة جوالي',
+    placeholder: '77XXXXXXX',
+    feeYer: 500,
+  },
+  {
+    id: 'onecash',
+    name: 'ون كاش (OneCash)',
+    fullName: 'محفظة ون كاش للنقود الإلكترونية',
+    accountLabel: 'رقم هاتف محفظة ون كاش',
+    placeholder: '77XXXXXXX',
+    feeYer: 1500,
+  },
+  {
+    id: 'floosak',
+    name: 'محفظة فلوسك',
+    fullName: 'محفظة فلوسك (Floosak)',
+    accountLabel: 'رقم هاتف محفظة فلوسك',
+    placeholder: '77XXXXXXX',
+    feeYer: 500,
+  },
+];
+
+const MIN_PAYOUT_YER = 10000;
 
 interface CreatePayoutModalProps {
   isOpen: boolean;
   onClose: () => void;
+  walletId: number | string;
   availableBalanceYer: number;
-  heldBalanceYer: number;
-  gateways: PayoutGatewayOption[];
-  onSubmitPayout: (newPayout: PayoutRequest) => void;
+  escrowBalanceYer: number;
+  defaultBeneficiaryName?: string;
+  methods?: PayoutMethodOption[];
+  onSubmitPayout: (payload: CreatePayoutPayload) => Promise<void> | void;
 }
 
 export const CreatePayoutModal = ({
   isOpen,
   onClose,
+  walletId,
   availableBalanceYer,
-  heldBalanceYer,
-  gateways,
+  escrowBalanceYer,
+  defaultBeneficiaryName = '',
+  methods = DEFAULT_PAYOUT_METHODS,
   onSubmitPayout,
 }: CreatePayoutModalProps) => {
   const [selectedMethodId, setSelectedMethodId] =
-    useState<PayoutMethodId>('kuraimi');
-  const [requestedAmount, setRequestedAmount] = useState<number>(500000);
-  const [accountNumber, setAccountNumber] = useState<string>('300148921');
-  const [accountDetails, setAccountDetails] = useState<string>(
-    'أحمد محمد العريفي - فرع الزبيري'
+    useState<PayoutMethodOption['id']>('kuraimi');
+  const [requestedAmount, setRequestedAmount] = useState<number>(0);
+  const [accountNumber, setAccountNumber] = useState<string>('');
+  const [accountHolderName, setAccountHolderName] = useState<string>(
+    defaultBeneficiaryName
   );
+  const [errorMsg, setErrorMsg] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setRequestedAmount(0);
+      setAccountNumber('');
+      setAccountHolderName(defaultBeneficiaryName);
+      setErrorMsg('');
+    }
+  }, [isOpen, defaultBeneficiaryName]);
 
   if (!isOpen) return null;
 
-  const selectedGateway =
-    gateways.find((g) => g.id === selectedMethodId) || gateways[0];
-
-  const handleSelectGateway = (gateway: PayoutGatewayOption) => {
-    setSelectedMethodId(gateway.id);
-    setAccountNumber(gateway.defaultAccountNumber);
-    setAccountDetails(gateway.defaultAccountDetails);
-  };
+  const selectedMethod =
+    methods.find((m) => m.id === selectedMethodId) || methods[0];
 
   const handleQuickPercentage = (ratio: number) => {
-    const calculated = Math.floor(availableBalanceYer * ratio);
+    setErrorMsg('');
+    const calculated = Math.floor(Number(availableBalanceYer ?? 0) * ratio);
     setRequestedAmount(calculated);
   };
 
-  // الحسابات التلقائية الفورية
-  const validAmount = Math.max(
-    0,
-    Math.min(requestedAmount || 0, availableBalanceYer)
-  );
-  const transferFee = validAmount > 0 ? selectedGateway.feeYer : 0;
-  const remainingBalance = Math.max(0, availableBalanceYer - validAmount);
+  const safeAvailable = Number(availableBalanceYer ?? 0);
+  const validAmount = Math.max(0, Math.min(requestedAmount || 0, safeAvailable));
+  const transferFee = validAmount > 0 ? selectedMethod.feeYer : 0;
+  const remainingBalance = Math.max(0, safeAvailable - validAmount);
   const netTransferred = Math.max(0, validAmount - transferFee);
 
-  const handleConfirm = (e: React.FormEvent) => {
+  const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (validAmount <= transferFee) {
-      alert('يرجى إدخال مبلغ سحب صالح أكبر من رسوم التحويل.');
+    setErrorMsg('');
+
+    if (validAmount < MIN_PAYOUT_YER) {
+      setErrorMsg(
+        `الحد الأدنى لطلب السحب هو ${MIN_PAYOUT_YER.toLocaleString()} ريال يمني.`
+      );
       return;
     }
 
-    const newRequest: PayoutRequest = {
-      id: `#PAY-${Math.floor(406 + Math.random() * 90)}`,
-      methodId: selectedGateway.id,
-      methodName: selectedGateway.name,
-      fullMethodName: selectedGateway.fullName,
-      accountNumber,
-      beneficiaryName: accountDetails,
-      dateShort: '16/05/2024',
-      createdAt: '2024-05-16 10:30 AM',
-      requestedAmountYer: validAmount,
-      transferFeeYer: transferFee,
-      netTransferredYer: netTransferred,
-      status: 'قيد المراجعة',
-      beneficiaryStoreName: 'مركز العريفي لقطع الغيار',
-      adminNotes:
-        'تم استلام طلب السحب بنجاح وهو قيد المراجعة من الإدارة المالية.',
+    if (validAmount <= transferFee) {
+      setErrorMsg('مبلغ السحب يجب أن يكون أكبر من رسوم التحويل.');
+      return;
+    }
+
+    if (!accountNumber.trim() || !accountHolderName.trim()) {
+      setErrorMsg('يرجى إدخال رقم الحساب واسم المستفيد الكامل.');
+      return;
+    }
+
+    const payload: CreatePayoutPayload = {
+      wallet_id: walletId,
+      requested_amount_yer: validAmount,
+      bank_transfer_fee_yer: transferFee,
+      net_transferred_yer: netTransferred,
+      payout_method: selectedMethod.id,
+      account_number: accountNumber.trim(),
+      account_holder_name: accountHolderName.trim(),
+      status: 'pending',
     };
 
-    onSubmitPayout(newRequest);
-    onClose();
+    try {
+      setIsSubmitting(true);
+      await onSubmitPayout(payload);
+      onClose();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'تعذر إرسال طلب السحب، حاول مرة أخرى.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* الخلفية المعتمة جزئياً (تُظهر الواجهة الخلفية بشكل خفيف واحترافي) */}
       <div
-        onClick={onClose}
+        onClick={isSubmitting ? undefined : onClose}
         className="fixed inset-0 bg-[#0A1128]/70 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
       />
 
-      {/* حاوية النافذة المنبثقة */}
       <form
         onSubmit={handleConfirm}
         dir="rtl"
@@ -108,12 +162,14 @@ export const CreatePayoutModal = ({
               إنشاء طلب سحب أرباح جديد
             </h2>
             <p className="text-[12px] font-bold text-slate-500 mt-1">
-              سيتم مراجعة الطلب وتحويل المبلغ إلى حسابك البنكي أو محفظتك الإلكترونية المعتمدة
+              يتم مراجعة الطلب وتحويل الصافي لحسابك خلال يومي عمل (الحد الأدنى للسحب{' '}
+              {MIN_PAYOUT_YER.toLocaleString()} YER)
             </p>
           </div>
 
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={onClose}
             className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
@@ -121,18 +177,18 @@ export const CreatePayoutModal = ({
           </button>
         </div>
 
-        {/* 2. البانر الكحلي للأرصدة */}
+        {/* 2. البانر الكحلي للأرصدة الحقيقية من vendor_wallets */}
         <div className="bg-gradient-to-l from-[#071326] via-[#0B213F] to-[#071326] rounded-2xl p-4 text-white grid grid-cols-1 sm:grid-cols-12 items-center gap-4 shadow-sm">
           <div className="sm:col-span-7 text-right sm:border-l sm:border-slate-700/80 sm:pl-4">
             <p className="text-[11.5px] font-bold text-sky-300 mb-1">
-              الرصيد المتاح للسحب الفوري (<span dir="ltr">balance_yer</span>):
+              الرصيد المتاح للسحب الفوري (<span dir="ltr">available_balance_yer</span>):
             </p>
             <div className="flex items-baseline gap-2">
               <span
                 className="text-[26px] font-black text-white leading-none"
                 dir="ltr"
               >
-                {availableBalanceYer.toLocaleString()}
+                {safeAvailable.toLocaleString()}
               </span>
               <span className="text-[12.5px] font-black text-[#FBBF24]">
                 ريال يمني
@@ -142,18 +198,22 @@ export const CreatePayoutModal = ({
 
           <div className="sm:col-span-5 text-right pr-2">
             <p className="text-[11px] font-bold text-slate-300 mb-1">
-              الرصيد المعلق بالضمان (<span dir="ltr">held_balance</span>):
+              الرصيد المعلق بالضمان (<span dir="ltr">escrow_balance_yer</span>):
             </p>
-            <p
-              className="text-[17px] font-black text-[#FBBF24]"
-              dir="ltr"
-            >
-              {heldBalanceYer.toLocaleString()} YER
+            <p className="text-[17px] font-black text-[#FBBF24]" dir="ltr">
+              {Number(escrowBalanceYer ?? 0).toLocaleString()} YER
             </p>
           </div>
         </div>
 
-        {/* 3. اختيار بوابة وطريقة السحب */}
+        {errorMsg && (
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[12px] font-black flex items-center gap-2">
+            <Info className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {/* 3. اختيار بوابة السحب (payout_method) */}
         <div>
           <label className="block text-[12.5px] font-black text-[#0F172A] mb-2.5">
             1. اختر بوابة وطريقة السحب (<span dir="ltr">payout_method</span>){' '}
@@ -161,13 +221,16 @@ export const CreatePayoutModal = ({
           </label>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {gateways.map((gw) => {
+            {methods.map((gw) => {
               const isSelected = gw.id === selectedMethodId;
               return (
                 <button
                   key={gw.id}
                   type="button"
-                  onClick={() => handleSelectGateway(gw)}
+                  onClick={() => {
+                    setSelectedMethodId(gw.id);
+                    setErrorMsg('');
+                  }}
                   className={`relative p-3 rounded-xl border text-right transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
                       ? 'bg-[#EFF6FF]/90 border-2 border-[#0057FF] shadow-2xs'
@@ -199,7 +262,7 @@ export const CreatePayoutModal = ({
           </div>
         </div>
 
-        {/* 4. المبلغ المطلوب سحبه */}
+        {/* 4. المبلغ المطلوب سحبه (requested_amount_yer) */}
         <div>
           <label className="block text-[12.5px] font-black text-[#0F172A] mb-2">
             2. المبلغ المطلوب سحبه (<span dir="ltr">requested_amount_yer</span>){' '}
@@ -207,13 +270,16 @@ export const CreatePayoutModal = ({
           </label>
 
           <div className="border-2 border-[#0057FF] rounded-xl px-3.5 py-2 bg-white flex flex-wrap items-center justify-between gap-2">
-            {/* حقل إدخال المبلغ (يمين) */}
             <div className="flex items-center gap-2 flex-1 min-w-[180px]">
               <input
                 type="number"
                 value={requestedAmount || ''}
-                onChange={(e) => setRequestedAmount(Number(e.target.value))}
-                max={availableBalanceYer}
+                onChange={(e) => {
+                  setErrorMsg('');
+                  setRequestedAmount(Number(e.target.value));
+                }}
+                placeholder="0"
+                max={safeAvailable}
                 min={0}
                 className="w-[150px] text-[20px] font-black text-[#0F172A] outline-none bg-transparent"
                 dir="ltr"
@@ -223,7 +289,6 @@ export const CreatePayoutModal = ({
               </span>
             </div>
 
-            {/* أزرار النسب السريعة (يسار) */}
             <div className="flex items-center gap-1.5" dir="ltr">
               <button
                 type="button"
@@ -250,23 +315,24 @@ export const CreatePayoutModal = ({
           </div>
         </div>
 
-        {/* 5. بيانات الحساب البنكي المستفيد */}
+        {/* 5. بيانات الحساب المستفيد (account_number & account_holder_name) */}
         <div>
           <label className="block text-[12.5px] font-black text-[#0F172A] mb-2">
-            3. بيانات الحساب البنكي المستفيد (
-            <span dir="ltr">account_number &amp; account_details</span>){' '}
+            3. بيانات الحساب المستفيد (
+            <span dir="ltr">account_number &amp; account_holder_name</span>){' '}
             <span className="text-red-500">*</span>
           </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2">
               <span className="block text-[10px] font-bold text-slate-500 mb-0.5">
-                {selectedGateway.accountLabel}
+                {selectedMethod.accountLabel}
               </span>
               <input
                 type="text"
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value)}
+                placeholder={selectedMethod.placeholder}
                 className="w-full text-[13px] font-black text-[#0F172A] bg-transparent outline-none"
                 dir="ltr"
                 required
@@ -275,12 +341,13 @@ export const CreatePayoutModal = ({
 
             <div className="bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2">
               <span className="block text-[10px] font-bold text-slate-500 mb-0.5">
-                اسم المستفيد المطابق للهوية (<span dir="ltr">account_details</span>)
+                اسم المستفيد (<span dir="ltr">account_holder_name</span>)
               </span>
               <input
                 type="text"
-                value={accountDetails}
-                onChange={(e) => setAccountDetails(e.target.value)}
+                value={accountHolderName}
+                onChange={(e) => setAccountHolderName(e.target.value)}
+                placeholder="الاسم الرباعي أو اسم المنشأة"
                 className="w-full text-[12.5px] font-black text-[#0F172A] bg-transparent outline-none"
                 required
               />
@@ -288,7 +355,7 @@ export const CreatePayoutModal = ({
           </div>
         </div>
 
-        {/* 6. ملخص العملية والحاسبة التلقائية للصافي */}
+        {/* 6. ملخص العملية والحاسبة التلقائية */}
         <div className="bg-[#F8FAFC] border border-slate-200/90 rounded-2xl p-4 space-y-2.5">
           <h3 className="text-[13px] font-black text-[#0F172A] border-b border-slate-200/70 pb-2">
             ملخص العملية والحاسبة التلقائية للصافي
@@ -309,8 +376,8 @@ export const CreatePayoutModal = ({
 
           <div className="flex items-center justify-between text-[12px]">
             <span className="font-bold text-slate-600">
-              رسوم التحويل عبر {selectedGateway.name} (
-              <span dir="ltr">transfer_fee_yer</span>):
+              رسوم التحويل عبر {selectedMethod.name} (
+              <span dir="ltr">bank_transfer_fee_yer</span>):
             </span>
             <span className="font-black text-[#DC2626]" dir="ltr">
               -{' '}
@@ -324,8 +391,7 @@ export const CreatePayoutModal = ({
 
           <div className="flex items-center justify-between text-[12px]">
             <span className="font-bold text-slate-600">
-              الرصيد المتبقي في محفظتك بعد السحب (
-              <span dir="ltr">balance_after_trx</span>):
+              الرصيد المتبقي في محفظتك بعد السحب:
             </span>
             <span className="font-black text-[#0057FF]" dir="ltr">
               {remainingBalance.toLocaleString('en-US', {
@@ -339,8 +405,7 @@ export const CreatePayoutModal = ({
           <div className="border-t border-dashed border-slate-300 pt-2.5">
             <div className="bg-[#E6F9F1] border border-emerald-300/80 rounded-xl py-2.5 px-4 flex items-center justify-between">
               <span className="text-[12.5px] font-black text-[#047857]">
-                صافي المبلغ الذي سيُودع في حسابك (
-                <span dir="ltr">net_transferred_yer</span>):
+                صافي المبلغ المحول لحسابك (<span dir="ltr">net_transferred_yer</span>):
               </span>
               <span className="text-[17px] font-black text-[#059669]" dir="ltr">
                 {netTransferred.toLocaleString('en-US', {
@@ -357,14 +422,20 @@ export const CreatePayoutModal = ({
         <div className="flex items-center gap-3 pt-1">
           <button
             type="submit"
-            className="flex-[2.4] py-3.5 bg-[#059669] hover:bg-[#047857] text-white rounded-xl text-[14px] font-black transition-colors shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer"
+            disabled={isSubmitting}
+            className="flex-[2.4] py-3.5 bg-[#059669] hover:bg-[#047857] disabled:opacity-60 text-white rounded-xl text-[14px] font-black transition-colors shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Check className="w-4 h-4 stroke-[3]" />
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Check className="w-4 h-4 stroke-[3]" />
+            )}
             <span>تأكيد وإرسال طلب سحب الأرباح</span>
           </button>
 
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={onClose}
             className="flex-1 py-3.5 bg-[#F1F5F9] hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-[14px] font-black transition-colors cursor-pointer"
           >

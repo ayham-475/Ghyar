@@ -144,17 +144,30 @@ export async function apiPaginatedRequest<T>(
   const headerTotal = response.headers.get('X-Total-Count');
   const paginatedObj =
     data && typeof data === 'object' && !Array.isArray(data)
-      ? (data as { results?: T[]; count?: number })
+      ? (data as {
+          results?: T[];
+          count?: number;
+          data?: T[];
+          items?: number | T[];
+        })
       : null;
 
+  // استخراج المصفوفة بمرونة: مصفوفة مباشرة أو json-server v1 (data) أو Django (results)
   const items: T[] = Array.isArray(data)
     ? (data as T[])
+    : Array.isArray(paginatedObj?.data)
+    ? paginatedObj.data
     : Array.isArray(paginatedObj?.results)
     ? paginatedObj.results
+    : Array.isArray(paginatedObj?.items)
+    ? paginatedObj.items
     : [];
 
+  // استخراج إجمالي السجلات: ترويسة X-Total-Count أو items (في json-server v1) أو count (في Django)
   const totalCount = headerTotal
     ? Number(headerTotal)
+    : typeof paginatedObj?.items === 'number'
+    ? paginatedObj.items
     : typeof paginatedObj?.count === 'number'
     ? paginatedObj.count
     : items.length;

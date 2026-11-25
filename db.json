@@ -1805,21 +1805,21 @@
     }
   ],
   "vendor_wallets": [
-    {
-      "id": 1,
-      "store_id": 101,
-      "available_balance_yer": 1500000.00,
-      "escrow_balance_yer": 420000.00,
-      "locked_for_payout_yer": 350000.00,
-      "total_earned_yer": 2350000.00,
-      "status": "active",
-      "created_at": "2026-01-10T08:00:00Z",
-      "updated_at": "2026-11-24T10:45:00Z"
-    },
+{
+    "id": 1,
+    "store_id": "6c33",
+    "available_balance_yer": 15000.00,
+    "escrow_balance_yer": 4200.00,
+    "locked_for_payout_yer": 350000.00,
+    "total_earned_yer": 2350000.00,
+    "status": "active",
+    "created_at": "2026-01-10T08:00:00Z",
+    "updated_at": "2026-11-24T10:45:00Z"
+  },
     {
       "id": 2,
-      "store_id": 204,
-      "available_balance_yer": 640000.00,
+      "store_id": "3e5b",
+      "available_balance_yer": 64000.00,
       "escrow_balance_yer": 185000.00,
       "locked_for_payout_yer": 0.00,
       "total_earned_yer": 1290000.00,
@@ -1829,7 +1829,7 @@
     },
     {
       "id": 3,
-      "store_id": 309,
+      "store_id": "3eb2",
       "available_balance_yer": 410000.00,
       "escrow_balance_yer": 95000.00,
       "locked_for_payout_yer": 300000.00,
@@ -1840,7 +1840,7 @@
     },
     {
       "id": 4,
-      "store_id": 412,
+      "store_id": "6fd0",
       "available_balance_yer": 0.00,
       "escrow_balance_yer": 142500.00,
       "locked_for_payout_yer": 0.00,
@@ -1851,7 +1851,7 @@
     },
     {
       "id": 5,
-      "store_id": 515,
+      "store_id": "1",
       "available_balance_yer": 120000.00,
       "escrow_balance_yer": 85000.00,
       "locked_for_payout_yer": 0.00,
@@ -1901,7 +1901,7 @@
     },
     {
       "id": 9003,
-      "trx_number": "TRX-2026-9003",
+      "trx_number": "TRX-2026-9w03",
       "wallet_id": 1,
       "balance_bucket": "available",
       "transaction_type": "escrow_release",
