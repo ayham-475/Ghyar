@@ -3,7 +3,6 @@
 import React from 'react';
 import { Plus, Download, Printer } from 'lucide-react';
 import { FinanceTabType } from '../types';
-
 interface FinanceSubHeaderProps {
   activeTab: FinanceTabType;
   onTabChange: (tab: FinanceTabType) => void;
@@ -14,7 +13,6 @@ interface FinanceSubHeaderProps {
   onOpenNewPayoutModal: () => void;
   onExportStatement?: () => void;
 }
-
 export const FinanceSubHeader = ({
   activeTab,
   onTabChange,

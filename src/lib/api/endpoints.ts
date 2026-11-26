@@ -14,5 +14,7 @@ export const API_ENDPOINTS = {
   vendorWallets: 'vendor_wallets',
   walletLedgerTransactions: 'wallet_ledger_transactions',
   payoutRequests: 'payout_requests',
-  
+  carts: '/CartsData',
+  cartItems: '/cart_items',
+  inventoryReservations: '/inventory_reservations',
 } as const;

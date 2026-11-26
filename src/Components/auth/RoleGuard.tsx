@@ -6,8 +6,8 @@ import { Loader2, ShieldAlert, Clock, LogOut } from 'lucide-react';
 import {
   AppRole,
   PermissionKey,
-} from '@/features/auth/rbac/permissions';
-import { useAuthSession } from '@/Hooks/UseContext/useAuthSession';
+} from '../../features/auth/permissions';
+import { useAuthSession } from '../../Hooks/UseContext/useAuthSession';
 
 interface RoleGuardProps {
   /** الأدوار المسموح لها بدخول هذا المسار */

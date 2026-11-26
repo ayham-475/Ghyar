@@ -26,7 +26,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get('ghyar_token')?.value;
   const role = request.cookies.get('ghyar_role')?.value;
-
+  
   const isSellerRoute = SELLER_PATHS.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
   );

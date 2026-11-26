@@ -1752,57 +1752,156 @@
       "updated_at": "2026-11-09T14:30:00+03:00"
     }
   ],
+  
   "carts": [
     {
-      "id": "1",
-      "user_id": 1,
-      "created_at": "2026-11-08T10:00:00+03:00",
-      "updated_at": "2026-11-09T09:00:00+03:00"
+      "id": 1,
+      "user_id": 101,
+      "guest_session_token": null,
+      "cart_type": "standard",
+      "status": "active",
+      "expires_at": null,
+      "created_at": "2026-11-26T14:10:00+03:00",
+      "updated_at": "2026-11-26T18:30:00+03:00"
     },
     {
-      "id": "2",
-      "user_id": 2,
-      "created_at": "2026-11-08T10:05:00+03:00",
-      "updated_at": "2026-11-09T10:00:00+03:00"
+      "id": 2,
+      "user_id": 205,
+      "guest_session_token": null,
+      "cart_type": "standard",
+      "status": "active",
+      "expires_at": null,
+      "created_at": "2026-11-26T15:00:00+03:00",
+      "updated_at": "2026-11-26T19:15:00+03:00"
     },
     {
-      "id": "3",
-      "user_id": 3,
-      "created_at": "2026-11-08T10:10:00+03:00",
-      "updated_at": "2026-11-09T13:00:00+03:00"
+      "id": 3,
+      "user_id": 205,
+      "guest_session_token": null,
+      "cart_type": "express_checkout",
+      "status": "active",
+      "expires_at": "2026-11-26T22:30:00+03:00",
+      "created_at": "2026-11-26T20:05:00+03:00",
+      "updated_at": "2026-11-26T20:05:00+03:00"
+    },
+    {
+      "id": 4,
+      "user_id": null,
+      "guest_session_token": "gst_9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c",
+      "cart_type": "standard",
+      "status": "active",
+      "expires_at": "2026-12-03T20:00:00+03:00",
+      "created_at": "2026-11-26T19:45:00+03:00",
+      "updated_at": "2026-11-26T20:10:00+03:00"
+    },
+    {
+      "id": 5,
+      "user_id": 102,
+      "guest_session_token": null,
+      "cart_type": "standard",
+      "status": "converted",
+      "expires_at": null,
+      "created_at": "2026-11-25T11:20:00+03:00",
+      "updated_at": "2026-11-25T12:05:00+03:00"
     }
   ],
   "cart_items": [
     {
-      "id": "1",
+      "id": 1,
       "cart_id": 1,
-      "inventory_id": 1,
-      "store_id": 1,
+      "store_id": 101,
+      "source_type": "direct_inventory",
+      "inventory_id": 4116,
+      "quote_item_id": null,
+      "vehicle_config_id": 12,
+      "selected_fitment_criteria_json": {
+        "position": "Front",
+        "brake_system": "Akebono",
+        "transmission": "Automatic"
+      },
       "quantity": 1,
-      "unit_price_yer_at_add": 28500,
-      "created_at": "2026-11-09T09:01:00+03:00",
-      "updated_at": "2026-11-09T09:01:00+03:00"
+      "added_unit_price_yer": 22000.00,
+      "is_selected": true,
+      "is_saved_for_later": false,
+      "created_at": "2026-11-26T14:12:00+03:00",
+      "updated_at": "2026-11-26T18:30:00+03:00"
     },
     {
-      "id": "2",
+      "id": 2,
+      "cart_id": 1,
+      "store_id": 101,
+      "source_type": "direct_inventory",
+      "inventory_id": 4120,
+      "quote_item_id": null,
+      "vehicle_config_id": 12,
+      "selected_fitment_criteria_json": {
+        "engine_code": "2ZR-FE",
+        "filter_type": "Cabin Carbon"
+      },
+      "quantity": 1,
+      "added_unit_price_yer": 6500.00,
+      "is_selected": false,
+      "is_saved_for_later": true,
+      "created_at": "2026-11-26T14:20:00+03:00",
+      "updated_at": "2026-11-26T18:35:00+03:00"
+    },
+    {
+      "id": 3,
       "cart_id": 2,
-      "inventory_id": 2,
-      "store_id": 2,
-      "quantity": 1,
-      "unit_price_yer_at_add": 32000,
-      "created_at": "2026-11-09T10:01:00+03:00",
-      "updated_at": "2026-11-09T10:01:00+03:00"
+      "store_id": 101,
+      "source_type": "direct_inventory",
+      "inventory_id": 4118,
+      "quote_item_id": null,
+      "vehicle_config_id": 18,
+      "selected_fitment_criteria_json": {
+        "cylinders": 4,
+        "engine_code": "2AR-FE",
+        "bay_label": "رافعة 1 - عميل: صالح الهمداني"
+      },
+      "quantity": 4,
+      "added_unit_price_yer": 14800.00,
+      "is_selected": true,
+      "is_saved_for_later": false,
+      "created_at": "2026-11-26T15:05:00+03:00",
+      "updated_at": "2026-11-26T19:15:00+03:00"
     },
     {
-      "id": "3",
+      "id": 4,
       "cart_id": 3,
-      "inventory_id": 3,
-      "store_id": 3,
+      "store_id": 204,
+      "source_type": "rfq_quote_item",
+      "inventory_id": null,
+      "quote_item_id": 901,
+      "vehicle_config_id": 25,
+      "selected_fitment_criteria_json": {
+        "vin": "MROEX8CD4N0128841",
+        "rfq_code": "RFQ-4812",
+        "bay_label": "رافعة 2 - هايلكس 2022"
+      },
       "quantity": 1,
-      "unit_price_yer_at_add": 19500,
-      "created_at": "2026-11-09T13:01:00+03:00",
-      "updated_at": "2026-11-09T13:01:00+03:00"
+      "added_unit_price_yer": 82000.00,
+      "is_selected": true,
+      "is_saved_for_later": false,
+      "created_at": "2026-11-26T20:05:00+03:00",
+      "updated_at": "2026-11-26T20:05:00+03:00"
+    },
+    {
+      "id": 5,
+      "cart_id": 4,
+      "store_id": 309,
+      "source_type": "direct_inventory",
+      "inventory_id": 4125,
+      "quote_item_id": null,
+      "vehicle_config_id": null,
+      "selected_fitment_criteria_json": null,
+      "quantity": 2,
+      "added_unit_price_yer": 5000.00,
+      "is_selected": true,
+      "is_saved_for_later": false,
+      "created_at": "2026-11-26T19:45:00+03:00",
+      "updated_at": "2026-11-26T20:10:00+03:00"
     }
+  
   ],
   "vendor_wallets": [
 {

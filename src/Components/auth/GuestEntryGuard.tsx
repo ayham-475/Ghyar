@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import { useAuthSession } from '@/Hooks/UseContext/useAuthSession';
+import { useAuthSession } from '../../Hooks/UseContext/useAuthSession';
 
 export function GuestEntryGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();

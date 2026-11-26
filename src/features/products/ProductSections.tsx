@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuthSession } from '../../Hooks/UseContext/useAuthSession';
 import { addProductService } from '../inventory/services/invontory.services';
-
+import { CartService } from '../cart/services/cart.services';
 export type ProductSortOption = 'default' | 'newest' | 'price_asc' | 'price_desc';
 
 export interface ProductCardItem {
@@ -170,6 +170,27 @@ export const ProductCard = ({
   onToggleFavorite,
 }: InternalCardProps) => {
   const [isFavorite, setIsFavorite] = useState(Boolean(product.isFavorite));
+
+const user=localStorage.getItem("current_user");
+
+  // function handlAddCart(){
+  //   const items={
+
+  // store_id:  product.storeName,
+  // source_type: 'direct_inventory',
+  // inventory_id: product.id.,
+  // quote_item_id: product.,
+  // vehicle_config_id: number | string | null;
+  // selected_fitment_criteria_json: Record<string, unknown> | null;
+  // quantity: number;
+  // added_unit_price_yer: number;
+  // is_selected: boolean;
+  // is_saved_for_later: boolean;
+  // created_at: string;
+  // updated_at: string;
+  //   }
+  //     CartService.AddCartItem();
+  // }
 
   const hasB2BDiscount =
     isWorkshopPricing &&
@@ -355,7 +376,7 @@ export const ProductCard = ({
           {product.inStock ? (
             <button
               type="button"
-              onClick={() => onAddToCart?.(product)}
+              onClick={() => handlAddCart?.(product)}
               className={`flex-1 h-[40px] rounded-xl flex items-center justify-center gap-1.5 px-3 transition-all active:scale-[0.98] cursor-pointer shadow-xs ${
                 isWorkshopPricing
                   ? 'bg-[#0A1128] hover:bg-[#0057FF] text-[#FDE047] hover:text-white'

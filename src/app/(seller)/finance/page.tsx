@@ -199,7 +199,6 @@ export default function SellerFinancePage() {
       );
     });
   }, [ledger, walletCategory, walletDirection, walletGateway, walletSearch]);
-
   // فلترة طلبات السحب
   const filteredPayouts = useMemo(() => {
     if (payoutFilter === 'ALL') return payouts;
@@ -421,3 +420,4 @@ export default function SellerFinancePage() {
     </div>
   );
 }
+

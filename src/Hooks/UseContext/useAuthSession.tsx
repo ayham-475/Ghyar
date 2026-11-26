@@ -124,6 +124,7 @@ function safeParseJson<T>(raw: string | null): T | null {
 }
 
 function writeSessionCookies(token: string, role: AppRole) {
+  
   if (typeof document === 'undefined') return;
   const maxAge = 60 * 60 * 24 * 7; // 7 أيام
   document.cookie = `ghyar_token=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax`;
