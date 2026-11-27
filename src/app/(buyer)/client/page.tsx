@@ -3,19 +3,20 @@
 
 import { Flame, ShieldCheck } from 'lucide-react';
 import HeroSearchSection from '../../../features/products/HeroSearchSection';
-import ProductSections, {
-  mapInventoryToProductCards,
-} from '../../../features/products/ProductSections';
+import ProductSections from '../../../features/products/ProductSections';
 import TopStoresSection from '../../../features/products/TopStoresSection';
-import { useSellerInventory } from '../../../features/inventory/hooks/useSellerInventory';
 import { CLIENT_STORES_MOCK } from '../../../features/products/mockStores';
 import StorefrontHeader from '../../../Components/shared/StorefrontHeader';
 import { QuickMaintenanceCategories } from '../../../features/buyer/buyer-home/client/QuickMaintenanceCategories';
 import { ServiceKitsSection } from '../../../features/buyer/buyer-home/client/ServiceKitsSection';
 import CarBrandsSection from '../../../features/products/CarBrandsSection';
+import { useLogicProduct_cart_Comonents } from "../../../features/buyer/buyer-home/components/shared/ٍshared_Logic_cart_and_Products";
+
+  
 export default function ClientHomePage() {
-  const { items, isLoading } = useSellerInventory();
-  const productCards = mapInventoryToProductCards(items);
+  const {productCards,handleAddProductToCart,isLoading}=useLogicProduct_cart_Comonents();
+
+
 
   return (
     <>
@@ -37,6 +38,7 @@ export default function ClientHomePage() {
             pricingMode="b2b"
             viewAllHref="/search?mode=b2b"
             viewAllLabel="كتالوج الجملة الكامل"
+            onAddToCart={handleAddProductToCart}
           />
       {/* 3. نفس المكون تماماً بقسم ثانٍ: الأكثر طلباً لسيارتك */}
     

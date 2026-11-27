@@ -21,6 +21,8 @@ export interface FitmentVehicleInfo {
 export interface CartItemUI {
   id: string;
   storeId: string;
+  imageUrl?: string;
+ 
   sourceType: CartItemSource;
   rfqCode?: string; // يظهر عند sourceType === 'rfq_quote_item'
   nameAr: string;

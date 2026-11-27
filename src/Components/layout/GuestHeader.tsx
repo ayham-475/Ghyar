@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { ShoppingCart, Menu, X, UserPlus, LogIn, ChevronLeft } from 'lucide-react';
 import { GUEST_NAV_ITEMS } from '../../features/data/landingData';
 import CartModal from './CartModal';
-
+import { CartService } from '../../features/cart/services/cart.services';
+import { useAuthSession } from '../../Hooks/UseContext/useAuthSession';
+import { useLogicProduct_cart_Comonents } from '../../features/buyer/buyer-home/components/shared/ٍshared_Logic_cart_and_Products';
 export default function GuestHeader() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -13,8 +15,7 @@ export default function GuestHeader() {
     GUEST_NAV_ITEMS[0]?.href || '#hero'
   );
 
-  const cartItemsCount = 4;
-
+const {cartCount}=useLogicProduct_cart_Comonents();
   // إغلاق قائمة الهاتف تلقائياً عند تكبير الشاشة أو الضغط على Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -30,7 +31,7 @@ export default function GuestHeader() {
       window.removeEventListener('resize', handleResize);
     };
   }, []);
-
+//
   const handleSmoothScroll = (
     e: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
     href: string
@@ -143,14 +144,14 @@ export default function GuestHeader() {
             {/* زر السلة */}
             <button
               type="button"
-              onClick={() => setIsCartOpen(true)}
+              onClick={() =>setIsCartOpen(true)}
               aria-label="سلة المشتريات"
               className="relative w-10 h-10 sm:w-[44px] sm:h-[40px] lg:w-[46px] lg:h-[44px] rounded-xl bg-[#08263A] hover:bg-[#0B324C] border border-[#194B6B] flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
             >
               <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-slate-100" />
-              {cartItemsCount > 0 && (
+              {cartCount > 0 && (
                 <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-[#EF4444] text-white font-extrabold text-[10.5px] flex items-center justify-center shadow">
-                  {cartItemsCount}
+                  {cartCount}
                 </span>
               )}
             </button>

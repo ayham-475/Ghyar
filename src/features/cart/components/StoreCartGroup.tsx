@@ -25,7 +25,7 @@ interface StoreCartGroupProps {
   onRemove: (id: string) => void;
 }
 
-export const StoreCartGroup = ({
+export const StoreCartGroup = React.memo (({
   store,
   items,
   buyerMode,
@@ -215,4 +215,4 @@ export const StoreCartGroup = ({
       )}
     </section>
   );
-};
+});

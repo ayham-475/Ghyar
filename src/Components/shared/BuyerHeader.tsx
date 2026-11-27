@@ -24,7 +24,7 @@ import {
 import CartModal from '../layout/CartModal';
 import { useDialog } from '../../Hooks/UseContext/useDialog';
 import { useToast } from '../../Hooks/UseContext/useToast';
-
+import { useLogicProduct_cart_Comonents } from '../../features/buyer/buyer-home/components/shared/ٍshared_Logic_cart_and_Products';
 export interface LoggedInBuyerUser {
   id: number | string;
   full_name: string;
@@ -73,6 +73,7 @@ interface BuyerHeaderProps {
 
 export default function BuyerHeader({ user }: BuyerHeaderProps) {
   const pathname = usePathname();
+  const {cartCount}=useLogicProduct_cart_Comonents();
   const router = useRouter();
   const dialog = useDialog();
   const { toast } = useToast();
@@ -394,7 +395,7 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
             >
               <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-slate-100" />
               <span className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-[#EF4444] text-white font-extrabold text-[10.5px] flex items-center justify-center shadow">
-                4
+                {cartCount}
               </span>
             </button>
 

@@ -44,7 +44,7 @@ const QUALITY_BADGES: Record<QualityGrade, { label: string; classes: string }> =
   },
 };
 
-export const CartItemCard = ({
+export const CartItemCard =React.memo (({
   item,
   buyerMode,
   onToggleSelect,
@@ -90,8 +90,17 @@ export const CartItemCard = ({
 
         {/* صورة / أيقونة القطعة */}
         <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200/80 flex items-center justify-center text-4xl sm:text-5xl shrink-0 shadow-2xs">
+          {item.imageUrl ? (
+          <img
+            src={item.imageUrl}
+            alt={item.nameAr}
+            loading="lazy"
+            className="w-full h-full object-contain p-1.5 rounded-2xl"
+          />
+        ) : (
           <span>{item.imageEmoji}</span>
-          {item.sourceType === 'rfq_quote_item' && (
+        )}
+                  {item.sourceType === 'rfq_quote_item' && (
             <span className="absolute -bottom-2 inset-x-1 text-center py-0.5 rounded-md bg-[#0A1128] text-[#FDE047] text-[9px] font-black shadow">
               عرض تسعير
             </span>
@@ -284,4 +293,4 @@ export const CartItemCard = ({
       </div>
     </div>
   );
-};
+});
