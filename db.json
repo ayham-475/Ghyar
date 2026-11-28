@@ -11,12 +11,12 @@
       "email": "alayhamsalehalyaari@gmail.com",
       "phone_verified_at": "2026-11-19T09:12:51.625Z",
       "created_at": "2026-11-19T09:12:51.625Z",
-      "updated_at": "2026-11-19T09:12:51.625Z"
+      "updated_at": "2026-11-28T12:15:25.016Z"
     },
     {
       "id": "6fd0",
       "phone": "778393787",
-      "password": "12345678",
+      "password": " ",
       "full_name": "معاذ اليعري",
       "user_role": "customer",
       "status": "active",
@@ -58,7 +58,7 @@
       "slug": "alyaari-787",
       "logo_url": "",
       "city_id": 1,
-      "address_text": "شارع الستين ",
+      "address_text": "شارع الستين",
       "latitude": 15.3694,
       "longitude": 44.191,
       "whatsapp_number": "778230787",
@@ -81,7 +81,10 @@
         "مرسيدس Mercedes"
       ],
       "created_at": "2026-11-19T09:19:54.770Z",
-      "updated_at": "2026-11-19T09:19:54.770Z"
+      "updated_at": "2026-11-28T12:19:42.276Z",
+      "bio": "",
+      "cover_url": "",
+      "is_accepting_orders": true
     },
     {
       "id": "3eb8",
@@ -1782,12 +1785,12 @@
       "quote_item_id": null,
       "vehicle_config_id": null,
       "selected_fitment_criteria_json": null,
-      "quantity": 1,
+      "quantity": 2,
       "added_unit_price_yer": 15500,
       "is_selected": true,
       "is_saved_for_later": false,
       "created_at": "2026-11-27T18:14:56.127Z",
-      "updated_at": "2026-11-27T18:14:56.127Z"
+      "updated_at": "2026-11-28T18:31:06.595Z"
     },
     {
       "id": "1bc3",
@@ -1854,7 +1857,7 @@
       "updated_at": "2026-11-27T19:50:03.441Z"
     },
     {
-      "id": "d0fe",
+      "id": "389e",
       "cart_id": "ba39",
       "store_id": 101,
       "source_type": "direct_inventory",
@@ -1866,27 +1869,27 @@
       "added_unit_price_yer": 23500,
       "is_selected": true,
       "is_saved_for_later": false,
-      "created_at": "2026-11-27T21:01:12.966Z",
-      "updated_at": "2026-11-27T21:01:12.966Z"
+      "created_at": "2026-11-28T09:54:58.004Z",
+      "updated_at": "2026-11-28T09:54:58.004Z"
     },
     {
-      "id": "9c6f",
+      "id": "8e32",
       "cart_id": "ba39",
       "store_id": 101,
       "source_type": "direct_inventory",
-      "inventory_id": "ef61",
+      "inventory_id": "f77b",
       "quote_item_id": null,
       "vehicle_config_id": null,
       "selected_fitment_criteria_json": null,
       "quantity": 1,
-      "added_unit_price_yer": 4500,
+      "added_unit_price_yer": 20700,
       "is_selected": true,
       "is_saved_for_later": false,
-      "created_at": "2026-11-27T21:03:58.806Z",
-      "updated_at": "2026-11-27T21:03:58.806Z"
+      "created_at": "2026-11-28T09:55:22.978Z",
+      "updated_at": "2026-11-28T09:55:22.978Z"
     },
     {
-      "id": "6168",
+      "id": "cd55",
       "cart_id": "ba39",
       "store_id": 101,
       "source_type": "direct_inventory",
@@ -1898,8 +1901,8 @@
       "added_unit_price_yer": 27500,
       "is_selected": true,
       "is_saved_for_later": false,
-      "created_at": "2026-11-27T22:00:39.356Z",
-      "updated_at": "2026-11-27T22:00:39.356Z"
+      "created_at": "2026-11-28T09:55:26.014Z",
+      "updated_at": "2026-11-28T09:55:26.014Z"
     }
   ],
   "vendor_wallets": [
@@ -1961,10 +1964,10 @@
     {
       "id": "4f51",
       "store_id": "101",
-      "pending_escrow_yer": 102120,
+      "pending_escrow_yer": 437424,
       "available_balance_yer": 0,
-      "total_commission_paid_yer": 8880,
-      "updated_at": "2026-11-27T22:16:52.028Z"
+      "total_commission_paid_yer": 37776,
+      "updated_at": "2026-11-28T18:29:00.501Z"
     }
   ],
   "wallet_ledger_transactions": [
@@ -2153,7 +2156,7 @@
   ],
   "customer_orders": [
     {
-      "id": 1,
+      "id": "1",
       "user_id": 101,
       "guest_session_token": null,
       "order_number": "ORD-2026-102501",
@@ -2174,7 +2177,7 @@
       "created_at": "2026-11-27T14:20:00+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "user_id": 205,
       "guest_session_token": null,
       "order_number": "ORD-2026-102502",
@@ -2195,7 +2198,7 @@
       "created_at": "2026-11-27T17:45:00+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "user_id": 102,
       "guest_session_token": null,
       "order_number": "ORD-2026-102503",
@@ -2256,11 +2259,53 @@
       "delivery_notes": null,
       "pickup_verification_code": "8183",
       "created_at": "2026-11-27T22:16:52.028Z"
+    },
+    {
+      "id": "ad42",
+      "user_id": "3eb2",
+      "guest_session_token": null,
+      "order_number": "ORD-2026-328085",
+      "grand_total_yer": 189630,
+      "total_tax_amount_yer": 9030,
+      "payment_method": "onecash",
+      "checkout_type": "instant",
+      "buyer_mode": "b2c",
+      "delivery_method": "store_pickup",
+      "recipient_name": "مازن طلان ",
+      "primary_phone": "779549782",
+      "backup_phone": "78309323",
+      "governorate": "أمانة العاصمة (صنعاء)",
+      "district": "حدة / السبعين",
+      "nearest_landmark": "استلام مباشر من فرع المتجر",
+      "delivery_notes": "لا يوجد",
+      "pickup_verification_code": "8099",
+      "created_at": "2026-11-28T13:35:23.370Z"
+    },
+    {
+      "id": "c845",
+      "user_id": "3eb2",
+      "guest_session_token": null,
+      "order_number": "ORD-2026-212093",
+      "grand_total_yer": 192630,
+      "total_tax_amount_yer": 9030,
+      "payment_method": "onecash",
+      "checkout_type": "instant",
+      "buyer_mode": "b2c",
+      "delivery_method": "intercity_cargo",
+      "recipient_name": "مازن طلان ",
+      "primary_phone": "779549782",
+      "backup_phone": "78309323",
+      "governorate": "تعز",
+      "district": "التربة",
+      "nearest_landmark": "اشسيب",
+      "delivery_notes": "لا يوجد",
+      "pickup_verification_code": "9171",
+      "created_at": "2026-11-28T18:29:00.501Z"
     }
   ],
   "vendor_sub_orders": [
     {
-      "id": 1,
+      "id": "1",
       "customer_order_id": 1,
       "store_id": 101,
       "store_name": "مركز الأمانة لقطع غيار السيارات",
@@ -2274,7 +2319,7 @@
       "created_at": "2026-11-27T14:20:05+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "customer_order_id": 1,
       "store_id": 204,
       "store_name": "متجر سبأ لقطع الغيار الأصلية",
@@ -2288,7 +2333,7 @@
       "created_at": "2026-11-27T14:20:06+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "customer_order_id": 2,
       "store_id": 204,
       "store_name": "متجر سبأ لقطع الغيار الأصلية",
@@ -2302,7 +2347,7 @@
       "created_at": "2026-11-27T17:45:04+03:00"
     },
     {
-      "id": 4,
+      "id": "4",
       "customer_order_id": 3,
       "store_id": 101,
       "store_name": "مركز الأمانة لقطع غيار السيارات",
@@ -2342,11 +2387,39 @@
       "tracking_number": "TRK-101-56144",
       "vendor_status": "preparing",
       "created_at": "2026-11-27T22:16:52.028Z"
+    },
+    {
+      "id": "4ff3",
+      "customer_order_id": "ad42",
+      "store_id": "101",
+      "store_name": "متجر غيار المعتمد #101",
+      "sub_total_yer": 180600,
+      "shipping_fee_yer": 0,
+      "platform_commission": 14448,
+      "net_vendor_payout": 166152,
+      "shipping_provider": "استلام مباشر من المتجر",
+      "tracking_number": "TRK-101-82682",
+      "vendor_status": "preparing",
+      "created_at": "2026-11-28T13:35:23.370Z"
+    },
+    {
+      "id": "63fc",
+      "customer_order_id": "c845",
+      "store_id": "101",
+      "store_name": "متجر غيار المعتمد #101",
+      "sub_total_yer": 180600,
+      "shipping_fee_yer": 3000,
+      "platform_commission": 14448,
+      "net_vendor_payout": 169152,
+      "shipping_provider": "شحن مكاتب النقل للمحافظات",
+      "tracking_number": "TRK-101-27873",
+      "vendor_status": "preparing",
+      "created_at": "2026-11-28T18:29:00.501Z"
     }
   ],
   "order_items": [
     {
-      "id": 1,
+      "id": "1",
       "sub_order_id": 1,
       "inventory_id": 4116,
       "part_name": "طقم فحمات فرامل أمامية أصلي",
@@ -2357,7 +2430,7 @@
       "security_seal_code": "SEAL-101-A9X4K"
     },
     {
-      "id": 2,
+      "id": "2",
       "sub_order_id": 1,
       "inventory_id": 4120,
       "part_name": "فلتر هواء مكيف كربوني",
@@ -2368,7 +2441,7 @@
       "security_seal_code": "SEAL-101-B3M7P"
     },
     {
-      "id": 3,
+      "id": "3",
       "sub_order_id": 2,
       "inventory_id": 4125,
       "part_name": "طقم بواجي ليزر إيريديوم دينسو",
@@ -2379,7 +2452,7 @@
       "security_seal_code": "SEAL-204-K8W2R"
     },
     {
-      "id": 4,
+      "id": "4",
       "sub_order_id": 3,
       "inventory_id": 1006,
       "part_name": "مضخة مياه محرك آيسين (تسعير RFQ)",
@@ -2390,7 +2463,7 @@
       "security_seal_code": "SEAL-204-M5N9Q"
     },
     {
-      "id": 5,
+      "id": "5",
       "sub_order_id": 4,
       "inventory_id": 4118,
       "part_name": "بواجي إشعال NGK أصلي",
@@ -2432,11 +2505,121 @@
       "unit_price_yer": 27500,
       "is_fitment_verified": false,
       "security_seal_code": "SEAL-101-945YK"
+    },
+    {
+      "id": "619e",
+      "sub_order_id": "4ff3",
+      "inventory_id": "4116",
+      "part_name": "طقم بواجي إيريديوم ليزر (4 حبات)",
+      "oem_number": "90919-01253",
+      "quantity": 3,
+      "unit_price_yer": 15500,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-OLATN"
+    },
+    {
+      "id": "2b64",
+      "sub_order_id": "4ff3",
+      "inventory_id": "945f",
+      "part_name": "طرمبة ماء محرك أصلية AISIN",
+      "oem_number": "WPT-140",
+      "quantity": 3,
+      "unit_price_yer": 23500,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-3YR8O"
+    },
+    {
+      "id": "0482",
+      "sub_order_id": "4ff3",
+      "inventory_id": "f77b",
+      "part_name": "طقم فحمات فرامل أمامية أصلي",
+      "oem_number": "04465-02220",
+      "quantity": 1,
+      "unit_price_yer": 20700,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-GW1II"
+    },
+    {
+      "id": "2a97",
+      "sub_order_id": "4ff3",
+      "inventory_id": "ef61",
+      "part_name": "فلتر زيت محرك أصلي وكالة تويوتا",
+      "oem_number": "04152-YZZA1",
+      "quantity": 5,
+      "unit_price_yer": 4500,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-9ZCIQ"
+    },
+    {
+      "id": "5e4e",
+      "sub_order_id": "4ff3",
+      "inventory_id": "tr10",
+      "part_name": "سير مكينة ومكيف خارجي BANDO 6PK1230",
+      "oem_number": "90916-02664",
+      "quantity": 3,
+      "unit_price_yer": 6800,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-MY5T4"
+    },
+    {
+      "id": "a316",
+      "sub_order_id": "63fc",
+      "inventory_id": "4116",
+      "part_name": "طقم بواجي إيريديوم ليزر (4 حبات)",
+      "oem_number": "90919-01253",
+      "quantity": 3,
+      "unit_price_yer": 15500,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-2TUJM"
+    },
+    {
+      "id": "5914",
+      "sub_order_id": "63fc",
+      "inventory_id": "945f",
+      "part_name": "طرمبة ماء محرك أصلية AISIN",
+      "oem_number": "WPT-140",
+      "quantity": 3,
+      "unit_price_yer": 23500,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-LLP6Y"
+    },
+    {
+      "id": "8082",
+      "sub_order_id": "63fc",
+      "inventory_id": "f77b",
+      "part_name": "طقم فحمات فرامل أمامية أصلي",
+      "oem_number": "04465-02220",
+      "quantity": 1,
+      "unit_price_yer": 20700,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-TODWY"
+    },
+    {
+      "id": "c69a",
+      "sub_order_id": "63fc",
+      "inventory_id": "ef61",
+      "part_name": "فلتر زيت محرك أصلي وكالة تويوتا",
+      "oem_number": "04152-YZZA1",
+      "quantity": 5,
+      "unit_price_yer": 4500,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-3P3PN"
+    },
+    {
+      "id": "13ca",
+      "sub_order_id": "63fc",
+      "inventory_id": "tr10",
+      "part_name": "سير مكينة ومكيف خارجي BANDO 6PK1230",
+      "oem_number": "90916-02664",
+      "quantity": 3,
+      "unit_price_yer": 6800,
+      "is_fitment_verified": false,
+      "security_seal_code": "SEAL-101-4SPCB"
     }
   ],
   "payment_receipts": [
     {
-      "id": 1,
+      "id": "1",
       "payment_request_id": 1,
       "customer_order_id": 1,
       "payment_channel": "jawali",
@@ -2450,7 +2633,7 @@
       "created_at": "2026-11-27T14:20:02+03:00"
     },
     {
-      "id": 2,
+      "id": "2",
       "payment_request_id": 2,
       "customer_order_id": 2,
       "payment_channel": "kuraimi_deposit",
@@ -2464,7 +2647,7 @@
       "created_at": "2026-11-27T17:46:10+03:00"
     },
     {
-      "id": 3,
+      "id": "3",
       "payment_request_id": 2,
       "customer_order_id": 2,
       "payment_channel": "kuraimi_deposit",

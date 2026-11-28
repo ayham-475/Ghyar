@@ -10,7 +10,7 @@ import {
   AppRole,
   getDefaultHomeRoute,
 } from '../permissions';
-
+import {User} from "../types/user"
 export const useLogin = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,27 +49,28 @@ export const useLogin = () => {
         phone: formData.phone.trim(),
         password: formData.password,
       });
+type AuthenticatedRole = Exclude<AppRole, 'guest'>;
 
-      const rawUser = response.user as typeof response.user & {
-        user_Role?: Exclude<AppRole, 'guest'>;
-        user_role?: Exclude<AppRole, 'guest'>;
-      };
+    const rawUser = response.user as typeof response.user & {
+      user_Role?: AuthenticatedRole;
+      user_role?: AuthenticatedRole;
+    };
 
-      const resolvedRole: AppRole =
-        rawUser.user_role || rawUser.user_Role || 'customer';
+    const resolvedRole: AuthenticatedRole =
+      rawUser.user_role || rawUser.user_Role || 'customer';
 
-      // 1. حفظ الجلسة المركزية وتحديث الكوكيز وإشعار جميع مكونات التطبيق فوراً
-      setAuthSession({
-        user: {
-          ...rawUser,
-          user_role: resolvedRole === 'guest' ? 'customer' : resolvedRole,
-        },
-        token: response.token,
-        store: (response as any).store ?? null,
-        workshop: (response as any).workshop ?? null,
-        staffRole: (response as any).staffRole ?? 'owner',
-      });
-
+    // 1. حفظ الجلسة المركزية وتحديث الكوكيز وإشعار جميع مكونات التطبيق فوراً
+    setAuthSession({
+      user: {
+        ...rawUser,
+        id: Number(rawUser.id) || rawUser.id,
+        user_role: resolvedRole,
+      } as Parameters<typeof setAuthSession>[0]['user'],
+      token: response.token,
+      store: (response as any).store ?? null,
+      workshop: (response as any).workshop ?? null,
+      staffRole: (response as any).staffRole ?? 'owner',
+    });
       setSuccess(true);
       toast.showHideToast('تم تسجيل الدخول بنجاح');
 

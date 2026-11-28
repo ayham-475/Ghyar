@@ -182,7 +182,7 @@ useEffect(() => {
       }, 350);
 
       qtyTimersRef.current.set(id, timer);
-    },
+    },  
     [toast]
   );
 

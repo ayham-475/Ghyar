@@ -30,7 +30,7 @@ const CHECKOUT_STEPS = [
   { id: 3, label: 'الحجز والدفع الآمن', icon: CreditCard, status: 'upcoming' },
 ];
 
-export const CartHeaderHero = ({
+export const  CartHeaderHero = ({
   activeItemsCount,
   storesCount,
   cartType,

@@ -120,11 +120,11 @@ export function getDefaultHomeRoute(
   switch (role) {
     case 'seller':
       return options?.hasStoreProfile === false
-        ? '/onboarding/store'
+        ? '/onboading/store'
         : '/dashboard';
     case 'workshop':
       return options?.hasWorkshopProfile === false
-        ? '/onboarding/workshop'
+        ? '/workshop'
         : '/workshops';
     case 'customer':
       return '/client';

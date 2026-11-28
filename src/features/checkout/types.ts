@@ -1,135 +1,246 @@
-export type BuyerMode = 'b2c' | 'b2b';
-export type CheckoutType = 'instant' | 'rfq_award';
+export type CartFlowStage = 'cart' | 'create_order';
 export type DeliveryMethod = 'city_courier' | 'intercity_cargo' | 'store_pickup';
+export type DeliveryWindowId = 'morning' | 'evening' | 'custom';
 
 export type YemenPaymentChannel =
   | 'jawali'
   | 'onecash'
   | 'floosak'
+  | 'mahfazati'
   | 'kuraimi_deposit'
   | 'cod'
   | 'workshop_credit';
 
-export type PaymentRequestStatus =
-  | 'pending'
-  | 'partially_paid'
-  | 'awaiting_verification'
-  | 'paid'
-  | 'cod_pending'
-  | 'credit_approved'
-  | 'expired';
-
-export type ReceiptVerificationStatus =
-  | 'pending_review'
-  | 'approved'
-  | 'rejected';
-
-export interface CustomerOrderRecord {
-  id: string | number;
-  user_id: string | number | null;
-  guest_session_token: string | null;
-  order_number: string;
-  grand_total_yer: number;
-  total_tax_amount_yer: number;
-  payment_method: YemenPaymentChannel;
-  checkout_type: CheckoutType;
-  buyer_mode: BuyerMode;
-  delivery_method: DeliveryMethod;
-  recipient_name: string;
-  primary_phone: string;
-  backup_phone: string | null;
-  governorate: string;
-  district: string;
-  nearest_landmark: string;
-  delivery_notes: string | null;
-  pickup_verification_code: string;
-  created_at: string;
+export interface SavedLocationCoords {
+  latitude: number;
+  longitude: number;
+  accuracyMeters?: number;
+  mapsUrl: string;
+  capturedAt: string;
 }
 
-export interface VendorSubOrderRecord {
-  id: string | number;
-  customer_order_id: string | number;
-  store_id: string | number;
-  store_name: string;
-  sub_total_yer: number;
-  shipping_fee_yer: number;
-  platform_commission: number;
-  net_vendor_payout: number;
-  shipping_provider: string;
-  tracking_number: string;
-  vendor_status: 'awaiting_payment' | 'preparing' | 'shipped' | 'delivered';
-  created_at: string;
-}
-
-export interface OrderItemRecord {
-  id: string | number;
-  sub_order_id: string | number;
-  inventory_id: string | number | null;
-  part_name: string;
-  oem_number: string;
-  quantity: number;
-  unit_price_yer: number;
-  is_fitment_verified: boolean;
-  security_seal_code: string;
-}
-
-export interface PaymentRequestRecord {
-  id: string | number;
-  request_number: string;
-  customer_order_id: string | number;
-  order_number: string;
-  user_id: string | number | null;
-  guest_session_token: string | null;
-  payment_channel: YemenPaymentChannel;
-  amount_yer: number;
-  paid_amount_yer: number;
-  remaining_amount_yer: number;
-  status: PaymentRequestStatus;
-  expires_at: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface PaymentReceiptRecord {
-  id: string | number;
-  payment_request_id: string | number;
-  customer_order_id: string | number;
-  payment_channel: YemenPaymentChannel;
-  receipt_number: string;
-  transferred_amount_yer: number;
-  payer_phone: string;
-  sender_name: string | null;
-  receipt_image_url: string | null;
-  verification_status: ReceiptVerificationStatus;
-  rejection_reason: string | null;
-  created_at: string;
-}
-
-export interface DeliveryFormState {
-  method: DeliveryMethod;
+export interface OrderDraftDetails {
+  deliveryMethod: DeliveryMethod;
   recipientName: string;
+  /** يُستخدم تلقائياً لحسابات الورش لتحديد الفني/المحاسب المستلم */
+  workshopReceiverName: string;
+  needTaxInvoice: boolean;
   primaryPhone: string;
   backupPhone: string;
   governorateId: string;
   district: string;
   nearestLandmark: string;
+  gpsOrWhatsappLocation: string;
+  savedCoords: SavedLocationCoords | null;
+  deliveryWindow: DeliveryWindowId;
+  deliveryFromTime: string;
+  deliveryToTime: string;
+  cargoCompany: string;
+  isDelegatePickup: boolean;
+  delegateName: string;
+  delegatePhone: string;
   notes: string;
 }
 
-export interface PaymentFormState {
+export interface PaymentModalDraft {
   channel: YemenPaymentChannel;
   isSplitPayment: boolean;
   payNowAmountYer: number;
   walletPhone: string;
   walletPurchaseCode: string;
-  transferReference: string;
-  senderName: string;
-  receiptImageDataUrl: string | null;
+  walletPassword: string;
+  bankReceiptNumber: string;
+  bankSenderName: string;
+  receiptPreviewUrl: string | null;
 }
 
-export interface CompletePaymentBundle {
-  order: CustomerOrderRecord;
-  subOrders: Array<VendorSubOrderRecord & { items: OrderItemRecord[] }>;
-  paymentRequest: PaymentRequestRecord;
-  receipts: PaymentReceiptRecord[];
+export const YEMEN_GOVERNORATES = [
+  {
+    id: 'sanaa',
+    nameAr: 'أمانة العاصمة (صنعاء)',
+    isMainHub: true,
+    shippingFeeYer: 1500,
+    eta: 'توصيل سريع خلال 2 - 4 ساعات',
+    districts: [
+      'حدة / السبعين',
+      'شارع تعز / الصافية',
+      'الستين / مذبح / شملان',
+      'التحرير / وسط المدينة',
+      'شعوب / الحصبة / الجراف',
+      'معين / السنينة / عصر',
+    ],
+  },
+  {
+    id: 'aden',
+    nameAr: 'عدن',
+    isMainHub: true,
+    shippingFeeYer: 3500,
+    eta: 'توصيل خلال 24 - 48 ساعة',
+    districts: ['كريتر', 'المنصورة', 'الشيخ عثمان', 'خور مكسر', 'المعلا'],
+  },
+  {
+    id: 'taiz',
+    nameAr: 'تعز',
+    isMainHub: false,
+    shippingFeeYer: 3000,
+    eta: 'شحن خلال 24 - 48 ساعة عبر مكاتب النقل',
+    districts: ['القاهرة', 'المظفر', 'صالة', 'الحوبان (مكاتب النقل)'],
+  },
+  {
+    id: 'ibb',
+    nameAr: 'إب',
+    isMainHub: false,
+    shippingFeeYer: 2500,
+    eta: 'شحن خلال 24 ساعة',
+    districts: ['الظهار', 'المشنة', 'جبلة', 'يريم', 'القاعدة'],
+  },
+  {
+    id: 'hodeidah',
+    nameAr: 'الحديدة',
+    isMainHub: false,
+    shippingFeeYer: 3000,
+    eta: 'شحن خلال 24 - 48 ساعة',
+    districts: ['الحوك', 'الميناء', 'الحالي', 'باجل'],
+  },
+  {
+    id: 'hadramout',
+    nameAr: 'حضرموت (المكلا / سيئون)',
+    isMainHub: false,
+    shippingFeeYer: 4500,
+    eta: 'شحن خلال 48 - 72 ساعة',
+    districts: ['المكلا', 'فوه', 'الشحر', 'سيئون', 'تريم'],
+  },
+  {
+    id: 'dhamar',
+    nameAr: 'ذمار',
+    isMainHub: false,
+    shippingFeeYer: 2000,
+    eta: 'توصيل خلال 24 ساعة',
+    districts: ['مدينة ذمار', 'معبر', 'عنس'],
+  },
+];
+
+export const YEMEN_CARGO_OFFICES = [
+  'اختيار مكتب النقل الأنسب تلقائياً',
+  'الأولى للنقل السريع والطرود',
+  'البراق للنقل والخدمات اللوجستية',
+  'النور للنقل الجماعي والطرود',
+  'الرويشان للنقل السريع',
+  'البريد اليمني',
+];
+
+export const DELIVERY_PERIOD_PRESETS: Array<{
+  id: DeliveryWindowId;
+  title: string;
+  defaultFrom: string;
+  defaultTo: string;
+}> = [
+  {
+    id: 'morning',
+    title: 'الفترة الصباحية',
+    defaultFrom: '09:00',
+    defaultTo: '13:00',
+  },
+  {
+    id: 'evening',
+    title: 'الفترة المسائية',
+    defaultFrom: '16:00',
+    defaultTo: '21:00',
+  },
+];
+
+export interface YemenProviderTileMeta {
+  id: YemenPaymentChannel;
+  shortName: string;
+  fullName: string;
+  subtitle: string;
+  kind: 'wallet' | 'bank' | 'cod' | 'credit';
+  supportsSplit: boolean;
+  brandColor: string;
+  softBg: string;
+  borderColor: string;
+  accountNo?: string;
+  accountHolder?: string;
 }
+
+export const YEMEN_PAYMENT_PROVIDERS: YemenProviderTileMeta[] = [
+  {
+    id: 'jawali',
+    shortName: 'جوالي',
+    fullName: 'محفظة جوالي (Jawali)',
+    subtitle: 'دفع إلكتروني فوري بكود الشراء',
+    kind: 'wallet',
+    supportsSplit: true,
+    brandColor: '#EA580C',
+    softBg: '#FFF7ED',
+    borderColor: '#FB923C',
+  },
+  {
+    id: 'onecash',
+    shortName: 'ون كاش',
+    fullName: 'محفظة ون كاش (OneCash)',
+    subtitle: 'سداد فوري من محفظة ون كاش',
+    kind: 'wallet',
+    supportsSplit: true,
+    brandColor: '#059669',
+    softBg: '#ECFDF5',
+    borderColor: '#34D399',
+  },
+  {
+    id: 'floosak',
+    shortName: 'فلوسك',
+    fullName: 'محفظة فلوسك (Floosak)',
+    subtitle: 'دفع سريع عبر محفظة فلوسك',
+    kind: 'wallet',
+    supportsSplit: true,
+    brandColor: '#0284C7',
+    softBg: '#F0F9FF',
+    borderColor: '#38BDF8',
+  },
+  {
+    id: 'mahfazati',
+    shortName: 'محفظتي',
+    fullName: 'محفظتي (بنك التضامن)',
+    subtitle: 'الدفع المباشر عبر محفظتي',
+    kind: 'wallet',
+    supportsSplit: true,
+    brandColor: '#0D9488',
+    softBg: '#F0FDFA',
+    borderColor: '#2DD4BF',
+  },
+  {
+    id: 'kuraimi_deposit',
+    shortName: 'الكريمي',
+    fullName: 'بنك الكريمي (حاسب / إم فلوس)',
+    subtitle: 'إيداع أو تحويل مباشر لحساب المنصة',
+    kind: 'bank',
+    supportsSplit: true,
+    brandColor: '#7C3AED',
+    softBg: '#F5F3FF',
+    borderColor: '#A78BFA',
+    accountNo: '3048912550',
+    accountHolder: 'شركة غيار لقطع الغيار المحدودة',
+  },
+  {
+    id: 'cod',
+    shortName: 'عند الاستلام',
+    fullName: 'الدفع نقداً عند الاستلام (COD)',
+    subtitle: 'ادفع نقداً للمندوب بعد معاينة الطرد',
+    kind: 'cod',
+    supportsSplit: false,
+    brandColor: '#334155',
+    softBg: '#F8FAFC',
+    borderColor: '#94A3B8',
+  },
+  {
+    id: 'workshop_credit',
+    shortName: 'آجل الورشة',
+    fullName: 'الحساب الآجل للورش (B2B)',
+    subtitle: 'خصم من السقف الائتماني المعتمد للورشة',
+    kind: 'credit',
+    supportsSplit: false,
+    brandColor: '#0057FF',
+    softBg: '#EFF6FF',
+    borderColor: '#60A5FA',
+  },
+];
