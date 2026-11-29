@@ -349,6 +349,7 @@ useEffect(() => {
     activeItems,
     savedItems,
     isLoading,
+    fetchCart,
     ...computed,
     handleToggleItemSelect,
     handleToggleStoreSelect,

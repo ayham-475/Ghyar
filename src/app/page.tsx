@@ -15,7 +15,6 @@ import StorefrontHeader from "../Components/shared/StorefrontHeader"
 import HomeProductsSectionWrapper from "../features/buyer/buyer-home/components/shared/HomeProductsSectionWrapper";
 import {Wrench  } from 'lucide-react';
 export default async function Home() {
-  
   return (
     <div dir="rtl">  
          <StorefrontHeader />

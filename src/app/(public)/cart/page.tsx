@@ -1,27 +1,38 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ShoppingBag, ArrowRight } from 'lucide-react';
 import { useAuthSession } from '../../../Hooks/UseContext/useAuthSession';
-import { useCartPage } from '../../../features/cart/hooks/useCartPage';
 import { CartHeaderHero } from '../../../features/cart/components/CartHeaderHero';
 import { StoreCartGroup } from '../../../features/cart/components/StoreCartGroup';
 import { SavedForLaterSection } from '../../../features/cart/components/SavedForLaterSection';
 import { CartOrderSummary } from '../../../features/cart/components/CartOrderSummary';
 import {
   CartFlowStage,
+  CheckoutBuyerContext,
+  CheckoutFinancialTotals,
+  CheckoutLineItemSummary,
   OrderDraftDetails,
   PaymentModalDraft,
+  UnifiedCheckoutPayload,
   YEMEN_CARGO_OFFICES,
   YEMEN_GOVERNORATES,
-} from '../../../features/checkout/ui/checkoutUiTypes';
-import { YemenCreateOrderPanel } from '../../../features/checkout/ui/YemenCreateOrderPanel';
-import { OrderDetailsSummaryCard } from '../../../features/checkout/ui/OrderDetailsSummaryCard';
-import { YemenPaymentModal } from '../../../features/checkout/ui/YemenPaymentModal';
+} from '../../../features/checkout/types';
+import { YemenCreateOrderPanel } from '../../../features/checkout/components/YemenCreateOrderPanel';
+import { OrderDetailsSummaryCard } from '../../../features/checkout/components/OrderDetailsSummaryCard';
+import { YemenPaymentModal } from '../../../features/checkout/components/YemenPaymentModal';
 
+import {
+  CheckoutExecutionService,
+  ExecutedOrderResult,
+} from '../../../features/checkout/services/checkoutExecution.service';
+
+import { useCartPage } from '../../../features/cart/hooks/useCartPage';
 export default function CartPage() {
   const { user, workshop, role } = useAuthSession();
+  const router=useRouter()
   const isWorkshop = role === 'workshop';
 
   const {
@@ -30,7 +41,7 @@ export default function CartPage() {
     buyerMode,
     setBuyerMode,
     storeGroups,
-  savedItems,
+    savedItems,
     totalActiveUnits,
     selectedCount,
     subTotal,
@@ -50,7 +61,6 @@ export default function CartPage() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [orderErrors, setOrderErrors] = useState<Record<string, string>>({});
 
-  // جميع الحقول مطابقة تماماً لواجهة OrderDraftDetails
   const [orderDraft, setOrderDraft] = useState<OrderDraftDetails>({
     deliveryMethod: 'city_courier',
     recipientName: '',
@@ -73,7 +83,6 @@ export default function CartPage() {
     notes: '',
   });
 
-  // جميع الحقول مطابقة تماماً لواجهة PaymentModalDraft (بما فيها walletPassword)
   const [paymentDraft, setPaymentDraft] = useState<PaymentModalDraft>({
     channel: isWorkshop ? 'workshop_credit' : 'jawali',
     isSplitPayment: false,
@@ -86,7 +95,6 @@ export default function CartPage() {
     receiptPreviewUrl: null,
   });
 
-  // تعبئة تلقائية لبيانات المستخدم أو الورشة من الجلسة
   useEffect(() => {
     setBuyerMode(isWorkshop ? 'b2b' : 'b2c');
 
@@ -110,49 +118,109 @@ export default function CartPage() {
     }));
   }, [user, workshop, isWorkshop, setBuyerMode]);
 
-  const { orderShippingFeeYer, vatAmountYer, grandTotalYer, storeNamesLabel } =
-    useMemo(() => {
-      const selectedGov =
-        YEMEN_GOVERNORATES.find((g) => g.id === orderDraft.governorateId) ??
-        YEMEN_GOVERNORATES[0];
+  const {
+    orderShippingFeeYer,
+    vatAmountYer,
+    grandTotalYer,
+    storeNamesLabel,
+    selectedLineItems,
+    financialTotals,
+    buyerContext,
+  } = useMemo(() => {
+    const selectedGov =
+      YEMEN_GOVERNORATES.find((g) => g.id === orderDraft.governorateId) ??
+      YEMEN_GOVERNORATES[0];
 
-      const activeStoresCount = Math.max(
-        1,
-        storeBreakdowns.length || storeGroups.length
-      );
+    const activeStoresCount = Math.max(
+      1,
+      storeBreakdowns.length || storeGroups.length
+    );
 
-      const computedShipping =
-        orderDraft.deliveryMethod === 'store_pickup'
-          ? 0
-          : subTotal >= 50000 && selectedGov.isMainHub
-          ? 0
-          : selectedGov.shippingFeeYer * activeStoresCount;
+    const computedShipping =
+      orderDraft.deliveryMethod === 'store_pickup'
+        ? 0
+        : subTotal >= 50000 && selectedGov.isMainHub
+        ? 0
+        : selectedGov.shippingFeeYer * activeStoresCount;
 
-      const effectiveShipping =
-        stage === 'cart' ? shippingTotal : computedShipping;
-      const vat = Math.round(subTotal * 0.05);
-      const grand = subTotal + effectiveShipping + vat;
+    const effectiveShipping =
+      stage === 'cart' ? shippingTotal : computedShipping;
+    const vat = Math.round(subTotal * 0.05);
+    const grand = subTotal + effectiveShipping + vat;
 
-      const names =
-        storeBreakdowns.length > 0
-          ? storeBreakdowns.map((s) => s.storeName).join(' • ')
-          : storeGroups[0]?.store.storeName || 'متجر غيار المعتمد';
+    const names =
+      storeBreakdowns.length > 0
+        ? storeBreakdowns.map((s) => s.storeName).join(' • ')
+        : storeGroups[0]?.store.storeName || 'متجر غيار المعتمد';
 
-      return {
-        orderShippingFeeYer: effectiveShipping,
-        vatAmountYer: vat,
-        grandTotalYer: grand,
-        storeNamesLabel: names,
-      };
-    }, [
-      orderDraft.deliveryMethod,
-      orderDraft.governorateId,
-      stage,
-      shippingTotal,
-      subTotal,
-      storeBreakdowns,
-      storeGroups,
-    ]);
+    const itemsList: CheckoutLineItemSummary[] = storeGroups.flatMap((group) =>
+      group.items
+        .filter((item) => item.isSelected)
+        .map((item) => {
+          const unitPrice =
+            isWorkshop && item.b2bUnitPriceYer
+              ? item.b2bUnitPriceYer
+              : item.currentUnitPriceYer;
+
+          return {
+            cartItemId: item.id,
+            inventoryId:
+              (item as { inventoryId?: string | number | null }).inventoryId ??
+              null,
+            storeId: group.store.storeId,
+            storeName: group.store.storeName,
+            partName: item.partName,
+            oemNumber: item.oemNumber,
+            quantity: item.quantity,
+            unitPriceYer: unitPrice,
+            lineTotalYer: unitPrice * item.quantity,
+            isFitmentVerified: Boolean(item.isFitmentVerified),
+          };
+        })
+    );
+
+    const totals: CheckoutFinancialTotals = {
+      selectedUnitsCount: selectedCount,
+      storesCount: activeStoresCount,
+      subTotalYer: subTotal,
+      b2bSavingsYer: b2bSavings,
+      shippingFeeYer: effectiveShipping,
+      vatAmountYer: vat,
+      grandTotalYer: grand,
+    };
+      const buyer: CheckoutBuyerContext = {
+      userId: user?.id ?? null,
+      fullName: user?.full_name || orderDraft.recipientName,
+      phone: user?.phone || orderDraft.primaryPhone,
+      isWorkshop,
+      workshopId: workshop?.id ?? null,
+      workshopName: workshop?.workshop_name ?? null,
+      cartType,
+    };
+
+    return {
+      orderShippingFeeYer: effectiveShipping,
+      vatAmountYer: vat,
+      grandTotalYer: grand,
+      storeNamesLabel: names,
+      selectedLineItems: itemsList,
+      financialTotals: totals,
+      buyerContext: buyer,
+    };
+  }, [
+    orderDraft,
+    stage,
+    shippingTotal,
+    subTotal,
+    b2bSavings,
+    selectedCount,
+    storeBreakdowns,
+    storeGroups,
+    isWorkshop,
+    user,
+    workshop,
+    cartType,
+  ]);
 
   const handleStartCreateOrder = () => {
     if (selectedCount === 0) return;
@@ -214,6 +282,28 @@ export default function CartPage() {
     }));
     setIsPaymentModalOpen(true);
   };
+
+ const handleCompleteCheckoutFromModal = async (
+  completePayload: UnifiedCheckoutPayload
+): Promise<ExecutedOrderResult> => {
+  const result = await CheckoutExecutionService.executeUnifiedCheckout(
+    completePayload
+  );
+  return result;
+};
+const {fetchCart}=useCartPage();
+// 2. في CartPage (src/app/(public)/cart/page.tsx):
+const handleOrderSuccessReturnToCart = async () => {
+  setIsPaymentModalOpen(false);
+  setStage('cart');
+  if (typeof fetchCart === 'function') {
+    await fetchCart();
+  }
+  router.replace('/cart');
+  if (typeof window !== 'undefined') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+};  
 
   return (
     <main
@@ -339,17 +429,21 @@ export default function CartPage() {
         )}
       </div>
 
-      <YemenPaymentModal
-        isOpen={isPaymentModalOpen}
-        onClose={() => setIsPaymentModalOpen(false)}
-        isWorkshop={isWorkshop}
-        grandTotalYer={grandTotalYer}
-        orderDraft={orderDraft}
-        payment={paymentDraft}
-        onPaymentChange={(patch) =>
-          setPaymentDraft((prev) => ({ ...prev, ...patch }))
-        }
-      />
+      {/* المكون الأخير: يستقبل كل المصادر ويجمعها في كتلة واحدة مكتملة لحظة كلمة السر */}
+     <YemenPaymentModal
+  isOpen={isPaymentModalOpen}
+  onClose={() => setIsPaymentModalOpen(false)}
+  buyerContext={buyerContext}
+  orderDraft={orderDraft}
+  items={selectedLineItems}
+  financialSummary={financialTotals}
+  payment={paymentDraft}
+  onPaymentChange={(patch) =>
+    setPaymentDraft((prev) => ({ ...prev, ...patch }))
+  }
+  onCompleteCheckout={handleCompleteCheckoutFromModal}
+  onReturnToEmptyCart={handleOrderSuccessReturnToCart}
+/>
     </main>
   );
 }

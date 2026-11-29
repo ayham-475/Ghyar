@@ -5,6 +5,7 @@ import GuestHeader from '../layout/GuestHeader';
 import BuyerHeader, { LoggedInBuyerUser } from './BuyerHeader';
 
 export default function StorefrontHeader() {
+
   const [currentUser, setCurrentUser] = useState<LoggedInBuyerUser | null>(null);
 
   useEffect(() => {

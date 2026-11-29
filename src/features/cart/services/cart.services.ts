@@ -1,6 +1,5 @@
 import { apiRequest } from '../../../lib/api/client';
 import { API_ENDPOINTS } from '../../../lib/api/endpoints';
-
 export interface CartRecord {
   id: number | string;
   user_id: number | string | null;
@@ -412,7 +411,37 @@ export const CartService = {
     );
     notifyCartUpdated(source);
   },
+/** حذف جميع بنود السلة الإلكترونية بعد إتمام الطلب لتصبح فارغة تماماً */
+  async clearUserCart(
+    userId: number | string | null,
+    cartType: 'standard' | 'express_checkout' = 'standard'
+  ): Promise<void> {
+    const { cart, items } = await CartService.getActiveCart(userId, cartType);
 
+    if (items.length > 0) {
+      await Promise.all(
+        items.map((item) =>
+          apiRequest(`${API_ENDPOINTS.cartItems}/${item.id}`, {
+            method: 'DELETE',
+          }).catch(() => null)
+        )
+      );
+    }
+
+    if (cart?.id) {
+      await apiRequest(`${API_ENDPOINTS.carts}/${cart.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status: 'converted',
+          updated_at: new Date().toISOString(),
+        }),
+      }).catch(() => null);
+    }
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('ghyar-cart-updated'));
+    }
+  },
   /** نقل بند بين السلة النشطة وقسم "محفوظ لوقت لاحق" */
   async toggleSaveForLater(
     cartItemId: number | string,

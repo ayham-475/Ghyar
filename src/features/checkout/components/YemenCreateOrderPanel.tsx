@@ -68,7 +68,7 @@ export const YemenCreateOrderPanel = ({
     });
   };
 
-  // تفعيل حقيقي لالتقاط الإحداثيات الجغرافية (GPS) وحفظها كدليل للموصل
+  // التقاط إحداثيات GPS الحقيقية وحفظها لتوجيه المندوب
   const handleDetectCurrentLocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setGeoMessage({
@@ -101,7 +101,7 @@ export const YemenCreateOrderPanel = ({
 
         setGeoMessage({
           type: 'success',
-          text: `تم تثبيت وحفظ إحداثيات موقعك بنجاح (دقة تقريبية ${accuracy} متر) لتوجيه المندوب.`,
+          text: `تم تثبيت وحفظ إحداثيات موقعك بنجاح (دقة تقريبية ${accuracy} متر).`,
         });
         setIsLocating(false);
       },
@@ -129,7 +129,6 @@ export const YemenCreateOrderPanel = ({
       dir="rtl"
       className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden"
     >
-      {/* ترويسة بطاقة إنشاء الطلب — متكيفة تلقائياً مع نوع العميل */}
       <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -237,7 +236,7 @@ export const YemenCreateOrderPanel = ({
           </div>
         </div>
 
-        {/* 2. بيانات المستلم (تتكيف تلقائياً بين العميل والورشة) */}
+        {/* 2. بيانات المستلم */}
         <div className="space-y-4 pt-3 border-t border-slate-100">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -323,7 +322,6 @@ export const YemenCreateOrderPanel = ({
             </div>
           </div>
 
-          {/* حقول إضافية ذكية تظهر تلقائياً لحسابات الورش فقط */}
           {isWorkshop && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <div>
@@ -357,7 +355,7 @@ export const YemenCreateOrderPanel = ({
           )}
         </div>
 
-        {/* 3. تفاصيل الموقع + GPS الحقيقي + فترة التوصيل (من / إلى) */}
+        {/* 3. تفاصيل العنوان + GPS + فترات التوصيل (من / إلى) */}
         {orderDraft.deliveryMethod === 'city_courier' && (
           <div className="space-y-5 pt-4 border-t border-slate-100">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -399,7 +397,6 @@ export const YemenCreateOrderPanel = ({
               </div>
             </div>
 
-            {/* أقرب معلم بارز */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1.5">
                 أقرب معلم بارز أو اسم الشارع (دليل المندوب) *
@@ -422,7 +419,7 @@ export const YemenCreateOrderPanel = ({
               )}
             </div>
 
-            {/* ميزة تحديد موقعي الحقيقية GPS وحفظ الإحداثيات للموصل */}
+            {/* تحديد الموقع الجغرافي GPS وحفظ الإحداثيات */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -456,7 +453,6 @@ export const YemenCreateOrderPanel = ({
                 </button>
               </div>
 
-              {/* حقل الرابط اليدوي أو التلقائي */}
               <input
                 type="text"
                 dir="ltr"
@@ -468,7 +464,6 @@ export const YemenCreateOrderPanel = ({
                 className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-white focus:border-[#0057FF] outline-none text-xs font-mono text-slate-800 text-right"
               />
 
-              {/* بطاقة الإحداثيات المحفوظة فعلياً */}
               {orderDraft.savedCoords && (
                 <div className="p-3 rounded-xl bg-white border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 text-emerald-800 font-bold">
@@ -565,7 +560,6 @@ export const YemenCreateOrderPanel = ({
                         </span>
                       </div>
 
-                      {/* حقلا "من" و "إلى" داخل الفترة */}
                       <div
                         className="grid grid-cols-2 gap-2.5"
                         onClick={(e) => e.stopPropagation()}
@@ -800,7 +794,6 @@ export const YemenCreateOrderPanel = ({
           </div>
         )}
 
-        {/* ملاحظات إضافية */}
         <div>
           <input
             type="text"

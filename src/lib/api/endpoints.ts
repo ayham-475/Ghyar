@@ -20,5 +20,5 @@ export const API_ENDPOINTS = {
   vendorSubOrders: 'vendor_sub_orders',
   orderItems: 'order_items',
   paymentRequests: 'payment_requests',
-  paymentReceipts: 'payment_receipts',
+  paymentReceipts: '/payment_receipts',
 } as const;

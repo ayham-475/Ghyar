@@ -1,11 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
-  Banknote,
-  Building2,
-  Check,
+  AlertCircle,
+  ArrowRight,Banknote,Building2,Check,
   CheckCircle2,
   Clock,
   Copy,
@@ -17,15 +15,23 @@ import {
   Layers,
   Loader2,
   Lock,
+  MapPin,
+  Package,
   Phone,
   ShieldCheck,
+  ShoppingCart,
   Trash2,
   Wrench,
   X,
 } from 'lucide-react';
 import {
+  CheckoutBuyerContext,
+  CheckoutFinancialTotals,
+  CheckoutLineItemSummary,
   OrderDraftDetails,
   PaymentModalDraft,
+  UnifiedCheckoutPayload,
+  YEMEN_GOVERNORATES,
   YEMEN_PAYMENT_PROVIDERS,
   YemenPaymentChannel,
 } from '../types';
@@ -33,16 +39,21 @@ import {
 interface YemenPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  isWorkshop: boolean;
-  grandTotalYer: number;
+  buyerContext: CheckoutBuyerContext;
   orderDraft: OrderDraftDetails;
+  items: CheckoutLineItemSummary[];
+  financialSummary: CheckoutFinancialTotals;
   payment: PaymentModalDraft;
   onPaymentChange: (patch: Partial<PaymentModalDraft>) => void;
+  onCompleteCheckout?: (
+    payload: UnifiedCheckoutPayload
+  ) => Promise<{ orderNumber: string; pickupCode: string } | void> | void;
+  /** يُستدعى بعد نجاح العملية للعودة إلى صفحة السلة الفارغة */
+  onReturnToEmptyCart?: () => void;
 }
 
 type ModalPhase = 'select_and_fill' | 'wallet_password' | 'success';
 
-/** شعار مخصص أنيق لكل محفظة/بنك يمني بألوان هويتها */
 function ProviderBrandLogo({
   id,
   brandColor,
@@ -144,32 +155,168 @@ function ProviderBrandLogo({
 export const YemenPaymentModal = ({
   isOpen,
   onClose,
-  isWorkshop,
-  grandTotalYer,
+  buyerContext,
   orderDraft,
+  items,
+  financialSummary,
   payment,
   onPaymentChange,
+  onCompleteCheckout,
+  onReturnToEmptyCart,
 }: YemenPaymentModalProps) => {
   const [phase, setPhase] = useState<ModalPhase>('select_and_fill');
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [showWalletPassword, setShowWalletPassword] = useState(false);
-  const [isVerifyingPassword, setIsVerifyingPassword] = useState(false);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [modalErrors, setModalErrors] = useState<Record<string, string>>({});
+  const [confirmedSnapshot, setConfirmedSnapshot] =
+    useState<UnifiedCheckoutPayload | null>(null);
+  const [serverReceipt, setServerReceipt] = useState<{
+    orderNumber: string;
+    pickupCode: string;
+  } | null>(null);
+  const [redirectCountdown, setRedirectCountdown] = useState<number>(4);
 
-  if (!isOpen) return null;
-
-  const visibleProviders = YEMEN_PAYMENT_PROVIDERS.filter((p) =>
-    p.id === 'workshop_credit' ? isWorkshop : true
+  const visibleProviders = useMemo(
+    () =>
+      YEMEN_PAYMENT_PROVIDERS.filter((p) =>
+        p.id === 'workshop_credit' ? buyerContext.isWorkshop : true
+      ),
+    [buyerContext.isWorkshop]
   );
 
   const activeProvider =
     visibleProviders.find((p) => p.id === payment.channel) ??
     visibleProviders[0];
 
+  const grandTotalYer = financialSummary.grandTotalYer;
   const amountDueNow =
     payment.isSplitPayment && activeProvider.supportsSplit
-      ? payment.payNowAmountYer
+      ? Math.min(grandTotalYer, Math.max(1000, payment.payNowAmountYer))
       : grandTotalYer;
+
+  const assembledCheckoutPayload = useMemo<UnifiedCheckoutPayload>(() => {
+    const selectedGov =
+      YEMEN_GOVERNORATES.find((g) => g.id === orderDraft.governorateId) ??
+      YEMEN_GOVERNORATES[0];
+
+    return {
+      meta: {
+        submittedAt: new Date().toISOString(),
+        cartType: buyerContext.cartType,
+        buyerMode: buyerContext.isWorkshop ? 'b2b' : 'b2c',
+        checkoutType: 'instant',
+      },
+      buyer: {
+        userId: buyerContext.userId,
+        fullName: buyerContext.fullName || orderDraft.recipientName.trim(),
+        phone: buyerContext.phone || orderDraft.primaryPhone.trim(),
+        isWorkshop: buyerContext.isWorkshop,
+        workshopId: buyerContext.workshopId,
+        workshopName: buyerContext.workshopName,
+      },
+      delivery: {
+        method: orderDraft.deliveryMethod,
+        recipientName: orderDraft.recipientName.trim(),
+        workshopReceiverName: buyerContext.isWorkshop
+          ? orderDraft.workshopReceiverName.trim() || null
+          : null,
+        needTaxInvoice: buyerContext.isWorkshop
+          ? orderDraft.needTaxInvoice
+          : false,
+        primaryPhone: orderDraft.primaryPhone.trim(),
+        backupPhone: orderDraft.backupPhone.trim() || null,
+        governorateId: selectedGov.id,
+        governorateName: selectedGov.nameAr,
+        district: orderDraft.district,
+        nearestLandmark:
+          orderDraft.deliveryMethod === 'store_pickup'
+            ? 'استلام مباشر من المتجر'
+            : orderDraft.nearestLandmark.trim(),
+        gpsLocationLink: orderDraft.gpsOrWhatsappLocation.trim() || null,
+        coordinates: orderDraft.savedCoords,
+        deliveryWindow: {
+          period: orderDraft.deliveryWindow,
+          fromTime: orderDraft.deliveryFromTime,
+          toTime: orderDraft.deliveryToTime,
+        },
+        cargoCompany:
+          orderDraft.deliveryMethod === 'intercity_cargo'
+            ? orderDraft.cargoCompany
+            : null,
+        delegate: {
+          enabled:
+            orderDraft.deliveryMethod === 'store_pickup' &&
+            orderDraft.isDelegatePickup,
+          name: orderDraft.delegateName.trim() || null,
+          phone: orderDraft.delegatePhone.trim() || null,
+        },
+        notes: orderDraft.notes.trim() || null,
+      },
+      payment: {
+        channel: payment.channel,
+        channelTitle: activeProvider.fullName,
+        isSplitPayment: payment.isSplitPayment,
+        payNowAmountYer: amountDueNow,
+        remainingAmountYer: Math.max(0, grandTotalYer - amountDueNow),
+        walletPhone:
+          activeProvider.kind === 'wallet'
+            ? payment.walletPhone.trim() || null
+            : null,
+        walletPurchaseCode:
+          activeProvider.kind === 'wallet'
+            ? payment.walletPurchaseCode.trim() || null
+            : null,
+        walletAuthPin:
+          activeProvider.kind === 'wallet'
+            ? payment.walletPassword || null
+            : null,
+        bankReceiptNumber:
+          activeProvider.kind === 'bank'
+            ? payment.bankReceiptNumber.trim() || null
+            : null,
+        bankSenderName:
+          activeProvider.kind === 'bank'
+            ? payment.bankSenderName.trim() || null
+            : null,
+        receiptImageUrl:
+          activeProvider.kind === 'bank' ? payment.receiptPreviewUrl : null,
+      },
+      financialSummary,
+      items,
+    };
+  }, [
+    buyerContext,
+    orderDraft,
+    payment,
+    activeProvider,
+    amountDueNow,
+    grandTotalYer,
+    financialSummary,
+    items,
+  ]);
+
+  // عدّاد تنازلي للانتقال التلقائي إلى صفحة السلة الفارغة بعد النجاح
+  useEffect(() => {
+    if (!isOpen || phase !== 'success') return;
+    setRedirectCountdown(4);
+
+    const interval = setInterval(() => {
+      setRedirectCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          handleFinishAndGoToCart();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isOpen, phase]);
+
+  if (!isOpen) return null;
 
   const handleReceiptImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -177,8 +324,28 @@ export const YemenPaymentModal = ({
     onPaymentChange({ receiptPreviewUrl: URL.createObjectURL(file) });
   };
 
-  // خطوة 1: الضغط على "تأكيد الدفع"
-  const handleProceedFromForm = () => {
+  const finalizeWithAssembledData = async () => {
+    setSubmitError(null);
+    setIsSubmittingOrder(true);
+    try {
+      setConfirmedSnapshot(assembledCheckoutPayload);
+      if (onCompleteCheckout) {
+        const res = await onCompleteCheckout(assembledCheckoutPayload);
+        if (res && typeof res === 'object' && 'orderNumber' in res) {
+          setServerReceipt(res);
+        }
+      }
+      setPhase('success');
+    } catch {
+      setSubmitError(
+        'حدث خطأ أثناء تأكيد الطلب مع الخادم، يرجى المحاولة مرة أخرى.'
+      );
+    } finally {
+      setIsSubmittingOrder(false);
+    }
+  };
+
+  const handleProceedFromForm = async () => {
     const nextErrors: Record<string, string> = {};
     const phoneRegex = /^(77|78|71|73|70)\d{7}$/;
 
@@ -187,13 +354,13 @@ export const YemenPaymentModal = ({
         nextErrors.walletPhone = 'أدخل رقم المحفظة اليمني الصحيح (9 أرقام)';
       }
       if (payment.walletPurchaseCode.trim().length < 4) {
-        nextErrors.walletPurchaseCode = 'أدخل كود الشراء المُولّد من التطبيق';
+        nextErrors.walletPurchaseCode = 'أدخل كود الشراء المُولّد من تطبيق المحفظة';
       }
       setModalErrors(nextErrors);
       if (Object.keys(nextErrors).length > 0) return;
 
-      // الانتقال لمرحلة إدخال كلمة سر المحفظة
       onPaymentChange({ walletPassword: '' });
+      setSubmitError(null);
       setPhase('wallet_password');
       return;
     }
@@ -208,79 +375,86 @@ export const YemenPaymentModal = ({
       setModalErrors(nextErrors);
       if (Object.keys(nextErrors).length > 0) return;
 
-      setPhase('success');
+      await finalizeWithAssembledData();
       return;
     }
 
-    // الدفع عند الاستلام أو آجل الورشة
-    setPhase('success');
+    await finalizeWithAssembledData();
   };
 
-  // خطوة 2: التحقق من كلمة سر المحفظة لإتمام الخصم ونجاح العملية
-  const handleSubmitWalletPassword = (e: React.FormEvent) => {
+  const handleSubmitWalletPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (payment.walletPassword.trim().length < 4) {
+    if (!/^\d{6}$/.test(payment.walletPassword)) {
       setModalErrors({
-        walletPassword: 'يرجى إدخال كلمة سر المحفظة الصحيحة (4 خانات فأكثر)',
+        walletPassword: 'يرجى إدخال رمز المحفظة السري المكون من 6 أرقام',
       });
       return;
     }
 
     setModalErrors({});
-    setIsVerifyingPassword(true);
-    setTimeout(() => {
-      setIsVerifyingPassword(false);
-      setPhase('success');
-    }, 650);
+    await finalizeWithAssembledData();
   };
 
-  const handleCloseModal = () => {
+  const handleFinishAndGoToCart = () => {
+    const wasSuccess = phase === 'success';
     setPhase('select_and_fill');
     setModalErrors({});
+    setSubmitError(null);
     setShowWalletPassword(false);
+    setConfirmedSnapshot(null);
+    setServerReceipt(null);
     onPaymentChange({ walletPassword: '' });
     onClose();
+
+    if (wasSuccess && onReturnToEmptyCart) {
+      onReturnToEmptyCart();
+    }
   };
+
+  const finalData = confirmedSnapshot ?? assembledCheckoutPayload;
+  const displayOrderNumber = serverReceipt?.orderNumber || 'ORD-2026-841920';
+  const displayPickupCode = serverReceipt?.pickupCode || '4829';
 
   return (
     <div
       dir="rtl"
-      onClick={handleCloseModal}
+      onClick={handleFinishAndGoToCart}
       className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-white w-full max-w-2xl max-h-[92vh] rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
       >
-        {/* ==================== المرحلة 3: إيصال نجاح العملية ==================== */}
+        {/* ==================== المرحلة 3: شاشة نجاح الدفع وإفراغ السلة ==================== */}
         {phase === 'success' && (
           <>
             <div className="bg-[#0A1128] text-white p-6 text-center relative space-y-2.5">
               <button
                 type="button"
-                onClick={handleCloseModal}
+                onClick={handleFinishAndGoToCart}
                 aria-label="إغلاق"
                 className="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-8 h-8 stroke-[2.5]" />
+              <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-9 h-9 stroke-[2.5]" />
               </div>
 
               <h3 className="text-lg sm:text-xl font-black">
                 تمت عملية الدفع وتأكيد الطلب بنجاح!
               </h3>
               <p className="text-xs text-slate-300">
-                تم خصم المبلغ وحجزه في ضمان المنصة وإشعار المتجر للتجهيز الفوري
+                تم اعتماد طلبك ({finalData.items.length} أصناف) وتفريغ السلة
+                وإشعار المتجر للتجهيز الفوري
               </p>
 
               <div
                 dir="ltr"
                 className="inline-block px-4 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono text-sm font-black text-[#FDE047]"
               >
-                ORD-2026-841920
+                {displayOrderNumber}
               </div>
             </div>
 
@@ -304,52 +478,58 @@ export const YemenPaymentModal = ({
                   dir="ltr"
                   className="text-xl font-mono font-black tracking-widest bg-white px-3.5 py-1.5 rounded-xl border border-amber-200 text-amber-900"
                 >
-                  4829
+                  {displayPickupCode}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
-                  <span className="text-slate-400 block">المستلم والهاتف</span>
+                  <span className="text-slate-400 block">المستلم والعنوان</span>
                   <p className="font-black text-slate-900">
-                    {orderDraft.recipientName}
+                    {finalData.delivery.recipientName}
                   </p>
-                  <p dir="ltr" className="font-mono text-slate-600 text-right">
-                    {orderDraft.primaryPhone}
+                  <p className="text-slate-600">
+                    {finalData.delivery.governorateName} —{' '}
+                    {finalData.delivery.district}
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
                   <span className="text-slate-400 block">وسيلة السداد والمبلغ</span>
                   <p className="font-black text-slate-900">
-                    {activeProvider.fullName}
+                    {finalData.payment.channelTitle}
                   </p>
                   <p className="font-black text-emerald-700">
-                    {amountDueNow.toLocaleString()} ر.ي
+                    {finalData.payment.payNowAmountYer.toLocaleString()} ر.ي
                   </p>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={handleCloseModal}
-                className="w-full h-11 rounded-xl bg-[#0A1128] hover:bg-slate-800 text-white text-xs sm:text-sm font-black cursor-pointer transition-colors"
+                onClick={handleFinishAndGoToCart}
+                className="w-full h-12 rounded-xl bg-[#0057FF] hover:bg-blue-700 text-white text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
-                إغلاق ومتابعة حالة الطلب
+                <ShoppingCart className="w-4 h-4" />
+                <span>
+                  العودة إلى سلة المشتريات ({redirectCountdown} ث)
+                </span>
               </button>
             </div>
           </>
         )}
 
-        {/* ==================== المرحلة 2: إدخال كلمة سر المحفظة لتأكيد الدفع ==================== */}
+        {/* ==================== المرحلة 2: إدخال كلمة سر المحفظة ==================== */}
         {phase === 'wallet_password' && (
           <form onSubmit={handleSubmitWalletPassword} className="flex flex-col">
             <div className="px-6 py-4 bg-[#0A1128] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
+                  disabled={isSubmittingOrder}
                   onClick={() => {
                     setModalErrors({});
+                    setSubmitError(null);
                     setPhase('select_and_fill');
                   }}
                   aria-label="رجوع"
@@ -364,7 +544,8 @@ export const YemenPaymentModal = ({
 
               <button
                 type="button"
-                onClick={handleCloseModal}
+                disabled={isSubmittingOrder}
+                onClick={handleFinishAndGoToCart}
                 aria-label="إغلاق"
                 className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
               >
@@ -372,8 +553,7 @@ export const YemenPaymentModal = ({
               </button>
             </div>
 
-            <div className="p-6 space-y-5">
-              {/* بطاقة ملخص المحفظة المختارة */}
+            <div className="p-6 space-y-4 overflow-y-auto">
               <div
                 style={{
                   backgroundColor: activeProvider.softBg,
@@ -388,11 +568,11 @@ export const YemenPaymentModal = ({
                   />
                   <div>
                     <p className="text-sm font-black text-slate-900">
-                      {activeProvider.fullName}
+                      {assembledCheckoutPayload.payment.channelTitle}
                     </p>
                     <p className="text-xs font-mono text-slate-600 mt-0.5">
-                      الرقم: {payment.walletPhone} • الكود:{' '}
-                      {payment.walletPurchaseCode}
+                      الرقم: {assembledCheckoutPayload.payment.walletPhone} •
+                      الكود: {assembledCheckoutPayload.payment.walletPurchaseCode}
                     </p>
                   </div>
                 </div>
@@ -405,30 +585,69 @@ export const YemenPaymentModal = ({
                     style={{ color: activeProvider.brandColor }}
                     className="text-base font-black"
                   >
-                    {amountDueNow.toLocaleString()} ر.ي
+                    {assembledCheckoutPayload.payment.payNowAmountYer.toLocaleString()}{' '}
+                    ر.ي
                   </span>
                 </div>
               </div>
 
-              {/* حقل كلمة سر المحفظة */}
-              <div className="space-y-2">
-                <label className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                  <KeyRound className="w-4 h-4 text-slate-500" />
-                  <span>أدخل كلمة سر المحفظة (الرمز السري) لإتمام الخصم *</span>
-                </label>
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11.5px] text-slate-700">
+                <div className="flex items-center gap-1.5">
+                  <Package className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span>
+                    القطع المجمّعة:{' '}
+                    <strong className="text-slate-900">
+                      {assembledCheckoutPayload.financialSummary.selectedUnitsCount}{' '}
+                      قطع ({assembledCheckoutPayload.items.length} أصناف)
+                    </strong>
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="truncate">
+                    الوجهة:{' '}
+                    <strong className="text-slate-900">
+                      {assembledCheckoutPayload.delivery.governorateName} —{' '}
+                      {assembledCheckoutPayload.delivery.district}
+                    </strong>
+                  </span>
+                </div>
+              </div>
+
+<div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <KeyRound className="w-4 h-4 text-slate-500" />
+                    <span>أدخل كلمة سر المحفظة (6 أرقام) لإتمام الخصم *</span>
+                  </label>
+                  <span
+                    dir="ltr"
+                    className="text-[11px] font-mono font-bold text-slate-400"
+                  >
+                    {payment.walletPassword.length} / 6
+                  </span>
+                </div>
 
                 <div className="relative">
                   <input
                     type={showWalletPassword ? 'text' : 'password'}
+                    inputMode="numeric"
                     dir="ltr"
                     autoFocus
+                    maxLength={6}
+                    disabled={isSubmittingOrder}
                     value={payment.walletPassword}
                     onChange={(e) => {
+                      const digitsOnly = e.target.value
+                        .replace(/\D/g, '')
+                        .slice(0, 6);
                       setModalErrors({});
-                      onPaymentChange({ walletPassword: e.target.value });
+                      setSubmitError(null);
+                      onPaymentChange({ walletPassword: digitsOnly });
                     }}
-                    placeholder="••••••••"
-                    className={`w-full h-12 px-4 pl-12 rounded-xl border bg-slate-50 focus:bg-white outline-none font-mono text-base font-black tracking-widest text-center ${
+                    placeholder="••••••"
+                    className={`w-full h-12 px-4 pl-12 rounded-xl border bg-slate-50 focus:bg-white outline-none font-mono text-lg font-black tracking-[0.35em] text-center ${
                       modalErrors.walletPassword
                         ? 'border-rose-400'
                         : 'border-slate-300 focus:border-[#0057FF]'
@@ -457,6 +676,13 @@ export const YemenPaymentModal = ({
                   </p>
                 )}
 
+                {submitError && (
+                  <p className="text-xs font-bold text-rose-600 flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{submitError}</span>
+                  </p>
+                )}
+
                 <p className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>
@@ -464,13 +690,12 @@ export const YemenPaymentModal = ({
                     إطلاقاً.
                   </span>
                 </p>
-              </div>
-            </div>
+              </div>            </div>
 
             <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
               <button
                 type="button"
-                disabled={isVerifyingPassword}
+                disabled={isSubmittingOrder}
                 onClick={() => setPhase('select_and_fill')}
                 className="h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
               >
@@ -479,14 +704,14 @@ export const YemenPaymentModal = ({
 
               <button
                 type="submit"
-                disabled={isVerifyingPassword}
+                disabled={isSubmittingOrder}
                 style={{ backgroundColor: activeProvider.brandColor }}
                 className="h-11 px-7 rounded-xl text-white text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-60"
               >
-                {isVerifyingPassword ? (
+                {isSubmittingOrder ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>جاري التحقق وإتمام الخصم...</span>
+                    <span>جاري إتمام الطلب وتفريغ السلة...</span>
                   </>
                 ) : (
                   <>
@@ -499,7 +724,7 @@ export const YemenPaymentModal = ({
           </form>
         )}
 
-        {/* ==================== المرحلة 1: مربعات المحافظ والبنوك في الأعلى + حقول الإدخال في الأسفل ==================== */}
+        {/* ==================== المرحلة 1: اختيار المحفظة وإدخال بيانات السداد ==================== */}
         {phase === 'select_and_fill' && (
           <>
             <div className="px-5 sm:px-6 py-4 bg-[#0A1128] text-white flex items-center justify-between gap-3 shrink-0">
@@ -518,7 +743,7 @@ export const YemenPaymentModal = ({
 
               <button
                 type="button"
-                onClick={handleCloseModal}
+                onClick={handleFinishAndGoToCart}
                 aria-label="إغلاق"
                 className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
               >
@@ -527,7 +752,6 @@ export const YemenPaymentModal = ({
             </div>
 
             <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-              {/* 1. مربعات المحافظ والبنوك الصغيرة في الأعلى */}
               <div className="space-y-2.5">
                 <label className="text-xs font-black text-slate-800 block">
                   اختر المحفظة الإلكترونية أو وسيلة السداد:
@@ -542,6 +766,7 @@ export const YemenPaymentModal = ({
                         type="button"
                         onClick={() => {
                           setModalErrors({});
+                          setSubmitError(null);
                           onPaymentChange({
                             channel: prov.id,
                             isSplitPayment: prov.supportsSplit
@@ -586,12 +811,10 @@ export const YemenPaymentModal = ({
                 </div>
               </div>
 
-              {/* 2. لوحة مدخلات الوسيلة المختارة في الأسفل */}
               <div
                 style={{ borderColor: activeProvider.borderColor }}
                 className="rounded-2xl border bg-white p-4 sm:p-5 space-y-4"
               >
-                {/* رأس المحفظة/الوسيلة المختارة */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <ProviderBrandLogo
@@ -629,7 +852,6 @@ export const YemenPaymentModal = ({
                   )}
                 </div>
 
-                {/* مبلغ الدفعة الأولى في حال تفعيل التجزئة */}
                 {payment.isSplitPayment && activeProvider.supportsSplit && (
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center gap-2.5">
                     <input
@@ -660,7 +882,6 @@ export const YemenPaymentModal = ({
                   </div>
                 )}
 
-                {/* حقلان جميلان للمحافظ الإلكترونية: رقم المحفظة + كود الشراء */}
                 {activeProvider.kind === 'wallet' && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -729,7 +950,6 @@ export const YemenPaymentModal = ({
                   </div>
                 )}
 
-                {/* حقول إيداع بنك الكريمي */}
                 {activeProvider.kind === 'bank' && (
                   <div className="space-y-3.5">
                     <div
@@ -881,10 +1101,16 @@ export const YemenPaymentModal = ({
                     <span className="text-emerald-700">مؤهل للسداد الآجل ✓</span>
                   </div>
                 )}
+
+                {submitError && (
+                  <p className="text-xs font-bold text-rose-600 flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{submitError}</span>
+                  </p>
+                )}
               </div>
             </div>
 
-            {/* تذييل الأزرار */}
             <div className="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                 <Lock className="w-3.5 h-3.5 text-emerald-600" />
@@ -894,7 +1120,8 @@ export const YemenPaymentModal = ({
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
-                  onClick={handleCloseModal}
+                  disabled={isSubmittingOrder}
+                  onClick={handleFinishAndGoToCart}
                   className="h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer"
                 >
                   إلغاء
@@ -902,14 +1129,24 @@ export const YemenPaymentModal = ({
 
                 <button
                   type="button"
+                  disabled={isSubmittingOrder}
                   onClick={handleProceedFromForm}
                   style={{ backgroundColor: activeProvider.brandColor }}
-                  className="flex-1 sm:flex-initial h-11 px-6 rounded-xl text-white text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                  className="flex-1 sm:flex-initial h-11 px-6 rounded-xl text-white text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-60"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>
-                    تأكيد الدفع ({amountDueNow.toLocaleString()} ر.ي)
-                  </span>
+                  {isSubmittingOrder ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>جاري التأكيد...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>
+                        تأكيد الدفع ({amountDueNow.toLocaleString()} ر.ي)
+                      </span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>

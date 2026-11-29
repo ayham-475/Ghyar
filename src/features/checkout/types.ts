@@ -244,3 +244,95 @@ export const YEMEN_PAYMENT_PROVIDERS: YemenProviderTileMeta[] = [
     borderColor: '#60A5FA',
   },
 ];
+
+
+export interface CheckoutBuyerContext {
+  userId: string | number | null;
+  fullName: string;
+  phone: string;
+  isWorkshop: boolean;
+  workshopId: string | number | null;
+  workshopName: string | null;
+  cartType: 'standard' | 'express_checkout';
+}
+
+export interface CheckoutLineItemSummary {
+  cartItemId: string;
+  inventoryId: string | number | null;
+  storeId: string;
+  storeName: string;
+  partName: string;
+  oemNumber: string;
+  quantity: number;
+  unitPriceYer: number;
+  lineTotalYer: number;
+  isFitmentVerified: boolean;
+}
+
+export interface CheckoutFinancialTotals {
+  selectedUnitsCount: number;
+  storesCount: number;
+  subTotalYer: number;
+  b2bSavingsYer: number;
+  shippingFeeYer: number;
+  vatAmountYer: number;
+  grandTotalYer: number;
+}
+
+export interface UnifiedCheckoutPayload {
+  meta: {
+    submittedAt: string;
+    cartType: 'standard' | 'express_checkout';
+    buyerMode: 'b2c' | 'b2b';
+    checkoutType: 'instant' | 'rfq_award';
+  };
+  buyer: {
+    userId: string | number | null;
+    fullName: string;
+    phone: string;
+    isWorkshop: boolean;
+    workshopId: string | number | null;
+    workshopName: string | null;
+  };
+  delivery: {
+    method: DeliveryMethod;
+    recipientName: string;
+    workshopReceiverName: string | null;
+    needTaxInvoice: boolean;
+    primaryPhone: string;
+    backupPhone: string | null;
+    governorateId: string;
+    governorateName: string;
+    district: string;
+    nearestLandmark: string;
+    gpsLocationLink: string | null;
+    coordinates: SavedLocationCoords | null;
+    deliveryWindow: {
+      period: DeliveryWindowId;
+      fromTime: string;
+      toTime: string;
+    };
+    cargoCompany: string | null;
+    delegate: {
+      enabled: boolean;
+      name: string | null;
+      phone: string | null;
+    };
+    notes: string | null;
+  };
+  payment: {
+    channel: YemenPaymentChannel;
+    channelTitle: string;
+    isSplitPayment: boolean;
+    payNowAmountYer: number;
+    remainingAmountYer: number;
+    walletPhone: string | null;
+    walletPurchaseCode: string | null;
+    walletAuthPin: string | null;
+    bankReceiptNumber: string | null;
+    bankSenderName: string | null;
+    receiptImageUrl: string | null;
+  };
+  financialSummary: CheckoutFinancialTotals;
+  items: CheckoutLineItemSummary[];
+}

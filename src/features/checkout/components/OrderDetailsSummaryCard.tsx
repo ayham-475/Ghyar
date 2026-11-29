@@ -81,7 +81,6 @@ export const OrderDetailsSummaryCard = ({
       </div>
 
       <div className="p-5 space-y-4">
-        {/* ملخص حي لتفاصيل الطلب الذي أدخله العميل */}
         <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5 text-xs">
           <div className="flex items-center justify-between pb-2 border-b border-slate-200/70">
             <span className="font-black text-slate-900">ملخص بيانات الاستلام</span>
@@ -151,7 +150,6 @@ export const OrderDetailsSummaryCard = ({
               </span>
             </div>
 
-            {/* شارة حفظ إحداثيات GPS */}
             {orderDraft.deliveryMethod === 'city_courier' &&
               orderDraft.savedCoords && (
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
@@ -160,7 +158,6 @@ export const OrderDetailsSummaryCard = ({
                 </div>
               )}
 
-            {/* فترة التوصيل الدقيقة من - إلى */}
             {orderDraft.deliveryMethod === 'city_courier' && (
               <div className="flex items-center gap-2 text-[11px] text-slate-600 font-semibold">
                 <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -186,7 +183,6 @@ export const OrderDetailsSummaryCard = ({
           </div>
         </div>
 
-        {/* توزيع الشحنات */}
         <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
           <span className="font-bold text-slate-700 truncate">• {storeName}</span>
           <span className="font-black text-emerald-600 shrink-0">
@@ -196,7 +192,6 @@ export const OrderDetailsSummaryCard = ({
           </span>
         </div>
 
-        {/* التفصيل المالي */}
         <div className="space-y-2 pt-2 border-t border-slate-100 text-xs">
           <div className="flex justify-between">
             <span className="font-bold text-slate-500">المجموع الفرعي</span>
@@ -237,7 +232,6 @@ export const OrderDetailsSummaryCard = ({
           </div>
         </div>
 
-        {/* الإجمالي المستحق */}
         <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex items-center justify-between">
           <div>
             <span className="block text-xs font-black text-slate-800">
@@ -255,7 +249,6 @@ export const OrderDetailsSummaryCard = ({
           </div>
         </div>
 
-        {/* زر الدفع الآن */}
         <button
           type="button"
           onClick={onOpenPaymentModal}
