@@ -1,11 +1,8 @@
-
-
 'use client';
 
 import React from 'react';
 import Link from 'next/link';
 import {
-  Printer,
   PackageCheck,
   Send,
   Eye,
@@ -15,111 +12,144 @@ import {
   Truck,
   Store,
   PackageSearch,
+  Phone,
 } from 'lucide-react';
-import { Order } from '../types';
+import { EnrichedSellerOrder } from '../services/order.service';
 
 interface OrdersTableProps {
-  orders: Order[];
+  orders: EnrichedSellerOrder[];
   totalOrdersCount?: number;
   onResetFilters?: () => void;
+  onStatusChange?: (
+    orderId: string | number,
+    nextStatus: EnrichedSellerOrder['vendor_status']
+  ) => void;
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-[#DBEAFE] text-[#1D4ED8] border-blue-200',
-  confirmed: 'bg-[#FEF3C7] text-[#D97706] border-amber-200',
-  shipped: 'bg-[#F3E8FF] text-[#9333EA] border-purple-200',
-  delivered: 'bg-[#D1FAE5] text-[#059669] border-emerald-200',
-  cancelled: 'bg-[#FEE2E2] text-[#DC2626] border-red-200',
+  awaiting_payment: 'bg-amber-50 text-amber-700 border-amber-200',
+  preparing: 'bg-blue-50 text-blue-700 border-blue-200',
+  shipped: 'bg-purple-50 text-purple-700 border-purple-200',
+  delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  cancelled: 'bg-red-50 text-red-700 border-red-200',
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  pending: 'جديد',
-  confirmed: 'قيد التجهيز',
-  shipped: 'جاهز للتسليم',
+  awaiting_payment: 'بانتظار الدفع',
+  preparing: 'قيد التجهيز',
+  shipped: 'تم الشحن',
   delivered: 'مكتمل',
   cancelled: 'ملغي',
 };
 
 const PAYMENT_LABELS: Record<string, string> = {
-  bank_transfer: 'حوالة بنكية',
+  jawali: 'جوالي',
+  onecash: 'ون كاش',
+  floosak: 'فلوسك',
+  mahfazati: 'محفظتي',
+  kuraimi_deposit: 'إيداع الكريمي',
   cod: 'عند الاستلام',
+  workshop_credit: 'آجل (B2B)',
 };
 
-const PAYMENT_STATUS_COLORS: Record<string, string> = {
-  paid: 'text-[#059669]',
-  unpaid: 'text-[#DC2626]',
-  pending: 'text-[#D97706]',
+const DELIVERY_LABELS: Record<string, string> = {
+  city_courier: 'مندوب داخل المدينة',
+  intercity_cargo: 'شحن للمحافظات',
+  store_pickup: 'استلام من المتجر',
 };
 
-const PAYMENT_STATUS_LABELS: Record<string, string> = {
-  paid: 'مدفوع',
-  unpaid: 'غير مدفوع',
-  pending: 'بانتظار التأكيد',
-};
+function getPaymentBadge(order: EnrichedSellerOrder) {
+  const method = order.customerOrder?.payment_method;
+  if (order.vendor_status === 'awaiting_payment') {
+    return { label: 'مراجعة السند', color: 'text-amber-600' };
+  }
+  if (method === 'cod') {
+    return { label: 'تحصيل نقدي', color: 'text-amber-600' };
+  }
+  if (method === 'workshop_credit') {
+    return { label: 'آجل معتمد', color: 'text-blue-600' };
+  }
+  return { label: 'مدفوع', color: 'text-emerald-600' };
+}
 
 function OrderWorkflowAction({
   order,
   compact = false,
+  onStatusChange,
 }: {
-  order: Order;
+  order: EnrichedSellerOrder;
   compact?: boolean;
+  onStatusChange?: OrdersTableProps['onStatusChange'];
 }) {
-  const baseClass = compact
-    ? 'h-9 px-3.5 rounded-xl text-[11.5px] font-black flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer shrink-0'
-    : 'w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-[12px] font-black transition-colors shadow-2xs cursor-pointer';
+  const orderRef = order.customerOrder?.order_number || order.id;
 
-  if (order.order_status === 'pending') {
+  const btnClass = compact
+    ? 'h-8.5 px-3 rounded-xl text-[11.5px] font-black inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all active:scale-[0.98] cursor-pointer shrink-0'
+    : 'h-9 px-3 rounded-xl text-[12px] font-black inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer';
+
+  if (order.vendor_status === 'preparing') {
     return (
-      <button
-        type="button"
-        className={`${baseClass} bg-[#0057FF] text-white hover:bg-blue-700 shadow-sm shadow-blue-500/20`}
-      >
-        <PackageCheck className="w-3.5 h-3.5" />
-        <span>{compact ? 'موافقة وتجهيز' : 'الموافقة وبدء التجهيز'}</span>
-      </button>
+      <div className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <button
+          type="button"
+          onClick={() => onStatusChange?.(order.id, 'shipped')}
+          className={`${btnClass} bg-[#0057FF] text-white hover:bg-blue-700 shadow-2xs`}
+        >
+          <Send className="w-3.5 h-3.5 shrink-0" />
+          <span>تأكيد الشحن</span>
+        </button>
+        <Link
+          href={`/orders/${orderRef}`}
+          title="عرض تفاصيل الطلب"
+          className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 inline-flex items-center justify-center shrink-0 transition-colors"
+        >
+          <Eye className="w-4 h-4" />
+        </Link>
+      </div>
     );
   }
 
-  if (order.order_status === 'confirmed') {
+  if (order.vendor_status === 'shipped') {
     return (
-      <button
-        type="button"
-        className={`${baseClass} bg-orange-100 text-orange-700 border border-orange-200 hover:bg-orange-200`}
-      >
-        <Printer className="w-3.5 h-3.5" />
-        <span>{compact ? 'قائمة التجهيز' : 'طباعة قائمة التجهيز'}</span>
-      </button>
-    );
-  }
-
-  if (order.order_status === 'shipped') {
-    return (
-      <button
-        type="button"
-        className={`${baseClass} bg-purple-100 text-purple-700 border border-purple-200 hover:bg-purple-200`}
-      >
-        <Send className="w-3.5 h-3.5" />
-        <span>{compact ? 'بوليصة الشحن' : 'إضافة بوليصة الشحن'}</span>
-      </button>
+      <div className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <button
+          type="button"
+          onClick={() => onStatusChange?.(order.id, 'delivered')}
+          className={`${btnClass} bg-purple-600 text-white hover:bg-purple-700 shadow-2xs`}
+        >
+          <PackageCheck className="w-3.5 h-3.5 shrink-0" />
+          <span>تأكيد التسليم</span>
+        </button>
+        <Link
+          href={`/orders/${orderRef}`}
+          title="عرض تفاصيل الطلب"
+          className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 inline-flex items-center justify-center shrink-0 transition-colors"
+        >
+          <Eye className="w-4 h-4" />
+        </Link>
+      </div>
     );
   }
 
   return (
     <Link
-      href={`/orders/${order.order_code}`}
-      className={`${baseClass} bg-white border border-slate-300 text-slate-700 hover:bg-slate-50`}
+      href={`/orders/${orderRef}`}
+      className={`${btnClass} bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300`}
     >
-      <Eye className="w-3.5 h-3.5" />
-      <span>عرض الفاتورة</span>
+      <Eye className="w-3.5 h-3.5 shrink-0" />
+      <span>عرض التفاصيل</span>
     </Link>
   );
 }
 
 export const OrdersTable = ({
   orders,
-  totalOrdersCount = 245,
+  totalOrdersCount,
   onResetFilters,
+  onStatusChange,
 }: OrdersTableProps) => {
+  const totalCount = totalOrdersCount ?? orders.length;
+
   if (orders.length === 0) {
     return (
       <div
@@ -151,7 +181,7 @@ export const OrdersTable = ({
   return (
     <div className="space-y-4" dir="rtl">
       {/* ================================================================= */}
-      {/* 1. عرض البطاقات للهواتف والتابلت (< 1024px) مع سكرول ناعم ومخفي   */}
+      {/* 1. عرض البطاقات للهواتف والتابلت (< 1024px)                       */}
       {/* ================================================================= */}
       <div
         style={{
@@ -162,14 +192,31 @@ export const OrdersTable = ({
         className="lg:hidden max-h-[68dvh] overflow-y-auto overscroll-contain scroll-smooth grid grid-cols-1 md:grid-cols-2 gap-3 pb-1 [&::-webkit-scrollbar]:hidden"
       >
         {orders.map((order) => {
-          const isCancelled = order.order_status === 'cancelled';
-          const total = order.total_amount_yer || 0;
-          const commission = order.commission_amount || 0;
-          const netProfit = total - commission;
+          const co = order.customerOrder;
+          const isCancelled = order.vendor_status === 'cancelled';
+          const grossTotal =
+            Number(order.sub_total_yer || 0) +
+            Number(order.shipping_fee_yer || 0);
+          const commission = Number(order.platform_commission || 0);
+          const netPayout = Number(
+            order.net_vendor_payout ?? grossTotal - commission
+          );
+
+          const orderNumber = co?.order_number || `#${order.id}`;
+          const recipientName =
+            co?.recipient_name || `عميل #${co?.user_id ?? order.id}`;
+          const fullAddress = co
+            ? `${co.governorate} - ${co.district}${
+                co.nearest_landmark ? ` (${co.nearest_landmark})` : ''
+              }`
+            : '';
+          const deliveryMethod = co?.delivery_method || 'city_courier';
+          const paymentMethod = co?.payment_method || '';
+          const paymentBadge = getPaymentBadge(order);
 
           const dateObj = new Date(order.created_at);
-          const formattedDate = dateObj.toLocaleDateString('ar-SA');
-          const formattedTime = dateObj.toLocaleTimeString('ar-SA', {
+          const formattedDate = dateObj.toLocaleDateString('ar-YE');
+          const formattedTime = dateObj.toLocaleTimeString('ar-YE', {
             hour: '2-digit',
             minute: '2-digit',
           });
@@ -183,20 +230,24 @@ export const OrdersTable = ({
                   : 'bg-white border-slate-200/90 hover:border-blue-200'
               }`}
             >
-              {/* رأس البطاقة */}
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <Link
-                      href={`/orders/${order.order_code}`}
+                      href={`/orders/${orderNumber}`}
                       dir="ltr"
-                      className="text-[15px] font-black text-[#0F172A] hover:text-blue-600 transition-colors"
+                      className="text-[14px] font-black text-[#0F172A] hover:text-blue-600 whitespace-nowrap"
                     >
-                      {order.order_code}
+                      {orderNumber}
                     </Link>
-                    <span className="text-[11px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-                      Q-{order.quote_id}
-                    </span>
+                    {order.tracking_number && (
+                      <span
+                        dir="ltr"
+                        className="text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap"
+                      >
+                        {order.tracking_number}
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 mt-1">
                     <Clock className="w-3 h-3" />
@@ -207,69 +258,76 @@ export const OrdersTable = ({
                 </div>
 
                 <span
-                  className={`px-3 py-1 rounded-xl text-[11px] font-black border shrink-0 ${
-                    STATUS_STYLES[order.order_status] ||
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-black border whitespace-nowrap shrink-0 ${
+                    STATUS_STYLES[order.vendor_status] ||
                     'bg-slate-100 text-slate-600 border-slate-200'
                   }`}
                 >
-                  {STATUS_LABELS[order.order_status] || order.order_status}
+                  {STATUS_LABELS[order.vendor_status] || order.vendor_status}
                 </span>
               </div>
 
-              {/* بيانات العميل والاستلام */}
               <div className="bg-slate-50/80 rounded-xl p-2.5 border border-slate-100 space-y-1.5 text-[12px]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 font-extrabold text-slate-800">
-                    <User className="w-3.5 h-3.5 text-slate-400" />
-                    عميل #{order.user_id}
+                  <span className="flex items-center gap-1.5 font-extrabold text-slate-800 truncate">
+                    <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span className="truncate">{recipientName}</span>
                   </span>
 
-                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200/70">
-                    {order.fulfillment_type === 'delivery' ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200/70 whitespace-nowrap shrink-0">
+                    {deliveryMethod === 'store_pickup' ? (
                       <>
-                        <Truck className="w-3 h-3 text-blue-600" /> توصيل
+                        <Store className="w-3 h-3 text-amber-600" /> استلام
+                        مباشر
                       </>
                     ) : (
                       <>
-                        <Store className="w-3 h-3 text-amber-600" /> استلام من الفرع
+                        <Truck className="w-3 h-3 text-blue-600" />{' '}
+                        {DELIVERY_LABELS[deliveryMethod] || 'توصيل'}
                       </>
                     )}
                   </span>
                 </div>
 
-                {order.delivery_address && (
+                {co?.primary_phone && (
+                  <p className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-slate-600">
+                    <Phone className="w-3 h-3 text-slate-400 shrink-0" />
+                    <span dir="ltr">{co.primary_phone}</span>
+                  </p>
+                )}
+
+                {fullAddress && (
                   <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-slate-500 truncate">
                     <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="truncate">{order.delivery_address}</span>
+                    <span className="truncate">{fullAddress}</span>
                   </p>
                 )}
               </div>
 
-              {/* شريط التشريح المالي */}
               {!isCancelled ? (
                 <div className="grid grid-cols-3 gap-1.5 bg-slate-50/60 rounded-xl p-2 border border-slate-100 text-center">
                   <div>
                     <span className="block text-[10px] font-bold text-slate-400">
                       الإجمالي
                     </span>
-                    <span className="text-[11.5px] font-extrabold text-slate-500 line-through">
-                      {total.toLocaleString()}
+                    <span className="text-[11.5px] font-extrabold text-slate-600 whitespace-nowrap">
+                      {grossTotal.toLocaleString()}
                     </span>
                   </div>
                   <div className="border-x border-slate-200/70">
                     <span className="block text-[10px] font-bold text-slate-400">
                       العمولة
                     </span>
-                    <span className="text-[11.5px] font-extrabold text-red-500">
+                    <span className="text-[11.5px] font-extrabold text-red-500 whitespace-nowrap">
                       -{commission.toLocaleString()}
                     </span>
                   </div>
                   <div>
                     <span className="block text-[10px] font-bold text-emerald-700">
-                      صافي ربحك
+                      صافي مستحقك
                     </span>
-                    <span className="text-[12.5px] font-black text-[#059669]">
-                      {netProfit.toLocaleString()} ر.ي
+                    <span className="text-[12px] font-black text-[#059669] whitespace-nowrap">
+                      {netPayout.toLocaleString()} ر.ي
                     </span>
                   </div>
                 </div>
@@ -278,31 +336,28 @@ export const OrdersTable = ({
                   <span className="font-bold text-slate-400">
                     قيمة الطلب الملغي:
                   </span>
-                  <span className="font-black text-slate-400">
-                    {total.toLocaleString()} ريال
+                  <span className="font-black text-slate-400 whitespace-nowrap">
+                    {grossTotal.toLocaleString()} ر.ي
                   </span>
                 </div>
               )}
 
-              {/* تذييل البطاقة */}
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                <div className="min-w-0">
-                  <span
-                    className={`block text-[11.5px] font-black ${
-                      PAYMENT_STATUS_COLORS[order.payment_status] ||
-                      'text-slate-600'
-                    }`}
-                  >
-                    {PAYMENT_STATUS_LABELS[order.payment_status] ||
-                      order.payment_status}
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold whitespace-nowrap">
+                  <span className={paymentBadge.color}>
+                    {paymentBadge.label}
                   </span>
-                  <span className="block text-[10px] font-bold text-slate-400 truncate">
-                    {PAYMENT_LABELS[order.payment_method] ||
-                      order.payment_method}
+                  <span className="text-slate-300">•</span>
+                  <span className="text-slate-500">
+                    {PAYMENT_LABELS[paymentMethod] || paymentMethod}
                   </span>
                 </div>
 
-                <OrderWorkflowAction order={order} compact={true} />
+                <OrderWorkflowAction
+                  order={order}
+                  compact={true}
+                  onStatusChange={onStatusChange}
+                />
               </div>
             </div>
           );
@@ -310,35 +365,35 @@ export const OrdersTable = ({
       </div>
 
       {/* ================================================================= */}
-      {/* 2. عرض الجدول للحاسوب (>= 1024px) مع سكرول ناعم ومخفي           */}
+      {/* 2. عرض الجدول للحاسوب (>= 1024px) — صفوف أفقية متوازنة وواضحة    */}
       {/* ================================================================= */}
       <div className="hidden lg:flex bg-white rounded-[20px] border border-slate-200/90 shadow-sm overflow-hidden flex-col">
         <div
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          className="overflow-x-auto overflow-y-auto max-h-[520px] overscroll-contain scroll-smooth [&::-webkit-scrollbar]:hidden"
+          className="overflow-x-auto overflow-y-auto max-h-[540px] overscroll-contain scroll-smooth [&::-webkit-scrollbar]:hidden"
         >
-          <table className="w-full text-right border-collapse min-w-[1020px]">
-            <thead className="bg-[#F8FAFC] sticky top-0 z-10 border-b border-slate-200/80 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <table className="w-full text-right border-collapse min-w-[1140px]">
+            <thead className="bg-[#F8FAFC] sticky top-0 z-10 border-b border-slate-200/80">
               <tr>
-                <th className="py-4 px-5 text-[13px] font-extrabold text-slate-600 text-right">
-                  رقم الطلب والتسعيرة
+                <th className="py-3.5 px-4 text-[12.5px] font-extrabold text-slate-600 text-right whitespace-nowrap w-[165px]">
+                  رقم الطلب والبوليصة
                 </th>
-                <th className="py-4 px-5 text-[13px] font-extrabold text-slate-600 text-right">
-                  العميل والعنوان
+                <th className="py-3.5 px-4 text-[12.5px] font-extrabold text-slate-600 text-right whitespace-nowrap">
+                  المستلم والعنوان
                 </th>
-                <th className="py-4 px-4 text-[13px] font-extrabold text-slate-600 text-center">
+                <th className="py-3.5 px-4 text-[12.5px] font-extrabold text-slate-600 text-center whitespace-nowrap w-[195px]">
                   الاستلام والدفع
                 </th>
-                <th className="py-4 px-4 text-[13px] font-extrabold text-slate-600 text-center">
-                  التسوية (صافي الأرباح)
+                <th className="py-3.5 px-4 text-[12.5px] font-extrabold text-slate-600 text-center whitespace-nowrap w-[175px]">
+                  التسوية (صافي المستحق)
                 </th>
-                <th className="py-4 px-4 text-[13px] font-extrabold text-slate-600 text-center">
+                <th className="py-3.5 px-4 text-[12.5px] font-extrabold text-slate-600 text-center whitespace-nowrap w-[120px]">
                   التاريخ والوقت
                 </th>
-                <th className="py-4 px-4 text-[13px] font-extrabold text-slate-600 text-center">
+                <th className="py-3.5 px-4 text-[12.5px] font-extrabold text-slate-600 text-center whitespace-nowrap w-[125px]">
                   الحالة
                 </th>
-                <th className="py-4 px-5 text-[13px] font-extrabold text-slate-600 text-center">
+                <th className="py-3.5 px-4 text-[12.5px] font-extrabold text-slate-600 text-center whitespace-nowrap w-[175px]">
                   الإجراء اللوجستي
                 </th>
               </tr>
@@ -346,11 +401,31 @@ export const OrdersTable = ({
 
             <tbody className="divide-y divide-slate-100">
               {orders.map((order) => {
-                const isCancelled = order.order_status === 'cancelled';
+                const co = order.customerOrder;
+                const isCancelled = order.vendor_status === 'cancelled';
+                const grossTotal =
+                  Number(order.sub_total_yer || 0) +
+                  Number(order.shipping_fee_yer || 0);
+                const commission = Number(order.platform_commission || 0);
+                const netPayout = Number(
+                  order.net_vendor_payout ?? grossTotal - commission
+                );
+
+                const orderNumber = co?.order_number || `#${order.id}`;
+                const recipientName =
+                  co?.recipient_name || `عميل #${co?.user_id ?? order.id}`;
+                const fullAddress = co
+                  ? `${co.governorate} - ${co.district}${
+                      co.nearest_landmark ? ` (${co.nearest_landmark})` : ''
+                    }`
+                  : '';
+                const deliveryMethod = co?.delivery_method || 'city_courier';
+                const paymentMethod = co?.payment_method || '';
+                const paymentBadge = getPaymentBadge(order);
 
                 const dateObj = new Date(order.created_at);
-                const formattedDate = dateObj.toLocaleDateString('ar-SA');
-                const formattedTime = dateObj.toLocaleTimeString('ar-SA', {
+                const formattedDate = dateObj.toLocaleDateString('ar-YE');
+                const formattedTime = dateObj.toLocaleTimeString('ar-YE', {
                   hour: '2-digit',
                   minute: '2-digit',
                 });
@@ -358,111 +433,132 @@ export const OrdersTable = ({
                 return (
                   <tr
                     key={order.id}
-                    className={`transition-colors hover:bg-slate-50/70 ${
+                    className={`transition-colors hover:bg-slate-50/80 ${
                       isCancelled ? 'bg-red-50/10' : 'bg-white'
                     }`}
                   >
-                    {/* 1. رقم الطلب والتسعيرة */}
-                    <td className="py-4 px-5 align-middle">
+                    {/* 1. رقم الطلب والبوليصة (سطران فقط بدون كسر) */}
+                    <td className="py-3.5 px-4 align-middle whitespace-nowrap">
                       <Link
-                        href={`/orders/${order.order_code}`}
-                        className="text-[15px] font-black text-[#0F172A] hover:text-blue-600 transition-colors leading-snug block"
+                        href={`/orders/${orderNumber}`}
                         dir="ltr"
+                        className="text-[13.5px] font-black text-[#0F172A] hover:text-[#0057FF] transition-colors inline-block"
                       >
-                        {order.order_code}
+                        {orderNumber}
                       </Link>
-                      <p className="text-[11.5px] font-extrabold mt-1 text-slate-500">
-                        تسعيرة رقم: Q-{order.quote_id}
-                      </p>
-                    </td>
-
-                    {/* 2. العميل والعنوان */}
-                    <td className="py-4 px-5 align-middle">
-                      <p className="text-[14px] font-black text-[#0F172A] leading-snug">
-                        عميل #{order.user_id}
-                      </p>
-                      <p
-                        className="text-[12px] font-bold text-slate-500 mt-1 max-w-[200px] truncate"
-                        title={order.delivery_address}
-                      >
-                        {order.delivery_address}
-                      </p>
-                    </td>
-
-                    {/* 3. الاستلام والدفع */}
-                    <td className="py-4 px-4 align-middle text-center">
-                      <p className="text-[13px] font-black text-[#0F172A]">
-                        {order.fulfillment_type === 'delivery'
-                          ? 'توصيل'
-                          : 'استلام من الفرع'}
-                      </p>
-                      <p
-                        className={`text-[11.5px] font-extrabold mt-1 ${
-                          PAYMENT_STATUS_COLORS[order.payment_status] ||
-                          'text-slate-500'
-                        }`}
-                      >
-                        {PAYMENT_STATUS_LABELS[order.payment_status] ||
-                          order.payment_status}
-                        <span className="text-slate-400 text-[10px] mr-1 block">
-                          (
-                          {PAYMENT_LABELS[order.payment_method] ||
-                            order.payment_method}
-                          )
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span
+                          dir="ltr"
+                          className="text-[11px] font-mono font-bold text-slate-400"
+                        >
+                          {order.tracking_number || `SUB-${order.id}`}
                         </span>
-                      </p>
+                        {co?.checkout_type === 'rfq_award' && (
+                          <span className="text-[10px] font-extrabold bg-blue-50 text-blue-700 px-1.5 py-0.2 rounded">
+                            RFQ
+                          </span>
+                        )}
+                      </div>
                     </td>
 
-                    {/* 4. التشريح المالي الدقيق */}
-                    <td className="py-3 px-4 align-middle text-center">
+                    {/* 2. المستلم والعنوان */}
+                    <td className="py-3.5 px-4 align-middle">
+                      <div className="flex items-center gap-2 whitespace-nowrap">
+                        <span className="text-[13.5px] font-black text-[#0F172A]">
+                          {recipientName}
+                        </span>
+                        {co?.primary_phone && (
+                          <span
+                            dir="ltr"
+                            className="font-mono text-[11px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded"
+                          >
+                            {co.primary_phone}
+                          </span>
+                        )}
+                      </div>
+                      {fullAddress && (
+                        <p
+                          className="text-[11.5px] font-bold text-slate-500 mt-1 max-w-[260px] truncate"
+                          title={fullAddress}
+                        >
+                          {fullAddress}
+                        </p>
+                      )}
+                    </td>
+
+                    {/* 3. الاستلام والدفع (سطران أفقيان واضحان) */}
+                    <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
+                      <div className="inline-flex items-center justify-center gap-1.5 text-[12.5px] font-black text-[#0F172A]">
+                        {deliveryMethod === 'store_pickup' ? (
+                          <Store className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        ) : (
+                          <Truck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        )}
+                        <span>
+                          {DELIVERY_LABELS[deliveryMethod] || 'توصيل'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-center gap-1.5 mt-1 text-[11px] font-extrabold">
+                        <span className={paymentBadge.color}>
+                          {paymentBadge.label}
+                        </span>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-slate-500">
+                          {PAYMENT_LABELS[paymentMethod] || paymentMethod}
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* 4. التشريح المالي (صافي المستحق في سطر والتفصيل في سطر) */}
+                    <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
                       {!isCancelled ? (
-                        <div className="flex flex-col items-center">
-                          <span className="text-[12px] font-bold text-slate-400 line-through decoration-slate-300">
-                            {(order.total_amount_yer || 0).toLocaleString()} ريال
+                        <div className="inline-flex flex-col items-center">
+                          <span className="text-[13.5px] font-black text-[#059669] bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-lg">
+                            {netPayout.toLocaleString()} ر.ي
                           </span>
-                          <span className="text-[10px] font-extrabold text-red-500 my-0.5">
-                            - عمولة (
-                            {(order.commission_amount || 0).toLocaleString()})
-                          </span>
-                          <span className="text-[15px] font-black text-[#059669] bg-emerald-50 px-2.5 py-0.5 rounded-md mt-0.5">
-                            {(
-                              (order.total_amount_yer || 0) -
-                              (order.commission_amount || 0)
-                            ).toLocaleString()}{' '}
-                            ريال
+                          <span className="text-[10.5px] font-bold text-slate-400 mt-1">
+                            {grossTotal.toLocaleString()}{' '}
+                            <span className="text-rose-500">
+                              (-{commission.toLocaleString()})
+                            </span>
                           </span>
                         </div>
                       ) : (
-                        <span className="text-[15px] font-black text-slate-400">
-                          {(order.total_amount_yer || 0).toLocaleString()} ريال
+                        <span className="text-[13px] font-black text-slate-400">
+                          {grossTotal.toLocaleString()} ر.ي
                         </span>
                       )}
                     </td>
 
                     {/* 5. التاريخ والوقت */}
-                    <td className="py-4 px-4 align-middle text-center">
-                      <p className="text-[13px] font-extrabold text-[#1E293B] whitespace-nowrap">
-                        <span>{formattedDate}</span>{' '}
-                        <span className="text-slate-600">{formattedTime}</span>
-                      </p>
-                    </td>
-
-                    {/* 6. الحالة */}
-                    <td className="py-4 px-4 align-middle text-center">
-                      <span
-                        className={`inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl text-[12px] font-black min-w-[92px] border ${
-                          STATUS_STYLES[order.order_status] ||
-                          'bg-slate-100 text-slate-600 border-slate-200'
-                        }`}
-                      >
-                        {STATUS_LABELS[order.order_status] ||
-                          order.order_status}
+                    <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
+                      <span className="block text-[12.5px] font-extrabold text-[#1E293B]">
+                        {formattedDate}
+                      </span>
+                      <span className="block text-[11px] font-bold text-slate-400 mt-0.5">
+                        {formattedTime}
                       </span>
                     </td>
 
-                    {/* 7. الأزرار الديناميكية */}
-                    <td className="py-4 px-5 align-middle text-center">
-                      <OrderWorkflowAction order={order} />
+                    {/* 6. الحالة */}
+                    <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center justify-center px-3 py-1 rounded-xl text-[11.5px] font-black border ${
+                          STATUS_STYLES[order.vendor_status] ||
+                          'bg-slate-100 text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {STATUS_LABELS[order.vendor_status] ||
+                          order.vendor_status}
+                      </span>
+                    </td>
+
+                    {/* 7. الإجراء اللوجستي */}
+                    <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
+                      <OrderWorkflowAction
+                        order={order}
+                        onStatusChange={onStatusChange}
+                      />
                     </td>
                   </tr>
                 );
@@ -473,32 +569,22 @@ export const OrdersTable = ({
       </div>
 
       {/* ================================================================= */}
-      {/* 3. الترقيم السفلي المتجاوب لجميع الشاشات                           */}
+      {/* 3. الترقيم السفلي                                                  */}
       {/* ================================================================= */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
+      <div className="bg-white rounded-2xl border border-slate-200/80 px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
         <p className="text-xs sm:text-[13px] font-bold text-slate-500">
           عرض <strong className="text-slate-800">1</strong> إلى{' '}
           <strong className="text-slate-800">{orders.length}</strong> من أصل{' '}
-          <strong className="text-slate-800">{totalOrdersCount}</strong> طلب مسجل
+          <strong className="text-slate-800">{totalCount}</strong> طلب مسجل
         </p>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {[1, 2, 3, 4].map((page) => {
-            const isActive = page === 1;
-            return (
-              <button
-                key={page}
-                type="button"
-                className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs sm:text-[13px] font-black border transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-[#0057FF] text-white border-[#0057FF] shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                {page}
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            className="w-8.5 h-8.5 rounded-xl flex items-center justify-center text-xs sm:text-[13px] font-black border bg-[#0057FF] text-white border-[#0057FF] shadow-xs cursor-pointer"
+          >
+            1
+          </button>
         </div>
       </div>
     </div>

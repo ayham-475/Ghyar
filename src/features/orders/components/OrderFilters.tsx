@@ -1,18 +1,14 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import {
-  ChevronDown,
-  ArrowUpDown,
-  X,
-  Search,
-} from 'lucide-react';
+import { ChevronDown, ArrowUpDown, X, Search } from 'lucide-react';
 import { OrdersTable } from './OrdersTable';
 import { OrderStatCard } from './OrderStatCard';
-import { Order, OrderStats } from '../types';
+import { OrderStats } from '../types';
+import { EnrichedSellerOrder } from '../services/order.service';
 
 interface OrdersDashboardProps {
-  initialOrders: Order[];
+  initialOrders: EnrichedSellerOrder[];
   stats?: OrderStats;
 }
 
@@ -20,20 +16,20 @@ export const OrdersDashboard = ({
   initialOrders,
   stats,
 }: OrdersDashboardProps) => {
-  // حساب الإحصائيات تلقائياً في حال لم تُمرر من الصفحة الأب
-  const computedStats = useMemo<OrderStats>(() => {
+  // حساب الإحصائيات تلقائياً من الحالات الفعلية في vendor_sub_orders
+const computedStats = useMemo<OrderStats>(() => {
     if (stats) return stats;
     return {
       total: initialOrders.length,
-      new: initialOrders.filter((o) => o.order_status === 'pending').length,
-      processing: initialOrders.filter((o) => o.order_status === 'confirmed')
+      new: initialOrders.filter((o) => o.vendor_status === 'awaiting_payment')
         .length,
-      ready: initialOrders.filter((o) => o.order_status === 'shipped').length,
-      completed: initialOrders.filter((o) => o.order_status === 'delivered')
+      processing: initialOrders.filter((o) => o.vendor_status === 'preparing')
+        .length,
+      ready: initialOrders.filter((o) => o.vendor_status === 'shipped').length,
+      completed: initialOrders.filter((o) => o.vendor_status === 'delivered')
         .length,
     };
   }, [initialOrders, stats]);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState({
     status: 'all',
@@ -48,30 +44,47 @@ export const OrdersDashboard = ({
 
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
-      result = result.filter(
-        (o) =>
-          o.order_code.toLowerCase().includes(q) ||
-          `q-${o.quote_id}`.includes(q) ||
-          String(o.user_id).includes(q) ||
-          (o.delivery_address || '').toLowerCase().includes(q)
-      );
+      result = result.filter((o) => {
+        const orderNumber = (o.customerOrder?.order_number || '').toLowerCase();
+        const trackingNumber = (o.tracking_number || '').toLowerCase();
+        const recipientName = (
+          o.customerOrder?.recipient_name || ''
+        ).toLowerCase();
+        const phone = o.customerOrder?.primary_phone || '';
+        const fullAddress = `${o.customerOrder?.governorate || ''} ${
+          o.customerOrder?.district || ''
+        } ${o.customerOrder?.nearest_landmark || ''}`.toLowerCase();
+
+        return (
+          orderNumber.includes(q) ||
+          trackingNumber.includes(q) ||
+          recipientName.includes(q) ||
+          phone.includes(q) ||
+          fullAddress.includes(q)
+        );
+      });
     }
 
     if (filters.status !== 'all') {
-      result = result.filter((o) => o.order_status === filters.status);
+      result = result.filter((o) => o.vendor_status === filters.status);
     }
 
     if (filters.delivery !== 'all') {
-      result = result.filter((o) => o.fulfillment_type === filters.delivery);
+      result = result.filter(
+        (o) => o.customerOrder?.delivery_method === filters.delivery
+      );
     }
 
     if (filters.paymentMethod !== 'all') {
-      result = result.filter((o) => o.payment_method === filters.paymentMethod);
+      result = result.filter(
+        (o) => o.customerOrder?.payment_method === filters.paymentMethod
+      );
     }
 
     result.sort((a, b) => {
-      if (sortOrder === 'desc') return a.id < b.id ? 1 : -1;
-      return a.id > b.id ? 1 : -1;
+      const tA = new Date(a.created_at).getTime();
+      const tB = new Date(b.created_at).getTime();
+      return sortOrder === 'desc' ? tB - tA : tA - tB;
     });
 
     return result;
@@ -88,7 +101,7 @@ export const OrdersDashboard = ({
 
   return (
     <div className="space-y-4 sm:space-y-5" dir="rtl">
-      {/* 1. بطاقات الإحصائيات التفاعلية: شريط أفقي مدمج في الجوال وشبكة في التابلت والحاسوب */}
+      {/* 1. بطاقات الإحصائيات التفاعلية */}
       <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5 overflow-x-auto pb-1 sm:pb-0 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <OrderStatCard
           title="جميع الطلبات"
@@ -102,18 +115,18 @@ export const OrdersDashboard = ({
           onClick={() => setFilters({ ...filters, status: 'all' })}
         />
         <OrderStatCard
-          title="طلبات جديدة"
+          title="بانتظار الدفع"
           value={computedStats.new}
           unit="طلب"
           subBadge={{
-            label: 'بانتظار التأكيد',
-            bg: 'bg-blue-50',
-            text: 'text-blue-600',
+            label: 'مراجعة السند',
+            bg: 'bg-amber-50',
+            text: 'text-amber-600',
           }}
-          isActive={filters.status === 'pending'}
-          borderColor="border-blue-500"
-          dotColor="bg-blue-500"
-          onClick={() => setFilters({ ...filters, status: 'pending' })}
+          isActive={filters.status === 'awaiting_payment'}
+          borderColor="border-amber-500"
+          dotColor="bg-amber-500"
+          onClick={() => setFilters({ ...filters, status: 'awaiting_payment' })}
         />
         <OrderStatCard
           title="قيد التجهيز"
@@ -124,17 +137,17 @@ export const OrdersDashboard = ({
             bg: 'bg-orange-50',
             text: 'text-orange-600',
           }}
-          isActive={filters.status === 'confirmed'}
+          isActive={filters.status === 'preparing'}
           borderColor="border-orange-500"
           dotColor="bg-orange-500"
-          onClick={() => setFilters({ ...filters, status: 'confirmed' })}
+          onClick={() => setFilters({ ...filters, status: 'preparing' })}
         />
         <OrderStatCard
-          title="جاهزة للتسليم"
+          title="تم الشحن"
           value={computedStats.ready}
           unit="طلب"
           subBadge={{
-            label: 'بانتظار المندوب',
+            label: 'مع المندوب / الناقل',
             bg: 'bg-purple-50',
             text: 'text-purple-600',
           }}
@@ -161,13 +174,12 @@ export const OrdersDashboard = ({
 
       {/* 2. شريط البحث والفلاتر المدمج */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-2xs space-y-3 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-3">
-        {/* حقل البحث السريع */}
         <div className="relative w-full lg:w-[270px] shrink-0">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="بحث برقم الطلب، التسعيرة، أو العنوان..."
+            placeholder="بحث برقم الطلب، البوليصة، المستلم أو الهاتف..."
             className="w-full h-10 pr-9 pl-8 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0F172A] placeholder:text-slate-400 focus:bg-white focus:border-[#0057FF] outline-none transition-all"
           />
           <Search className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
@@ -183,16 +195,15 @@ export const OrdersDashboard = ({
           )}
         </div>
 
-        {/* القوائم المنسدلة (شبكة 2×2 في الهاتف، صف مرن في التابلت والحاسوب) */}
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 flex-1 lg:justify-end">
           <FilterSelect
             label="الحالة"
             options={[
               { label: 'كل الحالات', value: 'all' },
-              { label: 'جديد', value: 'pending' },
-              { label: 'قيد التجهيز', value: 'confirmed' },
-              { label: 'جاهز للتسليم', value: 'shipped' },
-              { label: 'مكتمل', value: 'delivered' },
+              { label: 'بانتظار الدفع', value: 'awaiting_payment' },
+              { label: 'قيد التجهيز', value: 'preparing' },
+              { label: 'تم الشحن', value: 'shipped' },
+              { label: 'مكتمل (تم التسليم)', value: 'delivered' },
               { label: 'ملغي', value: 'cancelled' },
             ]}
             value={filters.status}
@@ -203,8 +214,9 @@ export const OrdersDashboard = ({
             label="الاستلام"
             options={[
               { label: 'كل طرق الاستلام', value: 'all' },
-              { label: 'توصيل', value: 'delivery' },
-              { label: 'استلام من الفرع', value: 'pickup' },
+              { label: 'مندوب داخل المدينة', value: 'city_courier' },
+              { label: 'شحن للمحافظات', value: 'intercity_cargo' },
+              { label: 'استلام من المتجر', value: 'store_pickup' },
             ]}
             value={filters.delivery}
             onChange={(val) => setFilters({ ...filters, delivery: val })}
@@ -213,15 +225,19 @@ export const OrdersDashboard = ({
           <FilterSelect
             label="الدفع"
             options={[
-              { label: 'كل طرق الدفع', value: 'all' },
-              { label: 'حوالة بنكية', value: 'bank_transfer' },
-              { label: 'عند الاستلام', value: 'cod' },
+              { label: 'كل وسائل الدفع', value: 'all' },
+              { label: 'محفظة جوالي', value: 'jawali' },
+              { label: 'محفظة ون كاش', value: 'onecash' },
+              { label: 'محفظة فلوسك', value: 'floosak' },
+              { label: 'محفظتي', value: 'mahfazati' },
+              { label: 'إيداع بنك الكريمي', value: 'kuraimi_deposit' },
+              { label: 'نقداً عند الاستلام', value: 'cod' },
+              { label: 'آجل الورش (B2B)', value: 'workshop_credit' },
             ]}
             value={filters.paymentMethod}
             onChange={(val) => setFilters({ ...filters, paymentMethod: val })}
           />
 
-          {/* زر الترتيب */}
           <button
             type="button"
             onClick={() =>
@@ -250,7 +266,7 @@ export const OrdersDashboard = ({
         </div>
       </div>
 
-      {/* 3. عرض الطلبات المتجاوب (بطاقات للجوال/التابلت + جدول للحاسوب) */}
+      {/* 3. عرض الطلبات المتجاوب */}
       <OrdersTable
         orders={filteredOrders}
         totalOrdersCount={initialOrders.length}
@@ -283,7 +299,7 @@ const FilterSelect = ({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full h-10 appearance-none bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 text-xs font-extrabold text-[#0F172A] outline-none focus:bg-white focus:border-[#0057FF] sm:min-w-[125px] cursor-pointer transition-colors"
+      className="w-full h-10 appearance-none bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 text-xs font-extrabold text-[#0F172A] outline-none focus:bg-white focus:border-[#0057FF] sm:min-w-[135px] cursor-pointer transition-colors"
     >
       {options.map((opt, i) => (
         <option key={i} value={opt.value}>

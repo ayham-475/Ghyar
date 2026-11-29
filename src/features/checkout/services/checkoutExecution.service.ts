@@ -20,13 +20,27 @@ export interface ExecutedOrderResult {
   paymentStatus: string;
 }
 
+const EP = API_ENDPOINTS as Record<string, string>;
+const ROUTES = {
+  customerOrders: EP.customerOrders || '/customer_orders',
+  vendorSubOrders: EP.vendorSubOrders || '/vendor_sub_orders',
+  orderItems: EP.orderItems || '/order_items',
+  paymentRequests: EP.paymentRequests || '/payment_requests',
+  paymentReceipts: EP.paymentReceipts || '/payment_receipts',
+  inventory: EP.inventory || '/inventories',
+  inventoryReservations: EP.inventoryReservations || '/inventory_reservations',
+  vendorWallets: EP.vendorWallets || '/vendor_wallets',
+  walletLedger: EP.walletLedgerTransactions || '/wallet_ledger_transactions',
+};
+
 const isInstantWallet = (ch: YemenPaymentChannel) =>
-  ch === 'jawali' || ch === 'onecash' || ch === 'floosak' || ch === 'mahfazati';
+ch   === 'jawali' || ch === 'onecash' || ch === 'floosak' || ch === 'mahfazati';
 
 function makeSecuritySeal(storeId: string | number): string {
   const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
   return `SEAL-${storeId}-${rand}`;
 }
+
 
 export const CheckoutExecutionService = {
   async executeUnifiedCheckout(
@@ -46,13 +60,10 @@ export const CheckoutExecutionService = {
     const bankChannel = payload.payment.channel === 'kuraimi_deposit';
 
     let paymentStatus = 'pending';
-    if (payload.payment.channel === 'cod') {
-      paymentStatus = 'cod_pending';
-    } else if (payload.payment.channel === 'workshop_credit') {
-      paymentStatus = 'credit_approved';
-    } else if (bankChannel) {
-      paymentStatus = 'awaiting_verification';
-    } else if (walletChannel) {
+    if (payload.payment.channel === 'cod') paymentStatus = 'cod_pending';
+    else if (payload.payment.channel === 'workshop_credit') paymentStatus = 'credit_approved';
+    else if (bankChannel) paymentStatus = 'awaiting_verification';
+    else if (walletChannel) {
       paymentStatus =
         payload.payment.remainingAmountYer === 0 ? 'paid' : 'partially_paid';
     }
@@ -63,7 +74,7 @@ export const CheckoutExecutionService = {
 
     // 1. إنشاء الطلب الموحد في customer_orders
     const createdOrder = await apiRequest<{ id: string | number }>(
-      API_ENDPOINTS.customerOrders,
+      ROUTES.customerOrders,
       {
         method: 'POST',
         body: JSON.stringify({
@@ -96,27 +107,23 @@ export const CheckoutExecutionService = {
       }
     );
 
-    // 2. تجزئة الطلب حسب المتاجر (Parent-Child Routing)
+    // 2. تجزئة الطلب حسب المتاجر
     const itemsByStore = new Map<
       string,
       { storeName: string; items: CheckoutLineItemSummary[] }
     >();
-
     for (const item of payload.items) {
       const sId = String(item.storeId);
       const group = itemsByStore.get(sId);
-      if (group) {
-        group.items.push(item);
-      } else {
-        itemsByStore.set(sId, { storeName: item.storeName, items: [item] });
-      }
+      if (group) group.items.push(item);
+      else itemsByStore.set(sId, { storeName: item.storeName, items: [item] });
     }
 
     const storesCount = Math.max(1, itemsByStore.size);
     const perStoreShippingYer = Math.round(
       payload.financialSummary.shippingFeeYer / storesCount
     );
-
+    
     const vendorStatus =
       paymentStatus === 'awaiting_verification' ||
       paymentStatus === 'partially_paid'
@@ -142,7 +149,7 @@ export const CheckoutExecutionService = {
           : 'مندوب غيار السريع';
 
       const createdSubOrder = await apiRequest<{ id: string | number }>(
-        API_ENDPOINTS.vendorSubOrders,
+        ROUTES.vendorSubOrders,
         {
           method: 'POST',
           body: JSON.stringify({
@@ -163,7 +170,7 @@ export const CheckoutExecutionService = {
 
       await Promise.all(
         group.items.map(async (it) => {
-          await apiRequest(API_ENDPOINTS.orderItems, {
+          await apiRequest(ROUTES.orderItems, {
             method: 'POST',
             body: JSON.stringify({
               sub_order_id: createdSubOrder.id,
@@ -178,7 +185,7 @@ export const CheckoutExecutionService = {
           });
 
           if (it.inventoryId != null) {
-            await apiRequest(API_ENDPOINTS.inventoryReservations, {
+            await apiRequest(ROUTES.inventoryReservations, {
               method: 'POST',
               body: JSON.stringify({
                 user_id: payload.buyer.userId,
@@ -193,7 +200,7 @@ export const CheckoutExecutionService = {
             }).catch(() => null);
 
             const invRecord = await apiRequest<any>(
-              `${API_ENDPOINTS.inventory}/${encodeURIComponent(String(it.inventoryId))}`,
+              `${ROUTES.inventory}/${encodeURIComponent(String(it.inventoryId))}`,
               { method: 'GET' }
             ).catch(() => null);
 
@@ -203,7 +210,7 @@ export const CheckoutExecutionService = {
                 Number(invRecord.inventory.available_qty || 0) - it.quantity
               );
               await apiRequest(
-                `${API_ENDPOINTS.inventory}/${encodeURIComponent(String(it.inventoryId))}`,
+                `${ROUTES.inventory}/${encodeURIComponent(String(it.inventoryId))}`,
                 {
                   method: 'PATCH',
                   body: JSON.stringify({
@@ -220,9 +227,8 @@ export const CheckoutExecutionService = {
         })
       );
 
-      // تحديث محفظة الضمان للتاجر + دفتر القيود
       const wallets = await apiRequest<any[]>(
-        `${API_ENDPOINTS.vendorWallets}?store_id=${encodeURIComponent(storeId)}`,
+        `${ROUTES.vendorWallets}?store_id=${ encodeURIComponent(storeId)}`,
         { method: 'GET' }
       ).catch(() => []);
 
@@ -236,7 +242,7 @@ export const CheckoutExecutionService = {
           Number(w.escrow_balance_yer ?? w.pending_escrow_yer ?? 0) +
           netVendorPayout;
 
-        await apiRequest(`${API_ENDPOINTS.vendorWallets}/${w.id}`, {
+        await apiRequest(`${ROUTES.vendorWallets}/${w.id}`, {
           method: 'PATCH',
           body: JSON.stringify({
             escrow_balance_yer: nextEscrow,
@@ -245,7 +251,7 @@ export const CheckoutExecutionService = {
         }).catch(() => null);
       }
 
-      await apiRequest(API_ENDPOINTS.walletLedgerTransactions, {
+      await apiRequest(ROUTES.walletLedger, {
         method: 'POST',
         body: JSON.stringify({
           trx_number: `TRX-${year}-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -269,7 +275,7 @@ export const CheckoutExecutionService = {
 
     // 3. إنشاء مطالبة الدفع في payment_requests
     const createdPaymentReq = await apiRequest<{ id: string | number }>(
-      API_ENDPOINTS.paymentRequests,
+      ROUTES.paymentRequests,
       {
         method: 'POST',
         body: JSON.stringify({
@@ -294,15 +300,11 @@ export const CheckoutExecutionService = {
           updated_at: now,
         }),
       }
-    );
+    ).catch(() => ({ id: Date.now() }));
 
-    // 4. تسجيل إيصال السداد في payment_receipts (محصّن ضد أي خطأ في المسار)
+    // 4. تسجيل إيصال الدفع في payment_receipts
     if (walletChannel || bankChannel) {
-      const receiptsEndpoint =
-        (API_ENDPOINTS as Record<string, string>).paymentReceipts ||
-        '/payment_receipts';
-
-      await apiRequest(receiptsEndpoint, {
+      await apiRequest(ROUTES.paymentReceipts, {
         method: 'POST',
         body: JSON.stringify({
           payment_request_id: createdPaymentReq.id,
@@ -321,13 +323,10 @@ export const CheckoutExecutionService = {
           rejection_reason: null,
           created_at: now,
         }),
-      }).catch((err) => {
-        console.warn('تعذر حفظ إيصال الدفع في payment_receipts:', err);
-        return null;
-      });
+      }).catch(() => null);
     }
 
-    // 5. حذف كل السلة الإلكترونية للمستخدم/الزائر لتصبح فارغة تماماً
+    // 5. تفريغ السلة بالكامل
     await CartService.clearUserCart(
       payload.buyer.userId,
       payload.meta.cartType

@@ -3,7 +3,6 @@ export const API_ENDPOINTS = {
   register: "users",
   users: "users",
   stores: "stores",
-  orders: "orders",
   inventory: "inventories", //<-- هذا السطر يجب أن يكون موجوداً ومكتوباً بشكل صحيح
   workshops: "workshops",
   checkSlug: "stores",
@@ -21,4 +20,11 @@ export const API_ENDPOINTS = {
   orderItems: 'order_items',
   paymentRequests: 'payment_requests',
   paymentReceipts: '/payment_receipts',
+
+  partRequests: '/part_requests',
+partRequestItems: '/part_request_items',
+partRequestImages: '/part_request_images',
+sellerQuotes: '/seller_quotes',
+sellerQuoteItems: '/seller_quote_items',
+sellerQuoteImages: '/seller_quote_images',
 } as const;

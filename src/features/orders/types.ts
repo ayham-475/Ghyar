@@ -41,3 +41,38 @@ export interface Order {
   created_at: string; // صيغة ISO 8601 مثل: "2026-11-09T11:10:00+03:00"
   updated_at: string;
 }
+
+export interface CustomerOrder {
+  id: string | number;
+  user_id: string | number | null;
+  order_number: string;
+  grand_total_yer: number;
+  total_tax_amount_yer: number;
+  payment_method: string;
+  checkout_type: 'instant' | 'rfq_award';
+  buyer_mode: 'b2c' | 'b2b';
+  delivery_method: 'city_courier' | 'intercity_cargo' | 'store_pickup';
+  recipient_name: string;
+  primary_phone: string;
+  backup_phone?: string | null;
+  governorate: string;
+  district: string;
+  nearest_landmark: string;
+  pickup_verification_code: string;
+  created_at: string;
+}
+
+export interface VendorSubOrder {
+  id: string | number;
+  customer_order_id: string | number;
+  store_id: string | number;
+  store_name: string;
+  sub_total_yer: number;
+  shipping_fee_yer: number;
+  platform_commission: number;
+  net_vendor_payout: number;
+  shipping_provider: string;
+  tracking_number: string;
+  vendor_status: 'awaiting_payment' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
+  created_at: string;
+}

@@ -1,41 +1,43 @@
-import { apiRequest } from "../../../lib/api/client";
-import { API_ENDPOINTS } from "../../../lib/api/endpoints";
-import { Order } from "../types";
-import {CartService} from "../../cart/services/cart.services"
-import { useAuthSession } from "../../../Hooks/UseContext/useAuthSession";
+import { apiRequest } from '../../../lib/api/client';
+import { API_ENDPOINTS } from '../../../lib/api/endpoints';
+import { Order, VendorSubOrder, CustomerOrder } from '../types';
+
+export interface EnrichedSellerOrder extends VendorSubOrder {
+  customerOrder?: CustomerOrder;
+}
+
 export const orderService = {
+  async getSellerOrders(
+    store_id?: string | number
+  ): Promise<EnrichedSellerOrder[]> {
+    const [subOrders, customerOrders] = await Promise.all([
+      apiRequest<VendorSubOrder[]>(API_ENDPOINTS.vendorSubOrders),
+      apiRequest<CustomerOrder[]>(API_ENDPOINTS.customerOrders),
+    ]);
 
+    const filteredSubOrders = store_id
+      ? subOrders.filter((order) => String(order.store_id) === String(store_id))
+      : subOrders;
 
-async getOrders(store_id?: string): Promise<Order[]> {
+    // ربط كل طلب فرعي للتاجر ببيانات الطلب الأم (اسم المستلم، الهاتف، رقم الطلب، طريقة التوصيل)
+    const customerOrderMap = new Map(
+      customerOrders.map((co) => [String(co.id), co])
+    );
 
-  const orders = await apiRequest<Order[]>(API_ENDPOINTS.orders);
-  const filteredOrders = store_id ? orders.filter(order => order.store_id === store_id) : orders;
-  return filteredOrders;
-}
-,
+    return filteredSubOrders.map((sub) => ({
+      ...sub,
+      customerOrder: customerOrderMap.get(String(sub.customer_order_id)),
+    }));
+  },
+};
 
-async CreateOrder(){
-  const {user} =useAuthSession()
-  const carts=CartService.getUserCartWithProducts(user.id, 'standard');
-  console.log("carts  :",(await carts).activeItems)
- 
-}
-
-
-}
-
-
-
-
-export const calculateOrderStats = ({orders}) => {
-  const DashboardOrderData={
+export const calculateOrderStats = ({ orders }: { orders: EnrichedSellerOrder[] }) => {
+  const DashboardOrderData = {
     total: orders.length,
-    new: orders.filter((order) => order.order_status === 'new').length,
-    processing: orders.filter((order) => order.order_status === 'confirmed').length,
-    ready: orders.filter((order) => order.order_status === 'shipped').length,
-    completed: orders.filter((order) => order.order_status === 'delivered').length,
-  }
+    new: orders.filter((order) => order.vendor_status === 'awaiting_payment').length,
+    processing: orders.filter((order) => order.vendor_status === 'preparing').length,
+    ready: orders.filter((order) => order.vendor_status === 'shipped').length,
+  };
 
-    return (
-DashboardOrderData
-    )}
+  return DashboardOrderData;
+};

@@ -1,24 +1,22 @@
-"use client";
+'use client';
 
-import React, { useEffect, useMemo, useState,useContext } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { Download } from 'lucide-react';
-import { Order } from '../../../features/orders/types';
 import { OrdersDashboard } from '../../../features/orders/components/OrderFilters';
 import {
   orderService,
-  calculateOrderStats,
+  EnrichedSellerOrder,
 } from '../../../features/orders/services/order.service';
 import { StoreDataContext } from '../../../Hooks/UseContext/useMerchantStore';
 
 export default function SellerOrdersClient() {
   const { store } = useContext(StoreDataContext);
 
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<EnrichedSellerOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // الانتظار حتى تتوفر بيانات المتجر من StoreProvider
     if (!store?.id) return;
 
     let isCancelled = false;
@@ -28,14 +26,15 @@ export default function SellerOrdersClient() {
         setIsLoading(true);
         setError(null);
 
-        const data = await orderService.getOrders(store.id);
-
+        const data = await orderService.getSellerOrders(store.id);
         if (!isCancelled) {
           setOrders(data);
         }
       } catch (err) {
         if (!isCancelled) {
-          setError(err instanceof Error ? err.message : 'فشل في تحميل الطلبات');
+          setError(
+            err instanceof Error ? err.message : 'فشل في تحميل الطلبات'
+          );
         }
       } finally {
         if (!isCancelled) {
@@ -51,15 +50,15 @@ export default function SellerOrdersClient() {
     };
   }, [store?.id]);
 
-  const stats = useMemo(() => calculateOrderStats({ orders }), [orders]);
-
   if (!store || isLoading) {
     return (
       <div
         className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 pt-6"
         dir="rtl"
       >
-        <p className="text-sm font-bold text-slate-500">جاري تحميل الطلبات...</p>
+        <p className="text-sm font-bold text-slate-500">
+          جاري تحميل الطلبات...
+        </p>
       </div>
     );
   }
@@ -93,6 +92,7 @@ export default function SellerOrdersClient() {
 
         <button
           type="button"
+          onClick={() => window.print()}
           className="flex items-center justify-center gap-2 h-10 sm:h-11 px-3.5 sm:px-4 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs active:scale-[0.98] shrink-0 cursor-pointer"
         >
           <Download className="w-4 h-4 text-blue-600" />
@@ -103,8 +103,8 @@ export default function SellerOrdersClient() {
         </button>
       </div>
 
-      {/* لوحة الطلبات المتكاملة (البطاقات التفاعلية + الفلاتر + الجدول/البطاقات) */}
-      <OrdersDashboard initialOrders={orders} stats={stats} />
+      {/* لوحة الطلبات المتكاملة (تحسب الإحصائيات تلقائياً من initialOrders) */}
+      <OrdersDashboard initialOrders={orders} />
     </div>
   );
 }

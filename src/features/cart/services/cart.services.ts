@@ -184,20 +184,26 @@ export const CartService = {
         invDetails.selling_price_yer ?? item.added_unit_price_yer
       );
       const availableQty = Number(invDetails.available_qty ?? 10);
-
+const rfqMeta = (item.selected_fitment_criteria_json ?? {}) as Record<string, any>;
+const isRfq = item.source_type === 'rfq_quote_item';
       return {
         ...item,
-        partName: catalog.name_ar ?? 'قطعة غيار',
-        brandName: invDetails.manufacturer_name ?? 'أصلي',
-        oemNumber:
-          invDetails.displayed_part_number ??
-          invDetails.merchant_sku ??
-          '—',
+       partName: isRfq
+    ? `${rfqMeta.partName ?? 'قطعة عرض تسعير'} (${rfqMeta.rfqCode ?? 'RFQ'})`
+    : catalog.name_ar ?? 'قطعة غيار',
+brandName: isRfq
+    ? rfqMeta.qualityGrade ?? 'عرض تسعير معتمد'
+    : invDetails.manufacturer_name ?? 'أصلي',
+    oemNumber: isRfq
+    ? rfqMeta.oemNumber ?? '—'
+    : invDetails.displayed_part_number ?? invDetails.merchant_sku ?? '—',
         imageUrl: primaryImage,
         currentUnitPriceYer: currentPrice,
         b2bUnitPriceYer: invDetails.b2b_price_yer ?? null,
         availableQty,
-        warrantyDays: Number(invDetails.warranty_days ?? 0),
+        warrantyDays: isRfq
+    ? Number(rfqMeta.warrantyDays ?? 0)
+    : Number(invDetails.warranty_days ?? 0),
         priceChangedDiff: currentPrice - Number(item.added_unit_price_yer),
         isOutOfStock: availableQty <= 0,
       };

@@ -157,7 +157,7 @@ export const YemenPaymentModal = ({
   onClose,
   buyerContext,
   orderDraft,
-  items,
+  items,  
   financialSummary,
   payment,
   onPaymentChange,

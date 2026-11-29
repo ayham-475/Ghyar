@@ -178,7 +178,7 @@ export default function HeroSearchSection({
   modeOverride,
   savedCars,
   searchHref = '/search',
-  rfqHref = '/rfq',
+  rfqHref = '/frq',
   garageHref = '/garage',
   onSearchSubmit,
 }: HeroSearchSectionProps) {
