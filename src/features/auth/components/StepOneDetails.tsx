@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useRegister } from '../hooks/useRegister';
 
-type AccountRole = 'customer' | 'store' | 'workshop';
+type AccountRole = 'customer' | 'seller' | 'workshop';
 
 interface StepProps {
   onNext: (role: AccountRole) => void;
@@ -49,7 +49,7 @@ export const StepOneDetails = ({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const isBusiness = accountType === 'store' || accountType === 'workshop';
+  const isBusiness = accountType === 'seller' || accountType === 'workshop';
   const buttonText = isBusiness ? 'التالي: بيانات المنشأة' : 'إنشاء حسابي الآن';
   const subtitleText = isBusiness
     ? 'أدخل بياناتك الشخصية كمالك أو مفوض للبدء في تأسيس حساب منشأتك'
@@ -126,6 +126,7 @@ export const StepOneDetails = ({
     if (accountType === 'customer') {
       onComplete?.();
     } else {
+      console.log("type : ",formData.user_type)
       // يشمل كلاً من المتجر (store) والورشة (workshop)
       onNext(accountType);
     }

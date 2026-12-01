@@ -79,35 +79,44 @@ export const authService = {
     }
   },
   // ==========================================
+// ==========================================
   // 2. إنشاء حساب مستخدم جديد (Register)
   // ==========================================
   async register(data: RegisterRequest): Promise<AuthResponse> {
-    // 1. تجهيز حمولة البيانات المطابقة تماماً لجدول users في الـ Schema
+    // 1. قراءة الدور المختار من الواجهة وتوحيد 'store' إلى 'seller'
+    const rawRole =
+      data.user_Role ||
+      (data as unknown as Record<string, string>).user_role ||
+      data.user_type ||
+      'customer';
+
+    const normalizedRole = rawRole === 'store' ? 'seller' : rawRole;
+
+    // 2. تجهيز حمولة البيانات المطابقة تماماً لجدول users
     const newUserPayload = {
-      phone: data.phone,
-      password: data.password, // ملاحظة: في الإنتاج يشفر الباك إند كلمة المرور
-      full_name: data.full_name,
-      user_role: data.user_type, // مطابقة لعمود user_role في القاعدة
-      status: "active",
-      email: data.email || null,
-      phone_verified_at: new Date().toISOString(), // توثيق افتراضي مرحلة التطوير
+      phone: data.phone.trim(),
+      password: data.password,
+      full_name: data.full_name.trim(),
+      user_role: normalizedRole, // سيُحفظ 'seller' للتاجر، 'workshop' للورشة، 'customer' للعميل
+      city: data.city || 'صنعاء (أمانة العاصمة)',
+      status: 'active',
+      email: data.email?.trim() || null,
+      phone_verified_at: new Date().toISOString(),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
-    // 2. إرسال طلب POST إلى جدول users
+    // 3. إرسال طلب POST إلى جدول users
     const newUser = await apiRequest<User>(API_ENDPOINTS.users, {
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify(newUserPayload),
     });
 
-    // 3. إرجاع الاستجابة الموحدة مع رمز المصادقة الوهمي
     return {
       user: newUser,
-      token: "ghyar-secure-jwt-token-register-456",
+      token: `ghyar-secure-jwt-token-${newUser.id}-${Date.now()}`,
     };
   },
-
   // ==========================================
   // 3. تسجيل متجر جديد للبائعين (Store Onboarding)
   // ==========================================

@@ -53,7 +53,7 @@ export const useRegister = () => {
     }
 
     try {
-      console.log("Executing registration with data:", formData);
+      // console.log("Executing registration with data:", formData);
       const response = await authService.register(formData);
 
       if (response?.token) {
@@ -73,3 +73,6 @@ export const useRegister = () => {
 
   return { formData, handleChange, executeRegister, loading, error, success };
 };
+
+
+

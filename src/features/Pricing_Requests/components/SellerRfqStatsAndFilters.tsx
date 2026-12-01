@@ -38,6 +38,15 @@ export const SellerRfqStatsAndFilters = ({ c }: { c: ConsoleState }) => {
     accent: string;
     activeBorder: string;
   }> = [
+     {
+      id: 'all',
+      title: 'منتهية / مغلقة',
+      value: kpiStats.totalCount ,
+      sub: 'أرشيف الطلبات السابقة',
+      icon: <Clock className="w-4 h-4" />,
+      accent: 'bg-slate-100 text-slate-600',
+      activeBorder: 'border-slate-500 ring-1 ring-slate-400/30',
+    },
     {
       id: 'open',
       title: 'بانتظار تسعيرك',
@@ -83,6 +92,7 @@ export const SellerRfqStatsAndFilters = ({ c }: { c: ConsoleState }) => {
       accent: 'bg-slate-100 text-slate-600',
       activeBorder: 'border-slate-500 ring-1 ring-slate-400/30',
     },
+   
   ];
 
   return (
@@ -122,26 +132,7 @@ export const SellerRfqStatsAndFilters = ({ c }: { c: ConsoleState }) => {
           );
         })}
 
-        {/* البطاقة الخامسة: قيمة العروض النشطة */}
-        <div className="col-span-2 lg:col-span-1 bg-[#0A1128] text-white rounded-2xl p-3.5 flex flex-col justify-between gap-2 shadow-sm">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold text-slate-300">
-              قيمة عروضك النشطة
-            </span>
-            <span className="w-8 h-8 rounded-xl bg-white/10 text-[#FDE047] flex items-center justify-center shrink-0">
-              <Wallet className="w-4 h-4" />
-            </span>
-          </div>
-          <div>
-            <p className="text-lg sm:text-xl font-black text-[#FDE047] whitespace-nowrap">
-              {kpiStats.activeQuotedValueYer.toLocaleString()}{' '}
-              <span className="text-xs font-bold text-white/80">ر.ي</span>
-            </p>
-            <p className="text-[11px] font-bold text-slate-400 mt-1">
-              مبيعات محتملة قيد الترسية
-            </p>
-          </div>
-        </div>
+       
       </div>
 
       {/* 2. شريط البحث والفلترة الفورية */}

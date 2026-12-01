@@ -4,7 +4,7 @@ import React from 'react';
 
 interface StatCardProps {
   title: string;
-  value: string | number;
+  value: string|number;
   unit: string;
   trend?: string;
   bg: string;
@@ -60,7 +60,7 @@ export const StatCard = ({
             dir="ltr"
             className="text-[16px] sm:text-[20px] font-black text-[#0F172A] tracking-tight leading-none"
           >
-            {value}
+            {value.toLocaleString()}
           </span>
           <span className="text-[10px] sm:text-[11px] font-extrabold text-slate-500">
             {unit === 'ريال يمني' ? 'ر.ي' : unit}

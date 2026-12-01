@@ -1,51 +1,121 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
 } from 'recharts';
+import { BarChart3, PieChart as PieChartIcon } from 'lucide-react';
 
-const salesData = [
-  { date: '1/5', sales: 200000 },
-  { date: '5/5', sales: 300000 },
-  { date: '10/5', sales: 250000 },
-  { date: '15/5', sales: 450000 },
-  { date: '20/5', sales: 650000 },
-  { date: '25/5', sales: 500000 },
-  { date: '31/5', sales: 600000 },
-];
+export interface SalesChartPoint {
+  date: string;
+  sales: number;
+  ordersCount: number;
+}
 
-const orderStatusData = [
-  { name: 'جديدة', value: 45, color: '#3B82F6' },
-  { name: 'قيد التجهيز', value: 62, color: '#F97316' },
-  { name: 'جاهزة للتسليم', value: 48, color: '#10B981' },
-  { name: 'مكتملة', value: 90, color: '#0F172A' },
-];
+export interface OrderStatusChartItem {
+  name: string;
+  value: number;
+  color: string;
+}
 
-// 1. الرسم البياني الخطي للمبيعات
-export const SalesLineChart = () => (
-  <div className="w-full h-[220px] sm:h-[255px]" dir="ltr">
-    <ResponsiveContainer width="100%" height="100%">
-      <LineChart
-        data={salesData}
-        margin={{ top: 16, right: 12, left: -12, bottom: 4 }}
+interface SalesLineChartProps {
+  data: SalesChartPoint[];
+}
+
+interface OrderStatusPieChartProps {
+  data: OrderStatusChartItem[];
+  totalOrders: number;
+}
+
+// خطاف لقياس عرض الحاوية الفعلي بالبكسل دون الاعتماد على ResponsiveContainer
+function useContainerWidth(defaultWidth: number) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState<number>(defaultWidth);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+
+    const measure = () => {
+      const nextWidth = Math.floor(element.getBoundingClientRect().width);
+      if (nextWidth > 0) {
+        setWidth(nextWidth);
+      }
+    };
+
+    measure();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => measure());
+      observer.observe(element);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  return { containerRef, width };
+}
+
+// 1. مخطط المبيعات المساحي المتدرج (Area Chart)
+export const SalesLineChart = ({ data = [] }: SalesLineChartProps) => {
+  const { containerRef, width } = useContainerWidth(520);
+  const hasAnySales = data.some((point) => point.sales > 0);
+
+  // إذا كانت جميع المبيعات في يوم واحد، نضيف نقطة بداية صفرية ليرتسم منحنى النمو بوضوح
+  const normalizedData: SalesChartPoint[] =
+    data.length === 1
+      ? [{ date: 'البداية', sales: 0, ordersCount: 0 }, ...data]
+      : data;
+
+  if (normalizedData.length === 0 || !hasAnySales) {
+    return (
+      <div className="w-full h-[240px] flex flex-col items-center justify-center text-center bg-slate-50/70 rounded-xl border border-dashed border-slate-200 p-4">
+        <BarChart3 className="w-8 h-8 text-slate-300 mb-2" />
+        <p className="text-xs font-black text-slate-600">
+          لا توجد مبيعات مسجلة خلال هذه الفترة
+        </p>
+        <p className="text-[11px] font-bold text-slate-400 mt-1">
+          سيظهر منحنى نمو المبيعات تلقائياً فور تسجيل الطلبات
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full min-w-0 h-[245px] overflow-hidden"
+      dir="ltr"
+    >
+      <AreaChart
+        width={width}
+        height={245}
+        data={normalizedData}
+        margin={{ top: 18, right: 16, left: -4, bottom: 6 }}
       >
         <defs>
-          <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#0057FF" stopOpacity={0.12} />
-            <stop offset="95%" stopColor="#0057FF" stopOpacity={0} />
+          <linearGradient id="ghyarSalesGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#0057FF" stopOpacity={0.24} />
+            <stop offset="95%" stopColor="#0057FF" stopOpacity={0.02} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+
+        <CartesianGrid
+          strokeDasharray="3 3"
+          vertical={false}
+          stroke="#E2E8F0"
+        />
+
         <XAxis
           dataKey="date"
           axisLine={false}
@@ -53,66 +123,98 @@ export const SalesLineChart = () => (
           tick={{ fontSize: 11, fill: '#64748B', fontWeight: 700 }}
           dy={8}
         />
+
         <YAxis
           axisLine={false}
           tickLine={false}
-          width={44}
+          width={52}
           tick={{ fontSize: 11, fill: '#64748B', fontWeight: 700 }}
-          tickFormatter={(value) => `${value / 1000}k`}
+          tickFormatter={(value: number) =>
+            value >= 1000 ? `${Math.round(value / 1000)}k` : `${value}`
+          }
         />
+
         <Tooltip
-          cursor={{ stroke: '#94A3B8', strokeWidth: 1, strokeDasharray: '4 4' }}
+          cursor={{ stroke: '#0057FF', strokeWidth: 1, strokeDasharray: '4 4' }}
           contentStyle={{
-            borderRadius: '12px',
+            borderRadius: '14px',
             border: '1px solid #E2E8F0',
             boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.12)',
             fontWeight: 800,
             fontSize: '12px',
+            direction: 'rtl',
             textAlign: 'right',
           }}
-          formatter={(value) => [
+          formatter={(value: unknown) => [
             `${Number(value ?? 0).toLocaleString()} ريال`,
-            'المبيعات',
+            'إجمالي المبيعات',
           ]}
           labelFormatter={(label) => `التاريخ: ${label}`}
         />
-        <Line
+
+        <Area
           type="monotone"
           dataKey="sales"
           stroke="#0057FF"
           strokeWidth={3}
-          dot={{ r: 3.5, strokeWidth: 2, fill: '#FFFFFF', stroke: '#0057FF' }}
+          isAnimationActive={false}
+          fillOpacity={1}
+          fill="url(#ghyarSalesGradient)"
+          dot={{ r: 4.5, strokeWidth: 2.5, fill: '#FFFFFF', stroke: '#0057FF' }}
           activeDot={{
-            r: 6,
+            r: 6.5,
             fill: '#0057FF',
             stroke: '#FFFFFF',
             strokeWidth: 2,
           }}
         />
-      </LineChart>
-    </ResponsiveContainer>
-  </div>
-);
+      </AreaChart>
+    </div>
+  );
+};
 
-// 2. المخطط الدائري لحالة الطلبات (Donut Chart)
-export const OrderStatusPieChart = () => (
-  <div className="w-full h-[185px] sm:h-[200px]">
-    <ResponsiveContainer width="100%" height="100%">
-      <PieChart>
+// 2. المخطط الدائري الديناميكي لحالة الطلبات (Donut Chart)
+export const OrderStatusPieChart = ({
+  data = [],
+  totalOrders = 0,
+}: OrderStatusPieChartProps) => {
+  const { containerRef, width } = useContainerWidth(230);
+  const activeSlices = data.filter((item) => item.value > 0);
+
+  if (totalOrders === 0 || activeSlices.length === 0) {
+    return (
+      <div className="w-full h-[180px] flex flex-col items-center justify-center text-center bg-slate-50/70 rounded-xl border border-dashed border-slate-200 p-3">
+        <PieChartIcon className="w-7 h-7 text-slate-300 mb-1.5" />
+        <p className="text-[11.5px] font-black text-slate-500">
+          لا توجد طلبات حالياً
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full min-w-0 h-[180px] flex items-center justify-center overflow-hidden"
+      dir="ltr"
+    >
+      <PieChart width={width} height={180}>
         <Pie
-          data={orderStatusData}
+          data={activeSlices}
           cx="50%"
           cy="50%"
-          innerRadius={58}
-          outerRadius={78}
-          paddingAngle={3}
+          innerRadius={52}
+          outerRadius={72}
+          paddingAngle={activeSlices.length > 1 ? 3 : 0}
           dataKey="value"
           stroke="none"
+          isAnimationActive={false}
         >
-          {orderStatusData.map((entry, index) => (
+          {activeSlices.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
         </Pie>
+
         <Tooltip
           contentStyle={{
             borderRadius: '12px',
@@ -120,11 +222,15 @@ export const OrderStatusPieChart = () => (
             boxShadow: '0 8px 20px -4px rgba(15, 23, 42, 0.12)',
             fontWeight: 800,
             fontSize: '12px',
+            direction: 'rtl',
             textAlign: 'right',
           }}
-          formatter={(value, name) => [`${value} طلب`, String(name)]}
+          formatter={(value: unknown, name: unknown) => [
+            `${Number(value ?? 0)} طلب`,
+            String(name),
+          ]}
         />
-        {/* نص المركز */}
+
         <text
           x="50%"
           y="46%"
@@ -132,18 +238,18 @@ export const OrderStatusPieChart = () => (
           dominantBaseline="middle"
           className="fill-[#0F172A] font-black text-xl sm:text-2xl"
         >
-          245
+          {totalOrders}
         </text>
         <text
           x="50%"
-          y="59%"
+          y="60%"
           textAnchor="middle"
           dominantBaseline="middle"
-          className="fill-slate-500 font-bold text-[11px] sm:text-xs"
+          className="fill-slate-500 font-bold text-[11px]"
         >
           طلب
         </text>
       </PieChart>
-    </ResponsiveContainer>
-  </div>
-);
+    </div>
+  );
+};

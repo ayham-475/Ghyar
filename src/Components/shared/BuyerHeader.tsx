@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -20,18 +20,23 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Search,
+  LayoutGrid,
+  Sparkles,
+  Store,
+  RotateCcw,
 } from 'lucide-react';
 import CartModal from '../layout/CartModal';
 import { useDialog } from '../../Hooks/UseContext/useDialog';
 import { useToast } from '../../Hooks/UseContext/useToast';
 import { useLogicProduct_cart_Comonents } from '../../features/buyer/buyer-home/components/shared/ٍshared_Logic_cart_and_Products';
+
 export interface LoggedInBuyerUser {
   id: number | string;
   full_name: string;
   phone: string;
   email?: string | null;
   user_Role?: 'customer' | 'seller' | 'workshop' | 'admin';
-  user_role?: ' ' | 'seller' | 'workshop' | 'admin';
+  user_role?: 'customer' | 'seller' | 'workshop' | 'admin';
 }
 
 interface GarageVehicleOption {
@@ -39,6 +44,14 @@ interface GarageVehicleOption {
   label: string;
   engine: string;
   plateOrTag?: string;
+}
+
+interface BuyerNavLinkItem {
+  id: string;
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
 }
 
 const CUSTOMER_GARAGE_MOCK: GarageVehicleOption[] = [
@@ -73,7 +86,7 @@ interface BuyerHeaderProps {
 
 export default function BuyerHeader({ user }: BuyerHeaderProps) {
   const pathname = usePathname();
-  const {cartCount}=useLogicProduct_cart_Comonents();
+  const { cartCount } = useLogicProduct_cart_Comonents();
   const router = useRouter();
   const dialog = useDialog();
   const { toast } = useToast();
@@ -82,21 +95,185 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
   const isWorkshop = role === 'workshop';
   const isSeller = role === 'seller';
 
+  // الصفحة الرئيسية المخصصة لكل فئة للعودة إليها عند الضغط من صفحة فرعية
+  const defaultHomePath = isWorkshop ? '/workshops' : '/client';
+
   const vehiclesList = isWorkshop ? WORKSHOP_BAYS_MOCK : CUSTOMER_GARAGE_MOCK;
+
+  // روابط التنقل المخصصة حسب نشاط المستخدم (تمرير سلس للأقسام + رابط الطلبات)
+  const navLinks = useMemo<BuyerNavLinkItem[]>(
+    () =>
+      isWorkshop
+        ? [
+            { id: 'hero', href: '#hero', label: 'الرئيسية', icon: Search },
+            {
+              id: 'bulk-rfq',
+              href: '#bulk-rfq',
+              label: 'طلب تسعيرة جملة',
+              icon: FileText,
+              badge: 2,
+            },
+            {
+              id: 'quotes',
+              href: '#quotes',
+              label: 'عروض الأسعار',
+              icon: ShieldCheck,
+            },
+            {
+              id: 'products',
+              href: '#products',
+              label: 'كتالوج الورش (B2B)',
+              icon: Wrench,
+            },
+            {
+              id: 'stores',
+              href: '#stores',
+              label: 'موردو الجملة',
+              icon: Store,
+            },
+            {
+              id: 'reorders',
+              href: '#reorders',
+              label: 'إعادة الطلب',
+              icon: RotateCcw,
+            },
+            {
+              id: 'orders-page',
+              href: '/orders',
+              label: 'طلبات الورشة',
+              icon: Package,
+              badge: 1,
+            },
+          ]
+        : [
+            { id: 'hero', href: '#hero', label: 'الرئيسية', icon: Search },
+            {
+              id: 'categories',
+              href: '#categories',
+              label: 'أقسام الصيانة',
+              icon: LayoutGrid,
+            },
+            {
+              id: 'products',
+              href: '#products',
+              label: 'تصفح القطع',
+              icon: Car,
+            },
+            {
+              id: 'kits',
+              href: '#kits',
+              label: 'باقات الصيانة',
+              icon: Sparkles,
+            },
+            {
+              id: 'stores',
+              href: '#stores',
+              label: 'أفضل المتاجر',
+              icon: Store,
+            },
+            {
+              id: 'rfq',
+              href: '#rfq',
+              label: 'اطلب تسعيرة',
+              icon: FileText,
+            },
+            {
+              id: 'orders-page',
+              href: '/orders',
+              label: 'طلباتي والتتبع',
+              icon: Package,
+              badge: 1,
+            },
+          ],
+    [isWorkshop]
+  );
 
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(
     vehiclesList[0]?.id ?? ''
   );
+  const [activeSection, setActiveSection] = useState<string>('#hero');
   const [isGarageOpen, setIsGarageOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  const headerBarRef = useRef<HTMLDivElement | null>(null);
   const garageRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
+  const isManualScrollingRef = useRef<boolean>(false);
+  const scrollLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const activeVehicle =
     vehiclesList.find((v) => v.id === selectedVehicleId) ?? vehiclesList[0];
+
+  // دالة التمرير السلس الاحترافي إلى القسم المطلوب مع تعويض ارتفاع الهيدر
+  const handleSectionNavigation = useCallback(
+    (
+      href: string,
+      e?: React.MouseEvent<HTMLAnchorElement, MouseEvent>
+    ) => {
+      setIsMobileMenuOpen(false);
+      setIsGarageOpen(false);
+      setIsProfileOpen(false);
+
+      // إذا كان الرابط مسار صفحة مستقلة (مثل /orders) اترك Next Link يتنقل بشكل طبيعي
+      if (!href.startsWith('#')) {
+        return;
+      }
+
+      if (e) e.preventDefault();
+
+      const targetId = href.substring(1);
+      const targetElement = document.getElementById(targetId);
+
+      // إذا كان القسم موجوداً في الصفحة الحالية: نفّذ التمرير السلس بدقة
+      if (targetElement) {
+        setActiveSection(href);
+
+        // قفل مؤقت للـ Scroll Spy أثناء حركة التمرير السلس لمنع وميض التبويب النشط
+        isManualScrollingRef.current = true;
+        if (scrollLockTimerRef.current) {
+          clearTimeout(scrollLockTimerRef.current);
+        }
+        scrollLockTimerRef.current = setTimeout(() => {
+          isManualScrollingRef.current = false;
+        }, 900);
+
+        const stickyHeaderHeight =
+          headerBarRef.current?.offsetHeight ??
+          (window.innerWidth < 1024 ? 72 : 82);
+
+        const elementTop = targetElement.getBoundingClientRect().top;
+        const targetScrollY =
+          elementTop + window.scrollY - stickyHeaderHeight - 10;
+
+        window.scrollTo({
+          top: Math.max(0, targetScrollY),
+          behavior: 'smooth',
+        });
+
+        // تحديث وسم الرابط (Hash) في شريط العنوان دون إعادة تحميل الصفحة
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', href);
+        }
+        return;
+      }
+
+      // إذا كان المستخدم في صفحة فرعية (/orders أو /garage): انتقل إلى صفحته الرئيسية مع وسم القسم
+      setActiveSection(href);
+      const homeTarget =
+        pathname === '/' || pathname === '/client' || pathname === '/workshops'
+          ? pathname
+          : defaultHomePath;
+
+      if (href === '#rfq') {
+        router.push('/rfq');
+      } else {
+        router.push(`${homeTarget}${href}`);
+      }
+    },
+    [defaultHomePath, pathname, router]
+  );
 
   // استعادة المركبة المختارة مسبقاً من التخزين المحلي
   useEffect(() => {
@@ -106,9 +283,53 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
     } else if (vehiclesList[0]) {
       setSelectedVehicleId(vehiclesList[0].id);
     }
-  }, [isWorkshop]);
+  }, [isWorkshop, vehiclesList]);
 
-  // إغلاق القوائم المنسدلة عند النقر خارجها أو الضغط على Escape
+  // تنفيذ التمرير السلس تلقائياً عند الوصول من صفحة أخرى برابط يحتوي على #section
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash;
+    if (hash && navLinks.some((item) => item.href === hash)) {
+      const timer = setTimeout(() => {
+        handleSectionNavigation(hash);
+      }, 180);
+      return () => clearTimeout(timer);
+    }
+  }, [pathname, navLinks, handleSectionNavigation]);
+
+  // تتبع التمرير التلقائي (Scroll Spy) لتحديد القسم الظاهر حالياً على الشاشة
+  useEffect(() => {
+    const sectionLinks = navLinks.filter((item) => item.href.startsWith('#'));
+
+    const handleScrollSpy = () => {
+      if (isManualScrollingRef.current) return;
+
+      const stickyHeaderHeight =
+        headerBarRef.current?.offsetHeight ??
+        (window.innerWidth < 1024 ? 72 : 82);
+      const triggerPosition = window.scrollY + stickyHeaderHeight + 60;
+
+      let currentMatchedHref = sectionLinks[0]?.href || '#hero';
+
+      for (const link of sectionLinks) {
+        const el = document.getElementById(link.id);
+        if (!el) continue;
+
+        const sectionTop = el.offsetTop;
+        if (triggerPosition >= sectionTop) {
+          currentMatchedHref = link.href;
+        }
+      }
+
+      setActiveSection(currentMatchedHref);
+    };
+
+    handleScrollSpy();
+    window.addEventListener('scroll', handleScrollSpy, { passive: true });
+    return () => window.removeEventListener('scroll', handleScrollSpy);
+  }, [navLinks, pathname]);
+
+  // إغلاق القوائم المنسدلة عند النقر خارجها أو الضغط على Escape أو تكبير الشاشة
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (garageRef.current && !garageRef.current.contains(e.target as Node)) {
@@ -130,11 +351,22 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
       }
     };
 
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+      if (scrollLockTimerRef.current) {
+        clearTimeout(scrollLockTimerRef.current);
+      }
     };
   }, []);
 
@@ -177,29 +409,21 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
       'access_token',
       'current_user',
       'current_store',
+      'current_workshop',
+      'current_staff_role',
       'ghyar_merchant_session_v1',
       'ghyar_active_vehicle_id',
     ].forEach((k) => localStorage.removeItem(k));
+
+    if (typeof document !== 'undefined') {
+      document.cookie = 'ghyar_token=; path=/; max-age=0; SameSite=Lax';
+      document.cookie = 'ghyar_role=; path=/; max-age=0; SameSite=Lax';
+    }
 
     window.dispatchEvent(new Event('ghyar-auth-changed'));
     toast.info('تم تسجيل الخروج بنجاح', 'إلى اللقاء');
     router.replace('/login');
   };
-
-  // روابط التنقل المخصصة حسب نشاط المستخدم
-  const navLinks = isWorkshop
-    ? [
-        { href: '/', label: 'الرئيسية', icon: Search },
-        { href: '/search', label: 'كتالوج الورش (B2B)', icon: Wrench },
-        { href: '/rfq', label: 'طلبات التسعير', icon: FileText, badge: 2 },
-        { href: '/orders', label: 'طلبات الورشة', icon: Package, badge: 1 },
-      ]
-    : [
-        { href: '/', label: 'الرئيسية', icon: Search },
-        { href: '/search', label: 'تصفح القطع', icon: Car },
-        { href: '/rfq', label: 'اطلب تسعيرة', icon: FileText },
-        { href: '/orders', label: 'طلباتي والتتبع', icon: Package, badge: 1 },
-      ];
 
   const firstLetter = (user.full_name || 'م').trim().charAt(0);
 
@@ -209,7 +433,10 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
         dir="rtl"
         className="w-full bg-[#051C2C]/95 backdrop-blur-md border-b border-[#0E354F] sticky top-0 z-50 shadow-lg shadow-slate-950/15"
       >
-        <div className="max-w-[1360px] mx-auto px-3.5 sm:px-6 h-[68px] sm:h-[76px] lg:h-[82px] flex items-center justify-between gap-2 sm:gap-3">
+        <div
+          ref={headerBarRef}
+          className="max-w-[1360px] mx-auto px-3.5 sm:px-6 h-[68px] sm:h-[76px] lg:h-[82px] flex items-center justify-between gap-2 sm:gap-3"
+        >
           {/* ============================================================= */}
           {/* 1. اليمين: زر القائمة للجوال + الشعار + شارة الورشة إن وجدت   */}
           {/* ============================================================= */}
@@ -227,7 +454,11 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
               )}
             </button>
 
-            <Link href="/" className="flex items-center gap-2.5 group">
+            <Link
+              href="#hero"
+              onClick={(e) => handleSectionNavigation('#hero', e)}
+              className="flex items-center gap-2.5 group"
+            >
               <div className="flex flex-col text-right">
                 <div className="flex items-center gap-2">
                   <span className="text-[22px] sm:text-[25px] font-black text-white leading-none tracking-tight">
@@ -247,17 +478,28 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
           </div>
 
           {/* ============================================================= */}
-          {/* 2. الوسط: روابط المشتري/الورشة + منتقي المركبة النشطة         */}
+          {/* 2. الوسط: روابط المشتري/الورشة للتنقل السلس بين الأقسام      */}
           {/* ============================================================= */}
-          <div className="hidden lg:flex items-center gap-1.5 xl:gap-2">
-            <nav aria-label="التنقل للمستخدم" className="flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1 xl:gap-1.5 min-w-0">
+            <nav
+              aria-label="التنقل للمستخدم"
+              className="flex items-center gap-1"
+            >
               {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+                const isHashLink = link.href.startsWith('#');
+                const isActive = isHashLink
+                  ? (pathname === '/' ||
+                      pathname === '/client' ||
+                      pathname === '/workshops') &&
+                    activeSection === link.href
+                  : pathname === link.href;
+
                 return (
                   <Link
-                    key={link.href}
+                    key={link.id}
                     href={link.href}
-                    className={`relative px-3.5 xl:px-4 py-2 rounded-xl text-[13.5px] xl:text-[14px] flex items-center gap-1.5 transition-all ${
+                    onClick={(e) => handleSectionNavigation(link.href, e)}
+                    className={`relative px-2.5 xl:px-3.5 py-2 rounded-xl text-[12.5px] xl:text-[13.5px] flex items-center gap-1.5 transition-all whitespace-nowrap ${
                       isActive
                         ? 'bg-[#0B3552] text-white font-black'
                         : 'text-slate-200 hover:text-white hover:bg-[#08263A]/80 font-bold'
@@ -270,7 +512,7 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
                       </span>
                     )}
                     {isActive && (
-                      <span className="absolute bottom-0 right-3 left-3 h-[3px] bg-[#38BDF8] rounded-t-full" />
+                      <span className="absolute bottom-0 right-2.5 left-2.5 h-[3px] bg-[#38BDF8] rounded-t-full" />
                     )}
                   </Link>
                 );
@@ -314,7 +556,7 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
                   >
                     <Car className="w-4 h-4" />
                   </div>
-                  <div className="max-w-[145px] xl:max-w-[175px]">
+                  <div className="max-w-[135px] xl:max-w-[160px]">
                     <span className="block text-[9.5px] font-extrabold text-slate-300 leading-none">
                       {isWorkshop ? 'مركبة الورشة النشطة' : 'مرآبي (سيارتي)'}
                     </span>
@@ -415,7 +657,7 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
                 >
                   {firstLetter}
                 </div>
-                <div className="hidden sm:block text-right max-w-[115px]">
+                <div className="hidden sm:block text-right max-w-[110px]">
                   <span className="block text-[12px] font-black text-white truncate leading-none">
                     {user.full_name}
                   </span>
@@ -468,7 +710,9 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
                     >
                       <Package className="w-4 h-4 text-slate-400" />
                       <span>
-                        {isWorkshop ? 'طلبات الورشة والفواتير' : 'طلباتي وتتبع الشحنات'}
+                        {isWorkshop
+                          ? 'طلبات الورشة والفواتير'
+                          : 'طلباتي وتتبع الشحنات'}
                       </span>
                     </Link>
 
@@ -504,7 +748,9 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
                     >
                       <User className="w-4 h-4 text-slate-400" />
                       <span>
-                        {isWorkshop ? 'بيانات الورشة والرقم الضريبي' : 'ملفي الشخصي والعناوين'}
+                        {isWorkshop
+                          ? 'بيانات الورشة والرقم الضريبي'
+                          : 'ملفي الشخصي والعناوين'}
                       </span>
                     </Link>
 
@@ -535,7 +781,9 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
               <div className="bg-[#092C44] border border-sky-400/20 rounded-2xl p-3 space-y-2">
                 <span className="text-[11px] font-black text-sky-300 flex items-center gap-1.5">
                   <Car className="w-3.5 h-3.5 text-[#FDE047]" />
-                  {isWorkshop ? 'مركبة الورشة النشطة:' : 'سيارتي النشطة للتوافق:'}
+                  {isWorkshop
+                    ? 'مركبة الورشة النشطة:'
+                    : 'سيارتي النشطة للتوافق:'}
                 </span>
                 <select
                   aria-label="اختيار المركبة"
@@ -552,15 +800,23 @@ export default function BuyerHeader({ user }: BuyerHeaderProps) {
               </div>
             )}
 
-            {/* روابط التنقل */}
+            {/* روابط التنقل والأقسام */}
             <nav className="flex flex-col gap-1">
               {navLinks.map((link) => {
                 const Icon = link.icon;
-                const active = pathname === link.href;
+                const isHashLink = link.href.startsWith('#');
+                const active = isHashLink
+                  ? (pathname === '/' ||
+                      pathname === '/client' ||
+                      pathname === '/workshops') &&
+                    activeSection === link.href
+                  : pathname === link.href;
+
                 return (
                   <Link
-                    key={link.href}
+                    key={link.id}
                     href={link.href}
+                    onClick={(e) => handleSectionNavigation(link.href, e)}
                     className={`flex items-center justify-between px-4 py-3 rounded-xl text-[14px] transition-colors ${
                       active
                         ? 'bg-[#0B3552] text-white font-black border border-[#38BDF8]/40'

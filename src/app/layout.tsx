@@ -3,8 +3,11 @@ import './globals.css';
 import { AppProviders } from '../Hooks/UseContext/AppProviders';
 
 export const metadata: Metadata = {
+
   title: 'غِـيَـار',
   description: 'قطع غيار أصلية ومضمونة من أفضل المتاجر المعتمدة',
+  
+  // metadataBase:"/public/شعار غيار.jfif"
 };
 
 export default function RootLayout({
