@@ -100,6 +100,9 @@ export async function fetchMappedInventories(
   storeId?: string | number,
   onlyActive = false
 ): Promise<EnrichedInventoryItem[]> {
+  // بدون خادم بيانات (وضع الحسابات التجريبية) نعرض قائمة فارغة بدل إظهار خطأ اتصال
+  if (!process.env.NEXT_PUBLIC_API_BASE_URL) return [];
+
   const response = await addProductService.GetInvontries(storeId);
 
   const rawObj = response as unknown as {

@@ -40,8 +40,12 @@ export const useLogicProduct_cart_Comonents=()=>{
 
   useEffect(() => {
     const refreshCount = async () => {
-      const count = await CartService.getCartItemsCount(user?.id ?? null);
-      setCartCount(count);
+      try {
+        const count = await CartService.getCartItemsCount(user?.id ?? null);
+        setCartCount(count);
+      } catch {
+        setCartCount(0);
+      }
     };
   
     refreshCount();
