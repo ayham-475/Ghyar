@@ -233,10 +233,17 @@ brandName: isRfq
 
   /** حساب إجمالي عدد القطع في السلة لعرضه في أيقونة الهيدر */
   async getCartItemsCount(userId: number | null | string): Promise<number> {
-    const { items } = await CartService.getActiveCart(userId, 'standard');
-    return items
-      .filter((i) => !i.is_saved_for_later)
-      .reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    // عداد الهيدر عنصر ثانوي: عند غياب الخادم (وضع الحسابات التجريبية) نعرض 0 بدل رمي خطأ
+    if (!process.env.NEXT_PUBLIC_API_BASE_URL) return 0;
+
+    try {
+      const { items } = await CartService.getActiveCart(userId, 'standard');
+      return items
+        .filter((i) => !i.is_saved_for_later)
+        .reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    } catch {
+      return 0;
+    }
   },
 
   /** تحديث كمية بند في السلة داخل db.json */

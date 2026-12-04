@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Eye,
@@ -13,6 +13,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useLogin } from '../../../features/auth/hooks/useLogin';
+import { DEMO_ACCOUNTS } from '../../../features/auth/data/demoAccounts';
 
 interface FieldErrors {
   phone?: string;
@@ -20,9 +21,16 @@ interface FieldErrors {
   otp?: string;
 }
 
-export default function LoginPage() {
-  const { formData, handleChange, executeLogin, loading, error, success } =
-    useLogin();
+function LoginPageContent() {
+  const {
+    formData,
+    handleChange,
+    executeLogin,
+    quickLogin,
+    loading,
+    error,
+    success,
+  } = useLogin();
 
   const [authMode, setAuthMode] = useState<'password' | 'otp'>('password');
   const [showPassword, setShowPassword] = useState(false);
@@ -517,6 +525,39 @@ export default function LoginPage() {
           </div>
         )}
 
+        {/* الحسابات التجريبية للدخول السريع بدون قاعدة بيانات */}
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <p className="text-[12px] font-black text-slate-700 text-center">
+            حسابات تجريبية (كلمة المرور: 12345678)
+          </p>
+          <div className="grid grid-cols-2 gap-2 mt-3">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                key={account.key}
+                type="button"
+                disabled={loading || success}
+                onClick={() =>
+                  quickLogin(account.user.phone, account.password)
+                }
+                className="rounded-xl border border-slate-200 bg-white hover:border-[#0057FF] hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed p-3 text-right transition-colors cursor-pointer"
+              >
+                <span className="block text-[13px] font-black text-slate-800">
+                  دخول كـ {account.label}
+                </span>
+                <span className="block text-[11px] font-bold text-slate-500 mt-1 leading-relaxed">
+                  {account.description}
+                </span>
+                <span
+                  dir="ltr"
+                  className="block text-[11px] font-bold text-slate-400 mt-1 text-right"
+                >
+                  {account.user.phone}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* رابط إنشاء حساب جديد */}
         <div className="text-center mt-7 pt-5 border-t border-slate-100">
           <p className="text-[13px] font-bold text-slate-500">
@@ -531,5 +572,12 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

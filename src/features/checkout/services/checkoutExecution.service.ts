@@ -6,6 +6,9 @@ import {
 } from '../../cart/services/cart.services';
 import {
   CheckoutLineItemSummary,
+  CompletePaymentBundle,
+  PaymentReceiptRecord,
+  PaymentRequestRecord,
   UnifiedCheckoutPayload,
   YemenPaymentChannel,
 } from '../types';
@@ -338,6 +341,45 @@ export const CheckoutExecutionService = {
       pickupCode,
       paymentRequestNumber,
       paymentStatus,
+    };
+  },
+};
+
+async function findPaymentRequest(
+  requestId: string
+): Promise<PaymentRequestRecord | null> {
+  const encoded = encodeURIComponent(requestId);
+
+  const byNumber = await apiRequest<PaymentRequestRecord[]>(
+    `${ROUTES.paymentRequests}?request_number=${encoded}`,
+    { method: 'GET' }
+  ).catch(() => null);
+  if (Array.isArray(byNumber) && byNumber.length > 0) return byNumber[0];
+
+  const byId = await apiRequest<PaymentRequestRecord>(
+    `${ROUTES.paymentRequests}/${encoded}`,
+    { method: 'GET' }
+  ).catch(() => null);
+  return byId && typeof byId === 'object' && 'id' in byId ? byId : null;
+}
+
+export const PaymentCheckoutService = {
+  async getPaymentBundleByRequestId(
+    requestId: string
+  ): Promise<CompletePaymentBundle | null> {
+    const paymentRequest = await findPaymentRequest(requestId);
+    if (!paymentRequest) return null;
+
+    const receipts = await apiRequest<PaymentReceiptRecord[]>(
+      `${ROUTES.paymentReceipts}?payment_request_id=${encodeURIComponent(
+        String(paymentRequest.id)
+      )}`,
+      { method: 'GET' }
+    ).catch(() => []);
+
+    return {
+      paymentRequest,
+      receipts: Array.isArray(receipts) ? receipts : [],
     };
   },
 };

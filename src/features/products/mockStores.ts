@@ -124,24 +124,4 @@ export const WORKSHOP_SUPPLIERS_MOCK: StoreCardItem[] = [
     taxInvoiceAvailable: true,
     avgResponseMinutes: 15,
   },
-  {
-    id: 'store-204',
-    slug: 'alrowad-japanese',
-    name: 'الرواد للقطع اليابانية (جملة)',
-    bannerUrl:
-      'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80',
-    logoUrl:
-      'https://images.unsplash.com/photo-1633526543814-9718c8922b7a?auto=format&fit=crop&w=200&q=80',
-    rating: 4.8,
-    reviewsCount: 856,
-    location: 'صنعاء - شارع الستين',
-    deliveryTime: 'توصيل في نفس اليوم',
-    specialties: ['نيسان', 'هوندا', 'OEM'],
-    isVerified: true,
-    trustScore: 96,
-    returnPolicyDays: 5,
-    supportsB2BWholesale: true,
-    taxInvoiceAvailable: true,
-    avgResponseMinutes: 15,
-  },
 ];
