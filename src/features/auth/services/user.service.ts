@@ -10,7 +10,7 @@ import type {
   
 } from "../types/auth";
 import type { User } from "../types/user";
-import { Store } from "lucide-react";
+import { findDemoAccount, isDemoPhone } from "../data/demoAccounts";
 
 export const authService = {
   // ==========================================
@@ -22,6 +22,21 @@ export const authService = {
   user_Role?: 'customer' | 'seller' | 'workshop' | 'admin';
   user_role?: 'customer' | 'seller' | 'workshop' | 'admin';
 };
+    // الحسابات التجريبية: تعمل دائماً دون الحاجة إلى قاعدة بيانات أو خادم
+    const demoAccount = findDemoAccount(data.phone, data.password);
+    if (demoAccount) {
+      return {
+        user: demoAccount.user as unknown as User,
+        store: demoAccount.store as unknown as RegisterResponseStore | null,
+        workshop: demoAccount.workshop,
+        token: `ghyar-demo-token-${demoAccount.key}`,
+      };
+    }
+
+    if (isDemoPhone(data.phone)) {
+      throw new Error("كلمة المرور غير صحيحة.");
+    }
+
     try {
 
       // 1. جلب المستخدمين من خادم المحاكاة أو الباك إند مطابقة لرقم الهاتف
@@ -54,6 +69,15 @@ export const authService = {
         token: "ghyar-secure-jwt-token-mock-123",
       };
     } catch (error: any) {
+      const isServerUnavailable =
+        typeof error?.message === "string" &&
+        (error.message.includes("NEXT_PUBLIC_API_BASE_URL") ||
+          error.message.includes("الخادم مغلق"));
+      if (isServerUnavailable) {
+        throw new Error(
+          "الخادم غير متاح حالياً. استخدم أحد الحسابات التجريبية أدناه للدخول."
+        );
+      }
       throw new Error(error.message || "فشل تسجيل الدخول. تحقق من بياناتك.");
     }
   },

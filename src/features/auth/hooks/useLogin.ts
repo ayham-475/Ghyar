@@ -30,16 +30,14 @@ export const useLogin = () => {
     if (error) setError(null);
   };
 
-  const executeLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runLogin = async (phone: string, password: string) => {
     if (loading) return;
-    // console.log("")
 
     setLoading(true);
     setError(null);
     setSuccess(false);
 
-    if (!formData.phone.trim() || !formData.password) {
+    if (!phone.trim() || !password) {
       setError('الرجاء إدخال رقم الهاتف وكلمة المرور');
       setLoading(false);
       return;
@@ -47,8 +45,8 @@ export const useLogin = () => {
 
     try {
       const response = await authService.login({
-        phone: formData.phone.trim(),
-        password: formData.password,
+        phone: phone.trim(),
+        password,
       });
 type AuthenticatedRole = Exclude<AppRole, 'guest'>;
 
@@ -111,5 +109,23 @@ type AuthenticatedRole = Exclude<AppRole, 'guest'>;
     }
   };
 
-  return { formData, handleChange, executeLogin, loading, error, success };
+  const executeLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    return runLogin(formData.phone, formData.password);
+  };
+
+  const quickLogin = (phone: string, password: string) => {
+    setFormData({ phone, password });
+    return runLogin(phone, password);
+  };
+
+  return {
+    formData,
+    handleChange,
+    executeLogin,
+    quickLogin,
+    loading,
+    error,
+    success,
+  };
 };
