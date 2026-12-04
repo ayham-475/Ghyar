@@ -336,3 +336,38 @@ export interface UnifiedCheckoutPayload {
   financialSummary: CheckoutFinancialTotals;
   items: CheckoutLineItemSummary[];
 }
+
+export interface PaymentRequestRecord {
+  id: string | number;
+  request_number: string;
+  customer_order_id: string | number;
+  order_number: string;
+  payment_channel: YemenPaymentChannel;
+  amount_yer: number;
+  paid_amount_yer: number;
+  remaining_amount_yer: number;
+  status: string;
+  expires_at: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface PaymentReceiptRecord {
+  id: string | number;
+  payment_request_id: string | number;
+  customer_order_id: string | number;
+  payment_channel: YemenPaymentChannel;
+  receipt_number: string | null;
+  transferred_amount_yer: number;
+  payer_phone: string | null;
+  sender_name: string | null;
+  receipt_image_url: string | null;
+  verification_status: string;
+  rejection_reason: string | null;
+  created_at: string;
+}
+
+export interface CompletePaymentBundle {
+  paymentRequest: PaymentRequestRecord;
+  receipts: PaymentReceiptRecord[];
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Eye,
@@ -20,7 +20,7 @@ interface FieldErrors {
   otp?: string;
 }
 
-export default function LoginPage() {
+function LoginPageContent() {
   const { formData, handleChange, executeLogin, loading, error, success } =
     useLogin();
 
@@ -531,5 +531,12 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
   );
 }
