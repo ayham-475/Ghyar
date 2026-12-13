@@ -1,292 +1,392 @@
-# 📚 Beneficent — Book & Article Marketplace
+# Ghayar | غيار
 
 <p align="center">
-  <strong>A Digital Marketplace for Books, Articles, and Knowledge Sharing</strong>
-  <br />
-  Discover. Create. Publish. Sell. Read.
+  <strong>A Specialized Multi-Vendor Marketplace for Automotive Spare Parts</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/Build-Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/Backend-Django-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django" />
-  <img src="https://img.shields.io/badge/API-Django_REST_Framework-red?style=for-the-badge&logo=django&logoColor=white" alt="DRF" />
-  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/Deployment-Vercel-black?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
+  Find the right part, compare offers from different stores, and request hard-to-find parts — all through one dedicated marketplace.
 </p>
 
 <p align="center">
-  <a href="#-overview">Overview</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-architecture">Architecture</a> •
-  <a href="#-technology-stack">Tech Stack</a> •
-  <a href="#-getting-started">Getting Started</a>
+  <a href="README.md"><strong>English</strong></a> · <a href="README.ar.md">العربية</a>
 </p>
 
 ---
 
-## 🌟 Overview
+## Overview
 
-## 🌟 Overview
+**Ghayar** is a specialized digital marketplace designed to connect car owners and workshops with spare-parts stores, suppliers, and importers in Yemen. It brings product discovery, store offers, special part requests, and order management together in one place.
 
-**Beneficent** is a digital marketplace where authors and content creators can publish and sell their books and articles, while readers can discover, purchase, and access digital content in one place.
+Customers can search by part name, part number, or vehicle specifications, compare available offers, and request parts that are not listed. Stores and suppliers can showcase their products, manage availability, respond to requests, and process orders.
 
-The platform also provides tools for managing creator profiles, purchases, and financial transactions, creating a convenient environment for both creators and readers. platform also incorporates a wallet-oriented financial structure to support creator earnings and track financial transactions.
+Ghayar is built specifically around the automotive spare-parts market rather than general-purpose classifieds.
 
-### 🎯 Project Vision
+## The Problem
 
-To build an accessible digital marketplace that encourages knowledge sharing, supports independent creators, and makes valuable written content easier to discover and purchase.
+Finding the correct spare part can require visiting several stores or contacting suppliers individually. Customers may have difficulty confirming availability, comparing prices and product conditions, checking warranty information, or determining whether a part is compatible with their vehicle. Finding a part that is not readily available can be even more difficult.
 
-### 💡 The Problem We Address
+Ghayar aims to reduce this effort by bringing customers and suppliers into one organized marketplace, where product information and offers can be viewed and compared more easily.
 
-Digital content creators often face challenges when trying to distribute and monetize their work. Readers, meanwhile, may struggle to discover useful content and access it through a convenient purchasing experience.
+## Project Objectives
 
-Beneficent aims to address these challenges by providing a centralized digital marketplace where publishing, content discovery, purchasing, and creator earnings are brought together.
+- Make it easier to find automotive spare parts from multiple stores.
+- Help customers compare price, condition, availability, warranty, and preparation time.
+- Support part searches using vehicle information and part numbers.
+- Provide a structured way to request unavailable parts and receive supplier quotations.
+- Give stores and suppliers tools to manage listings, inventory, and orders.
+- Improve transparency and organization in the spare-parts purchasing process.
+- Provide a foundation that can be expanded as the marketplace grows.
 
----
+## User Roles and Main Features
 
-## ✨ Features
+### Customers
 
-Beneficent is organized around three primary areas of functionality.
+- Register, sign in, and manage a personal profile.
+- Save vehicles and manage their vehicle information.
+- Search by part name, part number, or vehicle details.
+- Browse product images, specifications, condition, price, availability, and warranty details.
+- Compare offers from different stores.
+- Add products to a shopping cart and place orders.
+- Submit requests for parts that cannot be found in the catalog.
+- Review and compare quotations submitted by suppliers.
+- Track orders and submit eligible cancellation or return requests.
+- Receive notifications about requests, offers, and orders.
 
-### 👤 User & Account Management
+### Stores and Suppliers
 
-- User registration and authentication.
-- User profile management.
-- Personal information and profile customization.
-- Creator profile information.
-- Payout method and payout details management.
+- Register and submit store information for review.
+- Manage store details and contact information.
+- Add, edit, and deactivate product listings.
+- Upload product images and provide part numbers and descriptions.
+- Set prices, product condition, stock status, warranty, and preparation time.
+- Receive and process customer orders.
+- Review part requests and submit quotations.
+- Track order progress and store activity.
 
-### 📖 Content Marketplace
+### Workshops
 
-- Browse available books and articles.
-- Discover published digital content.
-- View content details and descriptions.
-- Separate support for books and articles.
-- Book-specific information management.
-- Article-specific information management.
-- Creator content management.
-- Content purchasing functionality.
-- Access to purchased content.
+Workshops participate as professional buyers. They can search for parts, compare supplier offers, request unavailable items, place orders, track purchases, and save preferred suppliers.
 
-### 💰 Wallet & Financial Management
+The current project scope does not include workshop operations such as technician management, maintenance scheduling, service bookings, or workshop inventory management.
 
-The platform incorporates a structured financial model designed to manage creator earnings and platform transactions.
+### Platform Administrators
 
-Its financial domain includes:
+The administration area is intended to support:
 
-- Individual user wallets.
-- Wallet transaction records.
-- Platform wallet management.
-- Platform transaction records.
-- Tracking financial activities.
-- Separation between user balances and platform financial records.
+- User account and role management.
+- Store registration and verification review.
+- Vehicle and spare-parts catalog management.
+- Product and inventory supervision.
+- Monitoring orders, part requests, and supplier quotations.
+- Handling cancellation, return, and dispute cases.
+- Supervising payment records and financial operations.
+- Managing notifications and viewing operational reports.
 
-### 🛠️ Platform Management
+## How Ghayar Works
 
-The backend provides the foundation for managing users, profiles, content, purchases, and financial records through structured application models and REST APIs.
+### 1. Find and Purchase an Available Part
 
----
+1. The customer searches by part name, part number, or vehicle information.
+2. Ghayar displays matching catalog items and offers from participating stores.
+3. The customer reviews and compares price, condition, availability, and warranty details.
+4. The customer selects an offer, adds it to the cart, and submits an order.
+5. The relevant store receives the order and processes it.
+6. The customer follows the order status through the platform.
 
-## 🏗️ System Architecture
+### 2. Request a Part That Is Not Listed
 
-Beneficent follows a decoupled client-server architecture, separating the frontend application from the backend services.
+1. The customer describes the required part and provides vehicle details when available.
+2. The customer can add a part number, description, and supporting images.
+3. The request is made available to relevant suppliers according to the platform's matching rules.
+4. Suppliers review the request and submit quotations with price, condition, availability, warranty, and preparation details.
+5. The customer compares the quotations and selects a suitable offer.
+6. The purchase proceeds through the order workflow.
 
-This separation allows each layer to evolve independently while communicating through RESTful APIs.
+### 3. Manage a Store
+
+1. A seller registers and submits store information.
+2. The platform reviews the store information according to its verification process.
+3. The seller creates product listings and updates stock information.
+4. The seller receives orders and part requests.
+5. The seller processes orders and submits quotations where appropriate.
+
+## Project Scope
+
+The first phase is planned to focus on the automotive spare-parts market in **Sana'a, Yemen**, with the possibility of expanding to other locations after evaluating the initial operation.
+
+### Included in the Initial Scope
+
+- A multi-vendor marketplace for automotive spare parts.
+- Customer, seller, workshop, and administrator roles.
+- Vehicle information and spare-parts catalog management.
+- Search by part details and vehicle specifications.
+- Store listings, inventory availability, and offer comparison.
+- Requests for unavailable parts and supplier quotations.
+- Shopping cart, order creation, and order tracking.
+- Basic cancellation, return, and dispute workflows.
+- Administration and operational reporting.
+
+### Outside the Initial Scope
+
+- A complete ERP or accounting system for stores.
+- Workshop management, technician scheduling, or maintenance booking.
+- Workshop stock and service management.
+- Manufacturing or production management.
+- Expansion to every vehicle type or automotive service in the first release.
+
+Payment and delivery options will be selected according to field research, local availability, and operational partnerships. The project does not assume that an external payment gateway or delivery integration exists until it has been verified.
+
+## Technology Stack
+
+The proposed technology stack is:
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | Next.js | Web application and routing |
+| UI | React | Interactive user interfaces |
+| Language | TypeScript | Typed frontend development |
+| Backend | Django | Server-side logic and application services |
+| API | Django REST Framework | REST API development |
+| Database | PostgreSQL | Relational data storage |
+| Communication | REST API / JSON | Frontend-backend communication |
+| Version Control | Git and GitHub | Source control and collaboration |
+| UI/UX Design | Figma | Interface and experience design |
+
+> This stack represents the project's selected technical direction. Specific versions and deployment services will be documented as implementation progresses.
+
+## System Architecture
+
+Ghayar follows a **Modular Monolith** approach. The backend is organized into clearly separated functional modules while remaining a single application in the initial phase. This keeps development and deployment manageable and provides room for future growth without introducing premature microservices complexity.
+
+### High-Level Architecture
 
 ```mermaid
-flowchart TD
-    A["Users"] --> B["React Frontend"]
-    B --> C["REST API"]
-    C --> D["Django Backend"]
-    D --> E["Authentication & Authorization"]
-    D --> F["Business Logic"]
-    D --> G["Content Management"]
-    D --> H["Purchase Management"]
-    D --> I["Wallet Management"]
-    E --> J[("PostgreSQL Database")]
-    F --> J
-    G --> J
-    H --> J
-    I --> J
+flowchart TB
+    U[Customers / Workshops / Sellers / Administrators]
+    FE[Next.js Frontend]
+    API[Django REST Framework API]
+    AUTH[Authentication and Authorization]
+    CORE[Business Logic Modules]
+    DB[(PostgreSQL Database)]
+    EXT[External Services, if integrated]
+
+    U --> FE
+    FE --> API
+    API --> AUTH
+    API --> CORE
+    CORE --> DB
+    CORE --> EXT
 ```
 
-### Architecture Components
+### Main Backend Modules
 
-| Component | Responsibility |
-|---|---|
-| Frontend | User interface and client-side interactions |
-| REST API | Communication between frontend and backend |
-| Django Backend | Application logic and business operations |
-| PostgreSQL | Persistent application data storage |
-| Supabase | Managed PostgreSQL database hosting |
-| Vercel | Application deployment and hosting |
+The backend is planned to be organized around the following business areas:
 
-### Application Workflow
+- **Accounts:** users, profiles, authentication, and permissions.
+- **Vehicles:** vehicle brands, models, engines, and saved vehicles.
+- **Catalog:** part categories, master parts, reference numbers, and compatibility data.
+- **Stores:** store profiles, verification, and workshop information.
+- **Inventory:** seller listings, product images, prices, and availability.
+- **Part Requests:** customer requests for parts not found in the catalog.
+- **Quotes:** supplier quotations submitted in response to requests.
+- **Orders:** carts, orders, order items, and order status history.
+- **Payments:** payment records and financial operations, according to the approved payment model.
+- **Returns:** cancellations, returns, and dispute handling.
+- **Notifications:** in-app notifications and SMS records where applicable.
+- **Administration:** platform management and reporting.
 
-1. Users interact with the platform through the React frontend.
-2. The frontend communicates with the backend through HTTP requests.
-3. Django processes requests and applies application business rules.
-4. The backend reads and updates the PostgreSQL database.
-5. API responses are returned to the frontend.
-6. The frontend updates the interface based on the received data.
+## Proposed Repository Structure
 
----
-
-## 🧰 Technology Stack
-
-The project uses a modern technology stack selected to support maintainability, scalability, and separation of concerns.
-
-### Frontend
-
-| Technology | Purpose |
-|---|---|
-| React | Component-based user interface development |
-| Vite | Frontend development server and build tooling |
-| JavaScript | Application programming language |
-| CSS | Interface styling |
-
-### Backend
-
-| Technology | Purpose |
-|---|---|
-| Python | Backend programming language |
-| Django | Backend web framework |
-| Django REST Framework | REST API development |
-| dj-database-url | Database URL configuration |
-
-### Database & Infrastructure
-
-| Technology | Purpose |
-|---|---|
-| PostgreSQL | Relational database |
-| Supabase | Managed PostgreSQL hosting |
-| Docker | Local database development environment |
-| Vercel | Deployment and hosting |
-| Git & GitHub | Version control and source code management |
-
----
-
-## 🗄️ Database Design
-
-Beneficent uses PostgreSQL as its primary relational database.
-
-The database is designed around the platform's main business domains.
-
-### Core Data Domains
-
-| Domain | Description |
-|---|---|
-| Users | User accounts and authentication information |
-| Profiles | User and creator profile information |
-| Content | Published books and articles |
-| Book Details | Information specific to books |
-| Article Details | Information specific to articles |
-| Purchases | Records of content purchases |
-| Wallets | Individual user wallet balances |
-| Wallet Transactions | Records of wallet activities |
-| Platform Wallet | Platform-level financial balance |
-| Platform Transactions | Platform financial transaction records |
-
-### Financial Data Structure
-
-The financial architecture separates individual wallet activity from platform-level financial activity.
-
-```mermaid
-flowchart TD
-    A["Financial Management"] --> B["User Wallets"]
-    A --> C["Platform Wallet"]
-    B --> D["Wallet Transactions"]
-    C --> E["Platform Transactions"]
-    D --> F["Financial Records"]
-    E --> F
-```
-
-This separation provides a foundation for tracking financial operations and maintaining clearer financial records.
-
----
-
-## 📁 Project Structure
-
-The project follows a separated frontend/backend structure.
+The following structure is a proposed organization for the codebase. Folder names and module boundaries may be adjusted during implementation.
 
 ```text
-beneficent-book-and-article/
+ghayar/
 │
 ├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   ├── context/
-│   │   ├── utils/
-│   │   ├── App.jsx
-│   │   └── main.jsx
+│   ├── app/
+│   │   ├── (public)/
+│   │   ├── (auth)/
+│   │   ├── (buyer)/
+│   │   ├── (seller)/
+│   │   └── (admin)/
 │   │
-│   ├── package.json
-│   └── vite.config.js
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── layout/
+│   │   └── shared/
+│   │
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── products/
+│   │   ├── vehicle-search/
+│   │   ├── stores/
+│   │   ├── inventory/
+│   │   ├── part-requests/
+│   │   ├── quotes/
+│   │   ├── cart/
+│   │   ├── orders/
+│   │   └── profile/
+│   │
+│   ├── hooks/
+│   ├── lib/
+│   │   ├── api/
+│   │   ├── utils/
+│   │   └── validations/
+│   ├── types/
+│   ├── config/
+│   └── public/
 │
 ├── backend/
-│   ├── core/
-│   ├── plateform_backend/
-│   ├── api/
+│   ├── config/
+│   ├── apps/
+│   │   ├── accounts/
+│   │   ├── vehicles/
+│   │   ├── catalog/
+│   │   ├── stores/
+│   │   ├── inventory/
+│   │   ├── requests/
+│   │   ├── quotes/
+│   │   ├── orders/
+│   │   ├── payments/
+│   │   ├── returns/
+│   │   ├── notifications/
+│   │   └── dashboard/
 │   ├── manage.py
 │   └── requirements.txt
 │
+├── docs/
+│   ├── proposal/
+│   ├── analysis/
+│   ├── design/
+│   ├── diagrams/
+│   ├── database/
+│   ├── api/
+│   └── testing/
+│
+├── .gitignore
 └── README.md
 ```
 
-*Note: This is a conceptual overview of the project organization. Actual directory names and files may differ between repository versions.*
+## Database Overview
 
----
+Ghayar uses **PostgreSQL** as its relational database. The proposed schema separates the master catalog from individual seller listings, allowing multiple stores to offer the same part while maintaining store-specific prices, availability, and warranties.
 
-## 🚀 Getting Started
+| Domain | Main Tables |
+|---|---|
+| Users and Accounts | `users` |
+| Vehicle Catalog | `vehicle_brands`, `vehicle_models`, `vehicle_engines` |
+| Spare-Parts Catalog | `part_categories`, `master_parts`, `part_cross_references`, `part_compatibilities` |
+| Customer Vehicles | `user_saved_vehicles` |
+| Stores and Workshops | `stores`, `workshops`, `workshop_favorite_suppliers` |
+| Seller Inventory | `seller_inventory`, `seller_inventory_images` |
+| Part Requests | `part_requests`, `part_request_items`, `part_request_images` |
+| Supplier Offers | `seller_quotes` |
+| Shopping Cart | `carts`, `cart_items` |
+| Orders | `orders`, `order_items`, `order_status_logs` |
+| Financial Operations | `wallets`, `transactions`, `payment_receipts`, `payout_requests` |
+| Cancellations and Returns | `order_cancellations`, `return_requests`, `dispute_messages` |
+| Notifications | `notification_templates`, `in_app_notifications`, `sms_logs` |
 
-Follow these instructions to set up the project in your local development environment.
+### Database Design Considerations
+
+- Keep master part information separate from store-specific inventory listings.
+- Use foreign keys and appropriate constraints to preserve relational integrity.
+- Allow vehicle and engine details to be provided when known; avoid forcing customers to enter information they may not have.
+- Treat vehicle compatibility as catalog data that must be maintained and verified, not as an unsupported guarantee.
+- Define how a cart containing products from different stores is converted into store-specific orders.
+- Keep a traceable history of order status changes and financial transactions.
+- Apply strict access control to payment, payout, and dispute operations.
+
+Detailed entity relationships, constraints, and field definitions will be maintained in the database documentation under `docs/database/`.
+
+## Security and Reliability
+
+The system design considers the following practices:
+
+- Authentication and role-based authorization.
+- Server-side validation of user input and business rules.
+- Access restrictions for customer, seller, and administrator operations.
+- Secure password hashing and protected configuration secrets.
+- HTTPS in production environments.
+- Validation of product, order, and payment state transitions.
+- Audit records for important order and financial operations.
+- Protection of personal and contact information.
+- Regular testing of API permissions and critical workflows.
+
+## Payments and Delivery
+
+The initial payment and delivery workflow will be based on the options that are practical and verifiable in the local market. Cash on delivery may be considered for the first operating phase. Local transfer methods or other payment services may be evaluated after confirming their availability and operational requirements.
+
+Delivery fees, delivery responsibilities, order handover, and payment verification will be defined as part of the business rules. No payment gateway or delivery provider is presented as integrated unless that integration has actually been implemented and tested.
+
+## Development Approach
+
+The project will be developed through staged activities, with each phase producing outputs that inform the next one.
+
+| Phase | Main Activities |
+|---|---|
+| 1. Initiation | Define the problem, purpose, objectives, and project scope |
+| 2. Research | Study the local market, stakeholders, and existing solutions |
+| 3. Analysis | Specify business processes, functional requirements, and quality requirements |
+| 4. Design | Prepare architecture, database models, diagrams, and UI/UX designs |
+| 5. Implementation | Develop frontend features and backend modules |
+| 6. Integration | Connect the frontend, API, database, and approved external services |
+| 7. Testing | Test functionality, permissions, data integrity, and critical workflows |
+| 8. Documentation | Maintain technical and academic documentation |
+| 9. Evaluation | Evaluate the completed system and prepare the final presentation |
+
+## Local Development Setup
+
+The following is a general setup guide for the proposed technology stack. Adjust paths, environment variable names, and commands to match the actual repository configuration.
 
 ### Prerequisites
 
-Make sure you have the following installed:
-
-- [Node.js](https://nodejs.org/)
-- npm
-- [Python](https://www.python.org/)
-- PostgreSQL or access to a Supabase PostgreSQL database
-- Git
+- Node.js and npm compatible with the selected Next.js version.
+- Python compatible with the selected Django version.
+- PostgreSQL.
+- Git.
 
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/USERNAME/ghayar.git
+cd ghayar
 ```
 
-Navigate to the project directory:
+### 2. Frontend Setup
 
 ```bash
-cd beneficent-book-and-article
+cd frontend
+npm install
+npm run dev
 ```
 
-### 2. Backend Setup
+Configure the frontend API address in `.env.local`, using the variable name expected by the application. For example:
 
-Navigate to the backend directory:
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api
+```
+
+### 3. Backend Setup
+
+Open a separate terminal and move to the backend directory:
 
 ```bash
 cd backend
-```
-
-Create a Python virtual environment:
-
-```bash
 python -m venv venv
 ```
 
-Activate the environment on Windows:
+Activate the virtual environment on Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+On Linux or macOS:
 
 ```bash
-venv\Scripts\activate
+source venv/bin/activate
 ```
 
 Install the backend dependencies:
@@ -295,200 +395,104 @@ Install the backend dependencies:
 pip install -r requirements.txt
 ```
 
-### 3. Configure Environment Variables
-
-Create a `.env` file in the backend directory.
-
-Example:
+Configure the environment variables and PostgreSQL connection in the backend environment file. Example values:
 
 ```env
-DJANGO_SECRET_KEY=your-secret-key
 DEBUG=True
+SECRET_KEY=replace-with-a-local-secret
+DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/ghayar_db
 ALLOWED_HOSTS=localhost,127.0.0.1
-
-DATABASE_URL=your-postgresql-connection-url
 ```
 
-**Important:**
-
-- Never commit `.env` files or database credentials to GitHub.
-- Use a strong, unique Django secret key.
-- Set `DEBUG=False` in production.
-- Configure `ALLOWED_HOSTS` according to your deployment domain.
-- URL-encode special characters in database credentials when necessary.
-
-### 4. Database Migrations
-
-Run:
+Run database migrations and create an administrator account:
 
 ```bash
 python manage.py migrate
-```
-
-Create an administrator account:
-
-```bash
 python manage.py createsuperuser
 ```
 
-### 5. Start the Backend Server
+Start the Django development server:
 
 ```bash
 python manage.py runserver
 ```
 
-The local backend will be available at:
+> The commands above are a starting point, not a guarantee that the current codebase is already configured this way. Follow the actual project settings and dependency files when implementation is in place. Never commit real passwords, secret keys, or production environment files.
 
-```text
-http://127.0.0.1:8000/
-```
+## Testing
 
-### 6. Frontend Setup
+Testing should cover the main user journeys and important system rules, including:
 
-Open another terminal and navigate to the frontend directory:
+- Registration, login, and role permissions.
+- Store registration and verification workflows.
+- Part search and vehicle-related filtering.
+- Product compatibility information and listing details.
+- Inventory and availability updates.
+- Part requests and supplier quotations.
+- Cart behavior across different stores.
+- Order creation and status transitions.
+- Cancellation, return, and dispute workflows.
+- Payment record verification and financial transaction integrity.
+- Frontend-backend API integration.
+- Security, usability, and performance of critical workflows.
 
-```bash
-cd frontend
-```
+## Project Roadmap
 
-Install dependencies:
+The following checklist represents the planned work. Items should be marked complete only after they have been implemented and verified.
 
-```bash
-npm install
-```
+- [ ] Complete market research and stakeholder interviews.
+- [ ] Finalize the project requirements and initial scope.
+- [ ] Complete system analysis and business rules.
+- [ ] Finalize the database schema and ER diagram.
+- [ ] Complete the system architecture and interface designs.
+- [ ] Set up the frontend and backend foundations.
+- [ ] Implement authentication and role-based permissions.
+- [ ] Develop vehicle data and the spare-parts catalog.
+- [ ] Develop store profiles and seller inventory.
+- [ ] Implement search and product filtering.
+- [ ] Implement part requests and supplier quotations.
+- [ ] Develop the cart and order workflows.
+- [ ] Implement notifications and administration tools.
+- [ ] Implement and test cancellation and return workflows.
+- [ ] Test the system and validate the main user journeys.
+- [ ] Prepare deployment and final project documentation.
 
-Start the Vite development server:
+## Project Documentation
 
-```bash
-npm run dev
-```
+The project documentation is expected to include:
 
-The frontend will be available at:
+- Project proposal, problem definition, objectives, and scope.
+- Stakeholder analysis and existing-system review.
+- Functional and non-functional requirements.
+- Business rules and use-case specifications.
+- System context and process diagrams.
+- Activity, sequence, and state diagrams where appropriate.
+- Class diagram and entity relationship diagram (ERD).
+- System architecture and database dictionary.
+- API documentation.
+- UI/UX designs and prototypes.
+- Test plan, test cases, and test results.
 
-```text
-http://localhost:5173/
-```
+These materials will be organized under the `docs/` directory as they are produced.
 
----
+## Academic Information
 
-## 🔐 Security & Configuration
-
-Security and proper configuration are important aspects of the application.
-
-The project uses environment-based configuration to keep sensitive information outside the source code.
-
-Important configuration values include:
-
-| Variable | Description |
+| Item | Details |
 |---|---|
-| `DJANGO_SECRET_KEY` | Django application secret key |
-| `DEBUG` | Enables or disables debug mode |
-| `ALLOWED_HOSTS` | Permitted backend hostnames |
-| `DATABASE_URL` | PostgreSQL connection URL |
+| Project Name | Ghayar – غيار |
+| Project Type | Graduation Project |
+| Specialization | Information Systems |
+| Faculty | Faculty of Computer Science and Information Technology |
+| University | Sana'a University |
+| Initial Geographic Focus | Sana'a, Yemen |
+| Status | In Development |
 
-Frontend API configuration should also use an environment variable rather than hardcoded production or local URLs.
-
-For example:
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
-
-Use the appropriate backend URL when deploying the frontend.
-
----
-
-## ☁️ Deployment
-
-The production architecture uses separate hosting for the frontend and backend, with Supabase providing managed PostgreSQL database hosting.
-
-### Deployment Components
-
-| Service | Role |
-|---|---|
-| Vercel | Frontend hosting |
-| Vercel | Django backend hosting |
-| Supabase | PostgreSQL database hosting |
-
-### Production Links
-
-- **Frontend:** [Beneficent — Live Application](https://beneficent-book-and-article-v2-kk6e3obyv.vercel.app/)
-- **Backend:** [Beneficent — Backend](https://plateform-backend-five.vercel.app/)
-
-*The backend root URL is not necessarily a user-facing page; API endpoints are accessed through their configured routes.*
-
----
-
-## 🧪 Testing
-
-Testing is an important part of ensuring application reliability.
-
-Areas to validate include:
-
-- User registration and authentication.
-- Profile creation and updates.
-- Content creation and management.
-- Book and article information.
-- Purchase processing.
-- Wallet balance calculations.
-- Financial transaction records.
-- Frontend/backend API communication.
-- Database connectivity.
-
----
-
-## 🔮 Future Improvements
-
-Potential areas for further development include:
-
-- Advanced content search and filtering.
-- Personalized content recommendations.
-- Enhanced creator analytics and sales reports.
-- Advanced wallet and financial reporting.
-- More comprehensive payment and payout integrations.
-- Improved content discovery and categorization.
-- Automated testing and CI/CD workflows.
-- Performance optimization and caching.
-- Enhanced administrative dashboards.
-
----
-
-## 🤝 Contributing
-
-Contributions, suggestions, and feedback are welcome.
-
-If you would like to contribute:
-
-1. Fork the repository.
-2. Create a new feature branch.
-3. Implement your changes.
-4. Test your implementation.
-5. Submit a Pull Request with a clear description.
-
----
-
-## 👨‍💻 Author
-
-**Project:** Beneficent — Book & Article Marketplace
-
-**Developer:** Ayham Al-Ayari
-
-**GitHub:** [Your GitHub Profile](YOUR_GITHUB_PROFILE_URL)
-
----
-
-## 📄 License
-
-No open-source license has been specified yet.
-
-A license should be selected before distributing or accepting external reuse of the project.
+**Team Members:** To be added.  
+**Academic Supervisor:** To be added.
 
 ---
 
 <p align="center">
-  <strong>Beneficent</strong>
-  <br />
-  Making Knowledge Accessible. Empowering Content Creators.
-  <br /><br />
-  <em>Discover knowledge. Share ideas. Create value.</em>
+  <strong>Ghayar | غيار</strong><br />
+  Making automotive spare-parts shopping easier, clearer, and more reliable.
 </p>
