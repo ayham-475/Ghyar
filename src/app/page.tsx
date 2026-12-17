@@ -1,4 +1,4 @@
-
+//hi nothin happens but to github
 import Image from "next/image";
 import HeroSearchSection from "../features/products/HeroSearchSection";
 import MainCategoriesSection from "../features/categories/MainCategoriesSection";
